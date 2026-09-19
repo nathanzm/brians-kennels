@@ -1,0 +1,46 @@
+cpanm (App::cpanminus) 1.7044 on perl 5.032000 built for MSWin32-x64-multi-thread
+Work directory is C:\Users\natha\Desktop\STRAWB~1.1-6\data/.cpanm/work/1606070213.4072
+You have make C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\bin\gmake.exe
+You have LWP 6.46
+Falling back to Archive::Tar 2.38
+Searching File::Modified () on cpanmetadb ...
+--> Working on File::Modified
+Fetching http://www.cpan.org/authors/id/N/NE/NEILB/File-Modified-0.10.tar.gz
+-> OK
+Unpacking File-Modified-0.10.tar.gz
+Entering File-Modified-0.10
+Checking configure dependencies from META.json
+Checking if you have ExtUtils::MakeMaker 6.58 ... Yes (7.46)
+Configuring File-Modified-0.10
+Running Makefile.PL
+Checking if your kit is complete...
+Looks good
+Generating a gmake-style Makefile
+Writing Makefile for File::Modified
+Writing MYMETA.yml and MYMETA.json
+-> OK
+Checking dependencies from MYMETA.json ...
+Checking if you have strict 0 ... Yes (1.11)
+Checking if you have Test::More 0.88 ... Yes (1.302175)
+Checking if you have base 0 ... Yes (2.27)
+Checking if you have ExtUtils::MakeMaker 0 ... Yes (7.46)
+Checking if you have warnings 0 ... Yes (1.47)
+Building and testing File-Modified-0.10
+cp lib/File/Modified.pm blib\lib\File\Modified.pm
+"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl.exe" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib\lib', 'blib\arch')" t/*.t
+t/test.t .. ok
+All tests successful.
+
+Test Summary Report
+-------------------
+t/test.t (Wstat: 0 Tests: 44 Failed: 0)
+  TODO passed:   41
+Files=1, Tests=44,  3 wallclock secs ( 0.01 usr +  0.03 sys =  0.05 CPU)
+Result: PASS
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\File\Modified.pm
+Appending installation info to C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\lib/perllocal.pod
+-> OK
+Successfully installed File-Modified-0.10
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MSWin32-x64-multi-thread\.meta\File-Modified-0.10\install.json
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MSWin32-x64-multi-thread\.meta\File-Modified-0.10\MYMETA.json
+1 distribution installed

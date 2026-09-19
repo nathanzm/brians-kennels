@@ -1,0 +1,11 @@
+cpanm (App::cpanminus) 1.7044 on perl 5.032000 built for MSWin32-x64-multi-thread
+Work directory is C:\Users\natha\Desktop\STRAWB~1.1-6\data/.cpanm/work/1606503725.4632
+You have make C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\bin\gmake.exe
+You have LWP 6.46
+Falling back to Archive::Tar 2.38
+Searching MSWord::ToHTML () on cpanmetadb ...
+-> FAIL Finding MSWord::ToHTML on cpanmetadb failed.
+--> Working on MSWord::ToHTML
+Fetching http://cpan.metacpan.org/authors/id/A/AM/AMIRI/MSWord-ToHTML-0.010.tar.gz
+-> FAIL Download cancelled.
+-> FAIL Failed to fetch distribution MSWord-ToHTML-0.010

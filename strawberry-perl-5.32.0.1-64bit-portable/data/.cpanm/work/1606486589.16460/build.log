@@ -1,0 +1,156 @@
+cpanm (App::cpanminus) 1.7044 on perl 5.032000 built for MSWin32-x64-multi-thread
+Work directory is C:\Users\natha\Desktop\STRAWB~1.1-6\data/.cpanm/work/1606486589.16460
+You have make C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\bin\gmake.exe
+You have LWP 6.46
+Falling back to Archive::Tar 2.38
+Searching MsOffice::Word::Surgeon () on cpanmetadb ...
+--> Working on MsOffice::Word::Surgeon
+Fetching http://www.cpan.org/authors/id/D/DA/DAMI/MsOffice-Word-Surgeon-1.04.tar.gz
+-> OK
+Unpacking MsOffice-Word-Surgeon-1.04.tar.gz
+Entering MsOffice-Word-Surgeon-1.04
+Checking configure dependencies from META.json
+Checking if you have ExtUtils::Install 1.46 ... Yes (2.16)
+Checking if you have Module::Build 0.4004 ... Yes (0.4231)
+Configuring MsOffice-Word-Surgeon-1.04
+Running Build.PL
+Checking prerequisites...
+  requires:
+    !  MooseX::StrictConstructor is not installed
+
+ERRORS/WARNINGS FOUND IN PREREQUISITES.  You may wish to install the versions
+of the modules indicated above before proceeding with this installation
+
+Created MYMETA.yml and MYMETA.json
+Creating new 'Build' script for 'MsOffice-Word-Surgeon' version '1.04'
+-> OK
+Checking dependencies from MYMETA.json ...
+Checking if you have Encode 0 ... Yes (3.07)
+Checking if you have MooseX::StrictConstructor 0 ... No
+Checking if you have Carp 0 ... Yes (1.50)
+Checking if you have Test::More 0 ... Yes (1.302175)
+Checking if you have namespace::clean 0 ... Yes (0.27)
+Checking if you have Moose 0 ... Yes (2.2013)
+Checking if you have XML::LibXML 0 ... Yes (2.0205)
+Checking if you have Archive::Zip 0 ... Yes (1.68)
+==> Found dependencies: MooseX::StrictConstructor
+Searching MooseX::StrictConstructor (0) on cpanmetadb ...
+--> Working on MooseX::StrictConstructor
+Fetching http://www.cpan.org/authors/id/D/DR/DROLSKY/MooseX-StrictConstructor-0.21.tar.gz
+-> OK
+Unpacking MooseX-StrictConstructor-0.21.tar.gz
+Entering MooseX-StrictConstructor-0.21
+Checking configure dependencies from META.json
+Checking if you have ExtUtils::MakeMaker 6.58 ... Yes (7.46)
+Configuring MooseX-StrictConstructor-0.21
+Running Makefile.PL
+Checking if your kit is complete...
+Looks good
+Generating a gmake-style Makefile
+Writing Makefile for MooseX::StrictConstructor
+Writing MYMETA.yml and MYMETA.json
+-> OK
+Checking dependencies from MYMETA.json ...
+Checking if you have Moose::Util::MetaRole 0 ... Yes (2.2013)
+Checking if you have ExtUtils::MakeMaker 0 ... Yes (7.46)
+Checking if you have strict 0 ... Yes (1.11)
+Checking if you have B 0 ... Yes (1.80)
+Checking if you have Test::Moose 0 ... Yes (2.2013)
+Checking if you have Test::Fatal 0 ... Yes (0.014)
+Checking if you have warnings 0 ... Yes (1.47)
+Checking if you have namespace::autoclean 0 ... Yes (0.29)
+Checking if you have Moose::Role 0 ... Yes (2.2013)
+Checking if you have Moose::Exporter 0 ... Yes (2.2013)
+Checking if you have Test::More 0.96 ... Yes (1.302175)
+Checking if you have Test::Needs 0 ... Yes (0.002006)
+Checking if you have Moose 0.94 ... Yes (2.2013)
+Checking if you have File::Spec 0 ... Yes (3.78)
+Building and testing MooseX-StrictConstructor-0.21
+cp lib/MooseX/StrictConstructor.pm blib\lib\MooseX\StrictConstructor.pm
+cp lib/MooseX/StrictConstructor/Trait/Class.pm blib\lib\MooseX\StrictConstructor\Trait\Class.pm
+cp lib/MooseX/StrictConstructor/Trait/Method/Constructor.pm blib\lib\MooseX\StrictConstructor\Trait\Method\Constructor.pm
+"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl.exe" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib\lib', 'blib\arch')" t/*.t
+# 
+# Versions for all modules listed in MYMETA.json (including optional ones):
+# 
+# === Configure Requires ===
+# 
+#     Module              Want Have
+#     ------------------- ---- ----
+#     ExtUtils::MakeMaker  any 7.46
+# 
+# === Build Requires ===
+# 
+#     Module              Want Have
+#     ------------------- ---- ----
+#     ExtUtils::MakeMaker  any 7.46
+# 
+# === Test Requires ===
+# 
+#     Module              Want     Have
+#     ------------------- ---- --------
+#     ExtUtils::MakeMaker  any     7.46
+#     File::Spec           any     3.78
+#     Test::Fatal          any    0.014
+#     Test::Moose          any   2.2013
+#     Test::More          0.96 1.302175
+#     Test::Needs          any 0.002006
+# 
+# === Test Recommends ===
+# 
+#     Module         Want     Have
+#     ---------- -------- --------
+#     CPAN::Meta 2.120900 2.150010
+# 
+# === Test Suggests ===
+# 
+#     Module Want     Have
+#     ------ ---- --------
+#     Moo     any 2.004000
+# 
+# === Runtime Requires ===
+# 
+#     Module                Want   Have
+#     --------------------- ---- ------
+#     B                      any   1.80
+#     Moose                 0.94 2.2013
+#     Moose::Exporter        any 2.2013
+#     Moose::Role            any 2.2013
+#     Moose::Util::MetaRole  any 2.2013
+#     namespace::autoclean   any   0.29
+#     strict                 any   1.11
+#     warnings               any   1.47
+# 
+t/00-report-prereqs.t .. ok
+t/basic.t .............. ok
+t/instance.t ........... ok
+t/no_build.t ........... ok
+All tests successful.
+Files=4, Tests=33,  2 wallclock secs ( 0.03 usr +  0.01 sys =  0.05 CPU)
+Result: PASS
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MooseX\StrictConstructor.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MooseX\StrictConstructor\Trait\Class.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MooseX\StrictConstructor\Trait\Method\Constructor.pm
+Appending installation info to C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\lib/perllocal.pod
+-> OK
+Successfully installed MooseX-StrictConstructor-0.21
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MSWin32-x64-multi-thread\.meta\MooseX-StrictConstructor-0.21\install.json
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MSWin32-x64-multi-thread\.meta\MooseX-StrictConstructor-0.21\MYMETA.json
+Building and testing MsOffice-Word-Surgeon-1.04
+Building MsOffice-Word-Surgeon
+# Testing MsOffice::Word::Surgeon 1.04, Perl 5.032000, C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl.exe
+t\msoffice-word-surgeon.t .. ok
+All tests successful.
+Files=1, Tests=6,  1 wallclock secs ( 0.02 usr +  0.00 sys =  0.02 CPU)
+Result: PASS
+Building MsOffice-Word-Surgeon
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MsOffice\Word\Surgeon.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MsOffice\Word\Surgeon\Change.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MsOffice\Word\Surgeon\Run.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MsOffice\Word\Surgeon\Text.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MsOffice\Word\Surgeon\Utils.pm
+-> OK
+Successfully installed MsOffice-Word-Surgeon-1.04
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MSWin32-x64-multi-thread\.meta\MsOffice-Word-Surgeon-1.04\install.json
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MSWin32-x64-multi-thread\.meta\MsOffice-Word-Surgeon-1.04\MYMETA.json
+2 distributions installed

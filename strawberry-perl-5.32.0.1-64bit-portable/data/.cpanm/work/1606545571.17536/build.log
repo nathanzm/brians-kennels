@@ -1,0 +1,83 @@
+cpanm (App::cpanminus) 1.7044 on perl 5.032000 built for MSWin32-x64-multi-thread
+Work directory is C:\Users\natha\Desktop\STRAWB~1.1-6\data/.cpanm/work/1606545571.17536
+You have make C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\bin\gmake.exe
+You have LWP 6.46
+Falling back to Archive::Tar 2.38
+Searching Tk::Pod () on cpanmetadb ...
+--> Working on Tk::Pod
+Fetching http://www.cpan.org/authors/id/S/SR/SREZIC/Tk-Pod-0.9943.tar.gz
+-> OK
+Unpacking Tk-Pod-0.9943.tar.gz
+Entering Tk-Pod-0.9943
+Checking configure dependencies from META.json
+Checking if you have ExtUtils::MakeMaker 6.58 ... Yes (7.46)
+Configuring Tk-Pod-0.9943
+Running Makefile.PL
+Checking if your kit is complete...
+Looks good
+Generating a gmake-style Makefile
+Writing Makefile for Tk::Pod
+Writing MYMETA.yml and MYMETA.json
+-> OK
+Checking dependencies from MYMETA.json ...
+Checking if you have Tk 800.004 ... Yes (804.035)
+Checking if you have Pod::Simple 2.05 ... Yes (3.40)
+Checking if you have File::Temp 0 ... Yes (0.2309)
+Checking if you have File::Spec 0 ... Yes (3.78)
+Checking if you have ExtUtils::MakeMaker 0 ... Yes (7.46)
+Building and testing Tk-Pod-0.9943
+cp More.pm blib\lib\Tk\More.pm
+cp Pod/Search_db.pm blib\lib\Tk\Pod\Search_db.pm
+cp Pod_usage.pod blib\lib\Tk\Pod_usage.pod
+cp Pod/Styles.pm blib\lib\Tk\Pod\Styles.pm
+cp Pod/FindPods.pm blib\lib\Tk\Pod\FindPods.pm
+cp Pod/WWWBrowser.pm blib\lib\Tk\Pod\WWWBrowser.pm
+cp Pod/SimpleBridge.pm blib\lib\Tk\Pod\SimpleBridge.pm
+cp Pod/Text.pm blib\lib\Tk\Pod\Text.pm
+cp Pod/Search.pm blib\lib\Tk\Pod\Search.pm
+cp Pod.pm blib\lib\Tk\Pod.pm
+cp Pod/Tree.pm blib\lib\Tk\Pod\Tree.pm
+cp Pod/Cache.pm blib\lib\Tk\Pod\Cache.pm
+cp Pod/Util.pm blib\lib\Tk\Pod\Util.pm
+"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl.exe" -MExtUtils::Command -e cp -- tkmore blib\script\tkmore
+pl2bat.bat blib\script\tkmore
+"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl.exe" -MExtUtils::Command -e cp -- tkpod blib\script\tkpod
+pl2bat.bat blib\script\tkpod
+"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl.exe" "-It" "-MTkTest" "-e" "check_display_test_harness(0, 'blib\lib', 'blib\arch')" t/*.t
+t/basic.t ......... ok
+t/cmdline.t ....... skipped: not on Windows
+t/more.t .......... ok
+t/optionalmods.t .. skipped: no Test::More and/or Devel::Hide modules
+t/pods.t .......... ok
+# #
+# # Tests may take a long time (up to 10 minutes or so) if you have a lot
+# # of modules installed.
+Cannot fork on Windows systems.
+t/podtree.t ....... ok
+t/subclass.t ...... ok
+All tests successful.
+Files=7, Tests=72,  9 wallclock secs ( 0.00 usr +  0.02 sys =  0.02 CPU)
+Result: PASS
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\Tk\More.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\Tk\Pod.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\Tk\Pod_usage.pod
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\Tk\Pod\Cache.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\Tk\Pod\FindPods.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\Tk\Pod\Search.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\Tk\Pod\Search_db.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\Tk\Pod\SimpleBridge.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\Tk\Pod\Styles.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\Tk\Pod\Text.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\Tk\Pod\Tree.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\Tk\Pod\Util.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\Tk\Pod\WWWBrowser.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\tkmore
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\tkmore.bat
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\tkpod
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\tkpod.bat
+Appending installation info to C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\lib/perllocal.pod
+-> OK
+Successfully installed Tk-Pod-0.9943
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MSWin32-x64-multi-thread\.meta\Tk-Pod-0.9943\install.json
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MSWin32-x64-multi-thread\.meta\Tk-Pod-0.9943\MYMETA.json
+1 distribution installed

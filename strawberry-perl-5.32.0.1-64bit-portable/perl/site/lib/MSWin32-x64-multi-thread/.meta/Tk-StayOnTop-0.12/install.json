@@ -1,0 +1,1 @@
+{"target":"Tk::StayOnTop","version":"0.12","name":"Tk::StayOnTop","pathname":"G/GB/GBROCK/Tk-StayOnTop-0.12.tar.gz","dist":"Tk-StayOnTop-0.12","provides":{"Tk::StayOnTop":{"file":"lib/Tk/StayOnTop.pm","version":"0.12"},"Tk::Toplevel":{"version":"0.12","file":"lib/Tk/StayOnTop.pm"}}}

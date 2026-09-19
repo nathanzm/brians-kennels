@@ -1,0 +1,50 @@
+{
+   "abstract" : "Create Microsoft Word documents",
+   "author" : [
+      "unknown"
+   ],
+   "dynamic_config" : 0,
+   "generated_by" : "Module::Build version 0.4231",
+   "license" : [
+      "perl_5"
+   ],
+   "meta-spec" : {
+      "url" : "http://search.cpan.org/perldoc?CPAN::Meta::Spec",
+      "version" : 2
+   },
+   "name" : "Win32-Word-Writer",
+   "prereqs" : {
+      "runtime" : {
+         "requires" : {
+            "Carp" : 0,
+            "Class::MethodMaker" : 1.12,
+            "Data::Dumper" : 0,
+            "File::Spec" : 0.87,
+            "File::Temp" : 0.14,
+            "Test::Exception" : 0.2,
+            "Test::More" : 0.54,
+            "Win32::OLE" : 0.17,
+            "Win32::OLE::Const" : 0,
+            "perl" : "v5.6.0"
+         }
+      }
+   },
+   "provides" : {
+      "Win32::Word::Writer" : {
+         "file" : "lib/Win32/Word/Writer.pm",
+         "version" : "0.03"
+      },
+      "Win32::Word::Writer::Table" : {
+         "file" : "lib/Win32/Word/Writer/Table.pm",
+         "version" : "0.01"
+      }
+   },
+   "release_status" : "stable",
+   "resources" : {
+      "license" : [
+         "http://dev.perl.org/licenses/"
+      ]
+   },
+   "version" : "0.03",
+   "x_serialization_backend" : "JSON::PP version 4.05"
+}

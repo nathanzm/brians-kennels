@@ -1,0 +1,61 @@
+%PDF-1.2
+2 0 obj
+<<
+/Pages 3 0 R
+/PageMode /UseOutlines
+/Type /Catalog
+>>
+endobj
+
+3 0 obj
+<<
+/Kids [1 0 R]
+/Type /Pages
+/Count 1
+>>
+endobj
+
+4 0 obj
+<<
+/Subtype /Type1
+/BaseFont /Helvetica
+/Type /Font
+/Encoding /WinAnsiEncoding
+/Name /F1
+>>
+endobj
+
+1 0 obj
+<<
+/MediaBox [0 0 595 842]
+/Type /Page
+/Parent 3 0 R
+>>
+endobj
+
+5 0 obj
+<<
+/Type /Info
+/Title (Testing Basic Stuff)
+/Producer (PDF::Create version 1.46)
+/Author (Markus Baertschi)
+>>
+endobj
+
+xref
+0 6
+0000000000 65535 f 
+0000000248 00000 n 
+0000000009 00000 n 
+0000000082 00000 n 
+0000000140 00000 n 
+0000000320 00000 n 
+trailer
+<<
+/Size 6
+/Root 2 0 R
+/Info 5 0 R
+>>
+startxref
+447
+%%EOF

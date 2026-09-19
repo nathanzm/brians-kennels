@@ -1,0 +1,15 @@
+do{ my $x = {
+       'build_requires' => {
+                             'IO' => 0,
+                             'IO::All' => 0,
+                             'IO::String' => 0,
+                             'MooseX::Types' => 0,
+                             'Test::Exception' => '0.27',
+                             'Test::More' => 0
+                           },
+       'conflicts' => {},
+       'recommends' => {},
+       'requires' => {},
+       'test_requires' => {}
+     };
+$x; }

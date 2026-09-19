@@ -1,0 +1,168 @@
+cpanm (App::cpanminus) 1.7044 on perl 5.032000 built for MSWin32-x64-multi-thread
+Work directory is C:\Users\natha\Desktop\STRAWB~1.1-6\data/.cpanm/work/1606007084.8204
+You have make C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\bin\gmake.exe
+You have LWP 6.46
+Falling back to Archive::Tar 2.38
+Searching PDF::Create () on cpanmetadb ...
+--> Working on PDF::Create
+Fetching http://www.cpan.org/authors/id/M/MA/MANWAR/PDF-Create-1.46.tar.gz
+-> OK
+Unpacking PDF-Create-1.46.tar.gz
+Entering PDF-Create-1.46
+Checking configure dependencies from META.json
+Checking if you have ExtUtils::MakeMaker 6.58 ... Yes (7.46)
+Checking if you have File::ShareDir::Install 0 ... Yes (0.13)
+Configuring PDF-Create-1.46
+Running Makefile.PL
+Warning: prerequisite File::Share 0.25 not found.
+Checking if your kit is complete...
+Looks good
+Generating a gmake-style Makefile
+Writing Makefile for PDF::Create
+Writing MYMETA.yml and MYMETA.json
+-> OK
+Checking dependencies from MYMETA.json ...
+Checking if you have JSON 0 ... Yes (4.02)
+Checking if you have Scalar::Util 0 ... Yes (1.55)
+Checking if you have Test::More 1.00 ... Yes (1.302175)
+Checking if you have File::Share 0.25 ... No
+Checking if you have Carp 0 ... Yes (1.50)
+Checking if you have Data::Dumper 0 ... Yes (2.174)
+Checking if you have ExtUtils::MakeMaker 0 ... Yes (7.46)
+Checking if you have FileHandle 0 ... Yes (2.03)
+Checking if you have File::Temp 0 ... Yes (0.2309)
+Checking if you have Test::LeakTrace 0.14 ... Yes (0.16)
+==> Found dependencies: File::Share
+Searching File::Share (0.25) on cpanmetadb ...
+--> Working on File::Share
+Fetching http://www.cpan.org/authors/id/I/IN/INGY/File-Share-0.25.tar.gz
+-> OK
+Unpacking File-Share-0.25.tar.gz
+Entering File-Share-0.25
+Checking configure dependencies from META.json
+Checking if you have ExtUtils::MakeMaker 6.58 ... Yes (7.46)
+Configuring File-Share-0.25
+Running Makefile.PL
+Checking if your kit is complete...
+Looks good
+Generating a gmake-style Makefile
+Writing Makefile for File::Share
+Writing MYMETA.yml and MYMETA.json
+-> OK
+Checking dependencies from MYMETA.json ...
+Checking if you have File::ShareDir 1.03 ... Yes (1.116)
+Checking if you have ExtUtils::MakeMaker 0 ... Yes (7.46)
+Building and testing File-Share-0.25
+cp lib/File/Share.pod blib\lib\File\Share.pod
+cp lib/File/Share.pm blib\lib\File\Share.pm
+"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl.exe" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib\lib', 'blib\arch')" t/*.t
+t/000-compile-modules.t .. ok
+t/release-pod-syntax.t ... skipped: these tests are for release candidate testing
+All tests successful.
+Files=2, Tests=1,  1 wallclock secs ( 0.00 usr +  0.00 sys =  0.00 CPU)
+Result: PASS
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\File\Share.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\File\Share.pod
+Appending installation info to C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\lib/perllocal.pod
+-> OK
+Successfully installed File-Share-0.25
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MSWin32-x64-multi-thread\.meta\File-Share-0.25\install.json
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MSWin32-x64-multi-thread\.meta\File-Share-0.25\MYMETA.json
+Building and testing PDF-Create-1.46
+cp share\symbol.json blib\lib\auto\share\dist\PDF-Create\symbol.json
+cp share\times-italic.json blib\lib\auto\share\dist\PDF-Create\times-italic.json
+cp share\courier-bold.json blib\lib\auto\share\dist\PDF-Create\courier-bold.json
+cp share\helvetica.json blib\lib\auto\share\dist\PDF-Create\helvetica.json
+cp share\courier-boldoblique.json blib\lib\auto\share\dist\PDF-Create\courier-boldoblique.json
+cp share\helvetica-oblique.json blib\lib\auto\share\dist\PDF-Create\helvetica-oblique.json
+cp share\helvetica-bold.json blib\lib\auto\share\dist\PDF-Create\helvetica-bold.json
+cp share\helvetica-boldoblique.json blib\lib\auto\share\dist\PDF-Create\helvetica-boldoblique.json
+cp share\times-bolditalic.json blib\lib\auto\share\dist\PDF-Create\times-bolditalic.json
+cp share\courier.json blib\lib\auto\share\dist\PDF-Create\courier.json
+cp share\times-roman.json blib\lib\auto\share\dist\PDF-Create\times-roman.json
+cp share\times-bold.json blib\lib\auto\share\dist\PDF-Create\times-bold.json
+cp share\courier-oblique.json blib\lib\auto\share\dist\PDF-Create\courier-oblique.json
+cp lib/PDF/Create.pm blib\lib\PDF\Create.pm
+cp lib/PDF/Image/JPEG.pm blib\lib\PDF\Image\JPEG.pm
+cp lib/PDF/Font.pm blib\lib\PDF\Font.pm
+cp lib/PDF/Create/Page.pm blib\lib\PDF\Create\Page.pm
+cp lib/PDF/Create/Outline.pm blib\lib\PDF\Create\Outline.pm
+cp lib/PDF/Image/GIF.pm blib\lib\PDF\Image\GIF.pm
+"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl.exe" -MExtUtils::Command -e cp -- eg/verify-char-width blib\script\verify-char-width
+pl2bat.bat blib\script\verify-char-width
+Skip blib\lib\auto\share\dist\PDF-Create\times-italic.json (unchanged)
+Skip blib\lib\auto\share\dist\PDF-Create\times-bold.json (unchanged)
+Skip blib\lib\auto\share\dist\PDF-Create\times-roman.json (unchanged)
+Skip blib\lib\auto\share\dist\PDF-Create\courier-bold.json (unchanged)
+Skip blib\lib\auto\share\dist\PDF-Create\courier-oblique.json (unchanged)
+Skip blib\lib\auto\share\dist\PDF-Create\helvetica-bold.json (unchanged)
+Skip blib\lib\auto\share\dist\PDF-Create\helvetica.json (unchanged)
+Skip blib\lib\auto\share\dist\PDF-Create\helvetica-oblique.json (unchanged)
+Skip blib\lib\auto\share\dist\PDF-Create\symbol.json (unchanged)
+Skip blib\lib\auto\share\dist\PDF-Create\courier.json (unchanged)
+Skip blib\lib\auto\share\dist\PDF-Create\times-bolditalic.json (unchanged)
+Skip blib\lib\auto\share\dist\PDF-Create\courier-boldoblique.json (unchanged)
+Skip blib\lib\auto\share\dist\PDF-Create\helvetica-boldoblique.json (unchanged)
+"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl.exe" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib\lib', 'blib\arch')" t/*.t
+# Testing PDF::Create 1.46, Perl 5.032000, C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl.exe
+t/00-load.t ........... ok
+t/01-basic.t .......... ok
+t/02-string.t ......... ok
+t/03-image.t .......... ok
+t/04-drawing.t ........ ok
+t/05-outline.t ........ ok
+t/06-annotation.t ..... ok
+t/07-fonts.t .......... ok
+# t/09-cgi.pdf
+t/09-cgi.t ............ ok
+t/10-generic.t ........ ok
+t/11-encode.t ......... ok
+t/12-version.t ........ ok
+t/13-close.t .......... ok
+t/50-versioning.t ..... ok
+t/51-memory-leak.t .... ok
+t/99-wifi-parabola.t .. ok
+All tests successful.
+Files=16, Tests=211,  4 wallclock secs ( 0.05 usr +  0.02 sys =  0.06 CPU)
+Result: PASS
+Skip blib\lib\auto\share\dist\PDF-Create\courier.json (unchanged)
+Skip blib\lib\auto\share\dist\PDF-Create\helvetica-bold.json (unchanged)
+Skip blib\lib\auto\share\dist\PDF-Create\times-italic.json (unchanged)
+Skip blib\lib\auto\share\dist\PDF-Create\times-bolditalic.json (unchanged)
+Skip blib\lib\auto\share\dist\PDF-Create\times-bold.json (unchanged)
+Skip blib\lib\auto\share\dist\PDF-Create\helvetica-oblique.json (unchanged)
+Skip blib\lib\auto\share\dist\PDF-Create\times-roman.json (unchanged)
+Skip blib\lib\auto\share\dist\PDF-Create\courier-bold.json (unchanged)
+Skip blib\lib\auto\share\dist\PDF-Create\symbol.json (unchanged)
+Skip blib\lib\auto\share\dist\PDF-Create\helvetica.json (unchanged)
+Skip blib\lib\auto\share\dist\PDF-Create\courier-oblique.json (unchanged)
+Skip blib\lib\auto\share\dist\PDF-Create\courier-boldoblique.json (unchanged)
+Skip blib\lib\auto\share\dist\PDF-Create\helvetica-boldoblique.json (unchanged)
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\auto\share\dist\PDF-Create\courier-bold.json
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\auto\share\dist\PDF-Create\courier-boldoblique.json
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\auto\share\dist\PDF-Create\courier-oblique.json
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\auto\share\dist\PDF-Create\courier.json
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\auto\share\dist\PDF-Create\helvetica-bold.json
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\auto\share\dist\PDF-Create\helvetica-boldoblique.json
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\auto\share\dist\PDF-Create\helvetica-oblique.json
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\auto\share\dist\PDF-Create\helvetica.json
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\auto\share\dist\PDF-Create\symbol.json
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\auto\share\dist\PDF-Create\times-bold.json
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\auto\share\dist\PDF-Create\times-bolditalic.json
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\auto\share\dist\PDF-Create\times-italic.json
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\auto\share\dist\PDF-Create\times-roman.json
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\PDF\Create.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\PDF\Font.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\PDF\Create\Outline.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\PDF\Create\Page.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\PDF\Image\GIF.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\PDF\Image\JPEG.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\verify-char-width
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\verify-char-width.bat
+Appending installation info to C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\lib/perllocal.pod
+-> OK
+Successfully installed PDF-Create-1.46
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MSWin32-x64-multi-thread\.meta\PDF-Create-1.46\install.json
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MSWin32-x64-multi-thread\.meta\PDF-Create-1.46\MYMETA.json
+Expiring 10 work directories.
+2 distributions installed
