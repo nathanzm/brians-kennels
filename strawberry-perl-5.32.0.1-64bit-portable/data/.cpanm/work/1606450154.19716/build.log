@@ -1,0 +1,194 @@
+cpanm (App::cpanminus) 1.7044 on perl 5.032000 built for MSWin32-x64-multi-thread
+Work directory is C:\Users\natha\Desktop\STRAWB~1.1-6\data/.cpanm/work/1606450154.19716
+You have make C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\bin\gmake.exe
+You have LWP 6.46
+Falling back to Archive::Tar 2.38
+Searching CAM::PDF () on cpanmetadb ...
+--> Working on CAM::PDF
+Fetching http://www.cpan.org/authors/id/C/CD/CDOLAN/CAM-PDF-1.60.tar.gz
+-> OK
+Unpacking CAM-PDF-1.60.tar.gz
+Entering CAM-PDF-1.60
+Checking configure dependencies from META.json
+Checking if you have Module::Build 0.40 ... Yes (0.4231)
+Checking if you have ExtUtils::Install 1.46 ... Yes (2.16)
+Configuring CAM-PDF-1.60
+Running Build.PL
+Checking prerequisites...
+  requires:
+    !  Text::PDF is not installed
+  recommends:
+    *  Test::Pod::Coverage is not installed
+
+ERRORS/WARNINGS FOUND IN PREREQUISITES.  You may wish to install the versions
+of the modules indicated above before proceeding with this installation
+
+Created MYMETA.yml and MYMETA.json
+Creating new 'Build' script for 'CAM-PDF' version '1.60'
+-> OK
+Checking dependencies from MYMETA.json ...
+Checking if you have Text::PDF 0.29 ... No
+Checking if you have Crypt::RC4 2.02 ... Yes (2.02)
+Checking if you have Digest::MD5 2.16 ... Yes (2.55_01)
+Checking if you have Test::More 0 ... Yes (1.302175)
+==> Found dependencies: Text::PDF
+Searching Text::PDF (0.29) on cpanmetadb ...
+--> Working on Text::PDF
+Fetching http://www.cpan.org/authors/id/B/BH/BHALLISSY/Text-PDF-0.31.tar.gz
+-> OK
+Unpacking Text-PDF-0.31.tar.gz
+Entering Text-PDF-0.31
+Checking configure dependencies from META.json
+Configuring Text-PDF-0.31
+Running Makefile.PL
+Checking if your kit is complete...
+Looks good
+Generating a gmake-style Makefile
+Writing Makefile for Text::PDF
+Writing MYMETA.yml and MYMETA.json
+-> OK
+Checking dependencies from MYMETA.json ...
+Checking if you have Compress::Zlib 0 ... Yes (2.096)
+Checking if you have ExtUtils::MakeMaker 0 ... Yes (7.46)
+Building and testing Text-PDF-0.31
+cp lib/Text/PDF/Number.pm blib\lib\Text\PDF\Number.pm
+cp lib/Text/PDF/SFont.pm blib\lib\Text\PDF\SFont.pm
+cp lib/Text/PDF/Null.pm blib\lib\Text\PDF\Null.pm
+cp lib/Text/PDF/Array.pm blib\lib\Text\PDF\Array.pm
+cp lib/Text/PDF/Page.pm blib\lib\Text\PDF\Page.pm
+cp lib/Text/PDF/Bool.pm blib\lib\Text\PDF\Bool.pm
+cp lib/Text/PDF/File.pm blib\lib\Text\PDF\File.pm
+cp lib/Text/PDF/Pages.pm blib\lib\Text\PDF\Pages.pm
+cp lib/Text/PDF.pm blib\lib\Text\PDF.pm
+cp lib/Text/PDF/Filter.pm blib\lib\Text\PDF\Filter.pm
+cp lib/Text/PDF/TTFont.pm blib\lib\Text\PDF\TTFont.pm
+cp lib/Text/PDF/TTFont0.pm blib\lib\Text\PDF\TTFont0.pm
+cp lib/Text/PDF/Utils.pm blib\lib\Text\PDF\Utils.pm
+cp lib/Text/PDF/Name.pm blib\lib\Text\PDF\Name.pm
+cp lib/Text/PDF/String.pm blib\lib\Text\PDF\String.pm
+cp lib/Text/PDF/Objind.pm blib\lib\Text\PDF\Objind.pm
+cp lib/Text/PDF/Dict.pm blib\lib\Text\PDF\Dict.pm
+"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl.exe" -MExtUtils::Command -e cp -- scripts/pdfbklt blib\script\pdfbklt
+pl2bat.bat blib\script\pdfbklt
+"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl.exe" -MExtUtils::Command -e cp -- scripts/pdfrevert blib\script\pdfrevert
+pl2bat.bat blib\script\pdfrevert
+"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl.exe" -MExtUtils::Command -e cp -- scripts/pdfstamp blib\script\pdfstamp
+pl2bat.bat blib\script\pdfstamp
+"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl.exe" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib\lib', 'blib\arch')" t/*.t
+t/hello.t .. ok
+All tests successful.
+Files=1, Tests=7,  0 wallclock secs ( 0.02 usr +  0.03 sys =  0.05 CPU)
+Result: PASS
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\Text\PDF.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\Text\PDF\Array.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\Text\PDF\Bool.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\Text\PDF\Dict.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\Text\PDF\File.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\Text\PDF\Filter.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\Text\PDF\Name.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\Text\PDF\Null.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\Text\PDF\Number.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\Text\PDF\Objind.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\Text\PDF\Page.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\Text\PDF\Pages.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\Text\PDF\SFont.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\Text\PDF\String.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\Text\PDF\TTFont.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\Text\PDF\TTFont0.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\Text\PDF\Utils.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\pdfbklt
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\pdfbklt.bat
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\pdfrevert
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\pdfrevert.bat
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\pdfstamp
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\pdfstamp.bat
+Appending installation info to C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\lib/perllocal.pod
+-> OK
+Successfully installed Text-PDF-0.31
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MSWin32-x64-multi-thread\.meta\Text-PDF-0.31\install.json
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MSWin32-x64-multi-thread\.meta\Text-PDF-0.31\MYMETA.json
+Building and testing CAM-PDF-1.60
+Building CAM-PDF
+t\basic.t ......... ok
+t\bugreports.t .... ok
+t\pdf.t ........... ok
+t\pod-coverage.t .. skipped: Author test
+t\pod.t ........... skipped: Author test
+All tests successful.
+Files=5, Tests=215,  2 wallclock secs ( 0.05 usr +  0.03 sys =  0.08 CPU)
+Result: PASS
+Building CAM-PDF
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\CAM\PDF.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\CAM\PDF\Content.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\CAM\PDF\Decrypt.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\CAM\PDF\GS.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\CAM\PDF\Node.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\CAM\PDF\PageText.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\CAM\PDF\GS\NoText.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\CAM\PDF\Renderer\Dump.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\CAM\PDF\Renderer\Images.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\CAM\PDF\Renderer\Text.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\CAM\PDF\Renderer\TextFB.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\appendpdf.bat
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\appendpdf.pl
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\asciify
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\asciify.bat
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\changepagestring.bat
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\changepagestring.pl
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\changepdfstring.bat
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\changepdfstring.pl
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\changerefkeys.bat
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\changerefkeys.pl
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\crunchjpgs.bat
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\crunchjpgs.pl
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\crunchjpg_tmpl.pdf
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\crunchjpg_tmpl.pdf.bat
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\deillustrate.bat
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\deillustrate.pl
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\deletepdfpage.bat
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\deletepdfpage.pl
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\extractallimages.bat
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\extractallimages.pl
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\extractjpgs.bat
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\extractjpgs.pl
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\fillpdffields.bat
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\fillpdffields.pl
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\getpdffontobject.bat
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\getpdffontobject.pl
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\getpdfpage.bat
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\getpdfpage.pl
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\getpdfpageobject.bat
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\getpdfpageobject.pl
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\getpdftext.bat
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\getpdftext.pl
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\listfonts.bat
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\listfonts.pl
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\listimages.bat
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\listimages.pl
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\listpdffields.bat
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\listpdffields.pl
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\pdfinfo.bat
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\pdfinfo.pl
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\readpdf.bat
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\readpdf.pl
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\renderpdf.bat
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\renderpdf.pl
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\replacepdfobj.bat
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\replacepdfobj.pl
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\revertpdf.bat
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\revertpdf.pl
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\rewritepdf.bat
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\rewritepdf.pl
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\setpdfbackground.bat
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\setpdfbackground.pl
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\setpdfpage.bat
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\setpdfpage.pl
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\stamppdf.bat
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\stamppdf.pl
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\uninlinepdfimages.bat
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\uninlinepdfimages.pl
+-> OK
+Successfully installed CAM-PDF-1.60
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MSWin32-x64-multi-thread\.meta\CAM-PDF-1.60\install.json
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MSWin32-x64-multi-thread\.meta\CAM-PDF-1.60\MYMETA.json
+2 distributions installed

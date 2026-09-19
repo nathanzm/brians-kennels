@@ -1,0 +1,518 @@
+cpanm (App::cpanminus) 1.7044 on perl 5.032000 built for MSWin32-x64-multi-thread
+Work directory is C:\Users\natha\Desktop\STRAWB~1.1-6\data/.cpanm/work/1606503528.15980
+You have make C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\bin\gmake.exe
+You have LWP 6.46
+Falling back to Archive::Tar 2.38
+Searching MSWord::ToHTML () on cpanmetadb ...
+-> FAIL Finding MSWord::ToHTML on cpanmetadb failed.
+--> Working on MSWord::ToHTML
+Fetching http://cpan.metacpan.org/authors/id/A/AM/AMIRI/MSWord-ToHTML-0.010.tar.gz
+-> OK
+Unpacking MSWord-ToHTML-0.010.tar.gz
+Entering MSWord-ToHTML-0.010
+Checking configure dependencies from META.json
+Checking if you have ExtUtils::MakeMaker 6.58 ... Yes (7.46)
+Configuring MSWord-ToHTML-0.010
+Running Makefile.PL
+Warning: prerequisite CSS 0 not found.
+Warning: prerequisite Env::Path 0 not found.
+Warning: prerequisite HTML::HTML5::Writer 0 not found.
+Warning: prerequisite MooseX::Types::IO::All 0 not found.
+Warning: prerequisite MooseX::Types::Path::Class 0 not found.
+Warning: prerequisite Test::Most 0 not found.
+Checking if your kit is complete...
+Looks good
+Generating a gmake-style Makefile
+Writing Makefile for MSWord::ToHTML
+Writing MYMETA.yml and MYMETA.json
+-> OK
+Checking dependencies from MYMETA.json ...
+Checking if you have File::Spec 0 ... Yes (3.78)
+Checking if you have Encode 0 ... Yes (3.07)
+Checking if you have Env::Path 0 ... No
+Checking if you have namespace::autoclean 0 ... Yes (0.29)
+Checking if you have Try::Tiny 0 ... Yes (0.30)
+Checking if you have XML::LibXSLT 0 ... Yes (1.99)
+Checking if you have Path::Class::File 0 ... Yes (0.37)
+Checking if you have MooseX::Method::Signatures 0 ... Yes (0.49)
+Checking if you have autodie 0 ... Yes (2.32)
+Checking if you have List::MoreUtils 0 ... Yes (0.428)
+Checking if you have MooseX::Types::IO::All 0 ... No
+Checking if you have Module::Find 0 ... Yes (0.15)
+Checking if you have MooseX::Types::Path::Class 0 ... No
+Checking if you have Carp 0 ... Yes (1.50)
+Checking if you have Text::Extract::Word 0 ... Yes (0.02)
+Checking if you have Encode::Guess 0 ... Yes (2.08)
+Checking if you have HTML::TreeBuilder 0 ... Yes (5.07)
+Checking if you have strictures 1 ... Yes (2.000006)
+Checking if you have lib 0 ... Yes (0.65)
+Checking if you have XML::LibXML 0 ... Yes (2.0205)
+Checking if you have IO::All 0 ... Yes (0.87)
+Checking if you have Digest::SHA1 0 ... Yes (2.13)
+Checking if you have Test::Moose 0 ... Yes (2.2013)
+Checking if you have Test::Most 0 ... No
+Checking if you have HTML::Entities 0 ... Yes (3.69)
+Checking if you have Moose::Role 0 ... Yes (2.2013)
+Checking if you have CSS 0 ... No
+Checking if you have Archive::Zip::MemberRead 0 ... Yes (1.68)
+Checking if you have Moose::Util::TypeConstraints 0 ... Yes (2.2013)
+Checking if you have MooseX::Types::Moose 0 ... Yes (0.50)
+Checking if you have feature 0 ... Yes (1.58)
+Checking if you have HTML::HTML5::Writer 0 ... No
+Checking if you have Archive::Zip 0 ... Yes (1.68)
+Checking if you have MooseX::Types 0 ... Yes (0.50)
+Checking if you have Cwd 0 ... Yes (3.78)
+Checking if you have Moose 0 ... Yes (2.2013)
+==> Found dependencies: Env::Path, MooseX::Types::IO::All, MooseX::Types::Path::Class, Test::Most, CSS, HTML::HTML5::Writer
+Searching Env::Path (0) on cpanmetadb ...
+--> Working on Env::Path
+Fetching http://www.cpan.org/authors/id/D/DS/DSB/Env-Path-0.19.tar.gz
+-> OK
+Unpacking Env-Path-0.19.tar.gz
+Entering Env-Path-0.19
+Checking configure dependencies from META.yml
+Checking if you have ExtUtils::MakeMaker 6.58 ... Yes (7.46)
+Configuring Env-Path-0.19
+Running Makefile.PL
+Checking if your kit is complete...
+Looks good
+Generating a gmake-style Makefile
+Writing Makefile for Env::Path
+Writing MYMETA.yml and MYMETA.json
+-> OK
+Checking dependencies from MYMETA.json ...
+Checking if you have ExtUtils::MakeMaker 0 ... Yes (7.46)
+Building and testing Env-Path-0.19
+cp Path.pm blib\lib\Env\Path.pm
+"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl.exe" -MExtUtils::Command -e cp -- envpath blib\script\envpath
+pl2bat.bat blib\script\envpath
+"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl.exe" "-Iblib\lib" "-Iblib\arch" test.pl
+
+1..8
+ok 1
+ok 2
+ok 3
+ok 4
+ok 5
+ok 6
+ok 7
+ok 8
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\Env\Path.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\envpath
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\envpath.bat
+Appending installation info to C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\lib/perllocal.pod
+-> OK
+Successfully installed Env-Path-0.19
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MSWin32-x64-multi-thread\.meta\Env-Path-0.19\install.json
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MSWin32-x64-multi-thread\.meta\Env-Path-0.19\MYMETA.json
+Searching MooseX::Types::IO::All (0) on cpanmetadb ...
+--> Working on MooseX::Types::IO::All
+Fetching http://www.cpan.org/authors/id/F/FA/FAYLAND/MooseX-Types-IO-0.04.tar.gz
+-> OK
+Unpacking MooseX-Types-IO-0.04.tar.gz
+Entering MooseX-Types-IO-0.04
+Checking configure dependencies from META.json
+Checking if you have ExtUtils::Install 1.46 ... Yes (2.16)
+Checking if you have Module::Build 0.42 ... Yes (0.4231)
+Configuring MooseX-Types-IO-0.04
+Running Build.PL
+Created MYMETA.yml and MYMETA.json
+Creating new 'Build' script for 'MooseX-Types-IO' version '0.04'
+-> OK
+Checking dependencies from MYMETA.json ...
+Checking if you have Test::Exception 0.27 ... Yes (0.43)
+Checking if you have IO::All 0 ... Yes (0.87)
+Checking if you have Test::More 0 ... Yes (1.302175)
+Checking if you have MooseX::Types 0 ... Yes (0.50)
+Checking if you have IO::String 0 ... Yes (1.08)
+Checking if you have IO 0 ... Yes (1.43)
+Building and testing MooseX-Types-IO-0.04
+Building MooseX-Types-IO
+# Testing MooseX::Types::IO 0.04, Perl 5.032000, C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl.exe
+t\00-load.t .... ok
+t\01-io.t ...... ok
+t\02-io-all.t .. ok
+t\pod.t ........ ok
+All tests successful.
+Files=4, Tests=48,  2 wallclock secs ( 0.00 usr +  0.02 sys =  0.02 CPU)
+Result: PASS
+Building MooseX-Types-IO
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MooseX\Types\IO.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MooseX\Types\IO_Global.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MooseX\Types\IO\All.pm
+-> OK
+Successfully installed MooseX-Types-IO-0.04
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MSWin32-x64-multi-thread\.meta\MooseX-Types-IO-0.04\install.json
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MSWin32-x64-multi-thread\.meta\MooseX-Types-IO-0.04\MYMETA.json
+Searching MooseX::Types::Path::Class (0) on cpanmetadb ...
+--> Working on MooseX::Types::Path::Class
+Fetching http://www.cpan.org/authors/id/E/ET/ETHER/MooseX-Types-Path-Class-0.09.tar.gz
+-> OK
+Unpacking MooseX-Types-Path-Class-0.09.tar.gz
+Entering MooseX-Types-Path-Class-0.09
+Checking configure dependencies from META.json
+Checking if you have Module::Build::Tiny 0.034 ... Yes (0.039)
+Configuring MooseX-Types-Path-Class-0.09
+Running Build.PL
+Creating new 'Build' script for 'MooseX-Types-Path-Class' version '0.09'
+-> OK
+Checking dependencies from MYMETA.json ...
+Checking if you have strict 0 ... Yes (1.11)
+Checking if you have Path::Class 0.16 ... Yes (0.37)
+Checking if you have Test::More 0 ... Yes (1.302175)
+Checking if you have File::Spec 0 ... Yes (3.78)
+Checking if you have Test::Needs 0 ... Yes (0.002006)
+Checking if you have Moose 0 ... Yes (2.2013)
+Checking if you have warnings 0 ... Yes (1.47)
+Checking if you have MooseX::Types 0 ... Yes (0.50)
+Checking if you have if 0 ... Yes (0.0608)
+Checking if you have Moose::Util::TypeConstraints 0 ... Yes (2.2013)
+Checking if you have Module::Metadata 0 ... Yes (1.000037)
+Checking if you have MooseX::Types::Moose 0 ... Yes (0.50)
+Building and testing MooseX-Types-Path-Class-0.09
+cp lib/MooseX/Types/Path/Class.pm blib\lib\MooseX\Types\Path\Class.pm
+# 
+# Versions for all modules listed in MYMETA.json (including optional ones):
+# 
+# === Configure Requires ===
+# 
+#     Module               Want  Have
+#     ------------------- ----- -----
+#     Module::Build::Tiny 0.034 0.039
+# 
+# === Test Requires ===
+# 
+#     Module                       Want     Have
+#     ---------------------------- ---- --------
+#     File::Spec                    any     3.78
+#     Module::Metadata              any 1.000037
+#     Moose                         any   2.2013
+#     Moose::Util::TypeConstraints  any   2.2013
+#     Test::More                    any 1.302175
+#     Test::Needs                   any 0.002006
+# 
+# === Test Recommends ===
+# 
+#     Module         Want     Have
+#     ---------- -------- --------
+#     CPAN::Meta 2.120900 2.150010
+# 
+# === Runtime Requires ===
+# 
+#     Module               Want   Have
+#     -------------------- ---- ------
+#     MooseX::Types         any   0.50
+#     MooseX::Types::Moose  any   0.50
+#     Path::Class          0.16   0.37
+#     if                    any 0.0608
+#     strict                any   1.11
+#     warnings              any   1.47
+# 
+# === Runtime Suggests ===
+# 
+#     Module         Want    Have
+#     -------------- ---- -------
+#     MooseX::Getopt  any missing
+# 
+# === Other Modules ===
+# 
+#     Module           Have
+#     ------------- -------
+#     Pod::Coverage missing
+# 
+t/00-report-prereqs.t .. ok
+t/01-basic.t ........... ok
+t/02-getopt.t .......... skipped: Need MooseX::Getopt
+t/03-subtype.t ......... ok
+t/zzz-check-breaks.t ... ok
+All tests successful.
+Files=5, Tests=17,  3 wallclock secs ( 0.05 usr +  0.00 sys =  0.05 CPU)
+Result: PASS
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MooseX\Types\Path\Class.pm
+-> OK
+Successfully installed MooseX-Types-Path-Class-0.09
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MSWin32-x64-multi-thread\.meta\MooseX-Types-Path-Class-0.09\install.json
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MSWin32-x64-multi-thread\.meta\MooseX-Types-Path-Class-0.09\MYMETA.json
+Searching Test::Most (0) on cpanmetadb ...
+--> Working on Test::Most
+Fetching http://www.cpan.org/authors/id/O/OV/OVID/Test-Most-0.37.tar.gz
+-> OK
+Unpacking Test-Most-0.37.tar.gz
+Entering Test-Most-0.37
+Checking configure dependencies from META.json
+Checking if you have ExtUtils::MakeMaker 6.58 ... Yes (7.46)
+Configuring Test-Most-0.37
+Running Makefile.PL
+Checking if your kit is complete...
+Looks good
+Generating a gmake-style Makefile
+Writing Makefile for Test::Most
+Writing MYMETA.yml and MYMETA.json
+-> OK
+Checking dependencies from MYMETA.json ...
+Checking if you have ExtUtils::MakeMaker 0 ... Yes (7.46)
+Checking if you have Test::Deep 0.119 ... Yes (1.130)
+Checking if you have Test::Differences 0.64 ... Yes (0.67)
+Checking if you have Test::Warn 0.30 ... Yes (0.36)
+Checking if you have Exception::Class 1.14 ... Yes (1.44)
+Checking if you have Test::More 1.302047 ... Yes (1.302175)
+Checking if you have Test::Exception 0.43 ... Yes (0.43)
+Checking if you have Test::Harness 3.35 ... Yes (3.42)
+Building and testing Test-Most-0.37
+cp lib/Test/Most.pm blib\lib\Test\Most.pm
+cp lib/Test/Most/Exception.pm blib\lib\Test\Most\Exception.pm
+"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl.exe" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib\lib', 'blib\arch')" t/*.t
+# Testing Test::Most 0.37, Perl 5.032000, C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl.exe
+#     Exception::Class version is 1.44
+#     Test::Deep version is 1.130
+#     Test::Differences version is 0.67
+#     Test::Exception version is 0.43
+#     Test::Harness version is 3.42
+#     Test::More version is 1.302175
+#     Test::Warn version is 0.36
+t/00-load.t ..................... ok
+t/bug_duplicate_plan.t .......... ok
+t/common.t ...................... ok
+t/defer_plan.t .................. ok
+t/env_bail.t .................... ok
+t/env_die.t ..................... ok
+t/exception.t ................... ok
+t/exclude_test_modules.t ........ ok
+t/exclude_test_symbols.t ........ ok
+Data::Dumper::Names 0.03 not found.  Use explain() instead of show() at t/explain.t line 34.
+Data::Dumper::Names 0.03 not found.  Use explain() instead of show() at t/explain.t line 69.
+t/explain.t ..................... ok
+t/function_bail.t ............... ok
+t/function_die.t ................ ok
+t/import_bail.t ................. ok
+t/import_die.t .................. ok
+t/import_strict_and_warnings.t .. ok
+t/timex.t ....................... ok
+All tests successful.
+Files=16, Tests=88,  3 wallclock secs ( 0.03 usr +  0.00 sys =  0.03 CPU)
+Result: PASS
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\Test\Most.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\Test\Most\Exception.pm
+Appending installation info to C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\lib/perllocal.pod
+-> OK
+Successfully installed Test-Most-0.37
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MSWin32-x64-multi-thread\.meta\Test-Most-0.37\install.json
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MSWin32-x64-multi-thread\.meta\Test-Most-0.37\MYMETA.json
+Searching CSS (0) on cpanmetadb ...
+--> Working on CSS
+Fetching http://www.cpan.org/authors/id/I/IA/IAMCAL/CSS-1.09.tar.gz
+-> OK
+Unpacking CSS-1.09.tar.gz
+Entering CSS-1.09
+Checking configure dependencies from META.yml
+Checking if you have ExtUtils::MakeMaker 6.58 ... Yes (7.46)
+Configuring CSS-1.09
+Running Makefile.PL
+Checking if your kit is complete...
+Looks good
+Generating a gmake-style Makefile
+Writing Makefile for CSS
+Writing MYMETA.yml and MYMETA.json
+-> OK
+Checking dependencies from MYMETA.json ...
+Checking if you have ExtUtils::MakeMaker 0 ... Yes (7.46)
+Checking if you have Parse::RecDescent 1 ... Yes (1.967015)
+Checking if you have Test::Simple 0 ... Yes (1.302175)
+Building and testing CSS-1.09
+cp CSS/Parse/Heavy.pm blib\lib\CSS\Parse\Heavy.pm
+cp CSS/Value.pm blib\lib\CSS\Value.pm
+cp CSS/Parse/PRDGrammar.pm blib\lib\CSS\Parse\PRDGrammar.pm
+cp CSS/Parse.pm blib\lib\CSS\Parse.pm
+cp CSS/Style.pm blib\lib\CSS\Style.pm
+cp CSS/Parse/CompiledGrammar.pm blib\lib\CSS\Parse\CompiledGrammar.pm
+cp CSS/Selector.pm blib\lib\CSS\Selector.pm
+cp CSS/Adaptor/Pretty.pm blib\lib\CSS\Adaptor\Pretty.pm
+cp CSS/Parse/Lite.pm blib\lib\CSS\Parse\Lite.pm
+cp CSS.pm blib\lib\CSS.pm
+cp CSS/Parse/Compiled.pm blib\lib\CSS\Parse\Compiled.pm
+cp CSS/Property.pm blib\lib\CSS\Property.pm
+cp CSS/Adaptor.pm blib\lib\CSS\Adaptor.pm
+cp CSS/Adaptor/Debug.pm blib\lib\CSS\Adaptor\Debug.pm
+"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl.exe" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib\lib', 'blib\arch')" t/*.t
+t/01_basic.t ........... ok
+t/02_parse_lite.t ...... ok
+t/03_parse_heavy.t ..... ok
+t/04_parse_compiled.t .. ok
+t/05_search.t .......... ok
+t/06_adaptor_simple.t .. ok
+t/07_adaptor_pretty.t .. ok
+t/08_adaptor_debug.t ... ok
+All tests successful.
+Files=8, Tests=42,  2 wallclock secs ( 0.02 usr +  0.05 sys =  0.06 CPU)
+Result: PASS
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\CSS.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\CSS\Adaptor.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\CSS\Parse.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\CSS\Property.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\CSS\Selector.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\CSS\Style.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\CSS\Value.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\CSS\Adaptor\Debug.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\CSS\Adaptor\Pretty.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\CSS\Parse\Compiled.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\CSS\Parse\CompiledGrammar.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\CSS\Parse\Heavy.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\CSS\Parse\Lite.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\CSS\Parse\PRDGrammar.pm
+Appending installation info to C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\lib/perllocal.pod
+-> OK
+Successfully installed CSS-1.09
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MSWin32-x64-multi-thread\.meta\CSS-1.09\install.json
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MSWin32-x64-multi-thread\.meta\CSS-1.09\MYMETA.json
+Searching HTML::HTML5::Writer (0) on cpanmetadb ...
+--> Working on HTML::HTML5::Writer
+Fetching http://www.cpan.org/authors/id/T/TO/TOBYINK/HTML-HTML5-Writer-0.201.tar.gz
+-> OK
+Unpacking HTML-HTML5-Writer-0.201.tar.gz
+Entering HTML-HTML5-Writer-0.201
+Checking configure dependencies from META.yml
+Checking if you have ExtUtils::MakeMaker 6.59 ... Yes (7.46)
+Configuring HTML-HTML5-Writer-0.201
+Running Makefile.PL
+Warning: prerequisite HTML::HTML5::Entities 0.001 not found.
+*** Module::AutoInstall version 1.06
+*** Checking for Perl dependencies...
+*** Since we're running under cpanminus, I'll just let it take care
+    of the dependency's installation later.
+[Core Features]
+- ExtUtils::MakeMaker   ...loaded. (7.46 >= 6.59)
+- Test::More            ...loaded. (1.302175 >= 0.61)
+- HTML::HTML5::Entities ...missing. (would need 0.001)
+- Exporter              ...loaded. (5.74)
+- XML::LibXML           ...loaded. (2.0205 >= 1.60)
+*** Module::AutoInstall configuration finished.
+Checking if your kit is complete...
+Looks good
+Generating a gmake-style Makefile
+Writing Makefile for HTML::HTML5::Writer
+Writing MYMETA.yml and MYMETA.json
+-> OK
+Checking dependencies from MYMETA.json ...
+Checking if you have ExtUtils::MakeMaker 0 ... Yes (7.46)
+Checking if you have HTML::HTML5::Entities 0.001 ... No
+Checking if you have Exporter 0 ... Yes (5.74)
+Checking if you have Test::More 0.61 ... Yes (1.302175)
+Checking if you have XML::LibXML 1.60 ... Yes (2.0205)
+==> Found dependencies: HTML::HTML5::Entities
+Searching HTML::HTML5::Entities (0.001) on cpanmetadb ...
+--> Working on HTML::HTML5::Entities
+Fetching http://www.cpan.org/authors/id/T/TO/TOBYINK/HTML-HTML5-Entities-0.004.tar.gz
+-> OK
+Unpacking HTML-HTML5-Entities-0.004.tar.gz
+Entering HTML-HTML5-Entities-0.004
+Checking configure dependencies from META.json
+Checking if you have ExtUtils::MakeMaker 6.58 ... Yes (7.46)
+Configuring HTML-HTML5-Entities-0.004
+Running Makefile.PL
+Checking if your kit is complete...
+Looks good
+Generating a gmake-style Makefile
+Writing Makefile for HTML::HTML5::Entities
+Writing MYMETA.yml and MYMETA.json
+-> OK
+Checking dependencies from MYMETA.json ...
+Checking if you have Test::More 0.61 ... Yes (1.302175)
+Building and testing HTML-HTML5-Entities-0.004
+cp lib/HTML/HTML5/Entities.pm blib\lib\HTML\HTML5\Entities.pm
+"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl.exe" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib\lib', 'blib\arch')" t/*.t
+t/01basic.t ...... ok
+t/02encoding.t ... ok
+t/03decoding.t ... ok
+t/04roundtrip.t .. ok
+All tests successful.
+Files=4, Tests=17,  1 wallclock secs ( 0.03 usr +  0.00 sys =  0.03 CPU)
+Result: PASS
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\HTML\HTML5\Entities.pm
+Appending installation info to C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\lib/perllocal.pod
+-> OK
+Successfully installed HTML-HTML5-Entities-0.004
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MSWin32-x64-multi-thread\.meta\HTML-HTML5-Entities-0.004\install.json
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MSWin32-x64-multi-thread\.meta\HTML-HTML5-Entities-0.004\MYMETA.json
+Building and testing HTML-HTML5-Writer-0.201
+cp lib/HTML/HTML5/Writer.pm blib\lib\HTML\HTML5\Writer.pm
+"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl.exe" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'inc', 'blib\lib', 'blib\arch')" t/01basic.t
+t/01basic.t .. ok
+All tests successful.
+Files=1, Tests=3,  0 wallclock secs ( 0.02 usr +  0.03 sys =  0.05 CPU)
+Result: PASS
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\HTML\HTML5\Writer.pm
+Appending installation info to C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\lib/perllocal.pod
+-> OK
+Successfully installed HTML-HTML5-Writer-0.201
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MSWin32-x64-multi-thread\.meta\HTML-HTML5-Writer-0.201\install.json
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MSWin32-x64-multi-thread\.meta\HTML-HTML5-Writer-0.201\MYMETA.json
+Building and testing MSWord-ToHTML-0.010
+cp lib/MSWord/ToHTML/Roles/HasHTML.pm blib\lib\MSWord\ToHTML\Roles\HasHTML.pm
+cp lib/MSWord/ToHTML/Doc.pm blib\lib\MSWord\ToHTML\Doc.pm
+cp lib/MSWord/ToHTML/Types/Library.pm blib\lib\MSWord\ToHTML\Types\Library.pm
+cp lib/MSWord/ToHTML/HTML.pm blib\lib\MSWord\ToHTML\HTML.pm
+cp lib/MSWord/ToHTML/DocX.pm blib\lib\MSWord\ToHTML\DocX.pm
+cp lib/MSWord/ToHTML.pm blib\lib\MSWord\ToHTML.pm
+"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl.exe" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib\lib', 'blib\arch')" t/*.t
+'libreoffice' is not recognized as an internal or external command,
+operable program or batch file.
+'mv' is not recognized as an internal or external command,
+operable program or batch file.
+Can't open file 'C:\Users\natha\AppData\Local\Temp\810cf3608fda1a2d00b41d5a79dd968a8dec0554.html' for input:
+No such file or directory at lib/MSWord/ToHTML/Roles/HasHTML.pm line 126.
+# Looks like your test exited with 2 just after 7.
+t/constraints.t ........ 
+Dubious, test returned 2 (wstat 512, 0x200)
+Failed 106/113 subtests 
+'libreoffice' is not recognized as an internal or external command,
+operable program or batch file.
+'mv' is not recognized as an internal or external command,
+operable program or batch file.
+
+#   Failed test 'I can get html'
+#   at t/convert.t line 20.
+# died: Can't open file 'C:\Users\natha\AppData\Local\Temp\810cf3608fda1a2d00b41d5a79dd968a8dec0554.html' for input:
+# No such file or directory at lib/MSWord/ToHTML/Roles/HasHTML.pm line 126.
+
+#   Failed test 'undef isa 'MSWord::ToHTML::HTML''
+#   at t/convert.t line 21.
+#     undef isn't defined
+
+#   Failed test '->can(...)'
+#   at t/convert.t line 22.
+#     can_ok() called with empty class or reference
+Can't call method "images" on an undefined value at t/convert.t line 23.
+# Looks like your test exited with 9 just after 4.
+t/convert.t ............ 
+Dubious, test returned 9 (wstat 2304, 0x900)
+Failed 59/60 subtests 
+
+#   Failed test 'libreoffice in PATH'
+#   at t/requires_external.t line 8.
+
+#   Failed test 'tidy in PATH'
+#   at t/requires_external.t line 8.
+# Looks like you failed 2 tests of 2.
+t/requires_external.t .. 
+Dubious, test returned 2 (wstat 512, 0x200)
+Failed 2/2 subtests 
+t/sanity.t ............. ok
+
+Test Summary Report
+-------------------
+t/constraints.t      (Wstat: 512 Tests: 7 Failed: 0)
+  Non-zero exit status: 2
+  Parse errors: Bad plan.  You planned 113 tests but ran 7.
+t/convert.t          (Wstat: 2304 Tests: 4 Failed: 3)
+  Failed tests:  2-4
+  Non-zero exit status: 9
+  Parse errors: Bad plan.  You planned 60 tests but ran 4.
+t/requires_external.t (Wstat: 512 Tests: 2 Failed: 2)
+  Failed tests:  1-2
+  Non-zero exit status: 2
+Files=4, Tests=19,  3 wallclock secs ( 0.02 usr +  0.03 sys =  0.05 CPU)
+Result: FAIL
+Failed 3/4 test programs. 5/19 subtests failed.
+gmake: *** [Makefile:925: test_dynamic] Error 255
+-> FAIL Installing MSWord::ToHTML failed. See C:\Users\natha\Desktop\STRAWB~1.1-6\data\.cpanm\work\1606503528.15980\build.log for details. Retry with --force to force install it.
+7 distributions installed

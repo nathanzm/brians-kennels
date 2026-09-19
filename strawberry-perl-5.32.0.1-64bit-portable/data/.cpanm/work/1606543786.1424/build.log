@@ -1,0 +1,294 @@
+cpanm (App::cpanminus) 1.7044 on perl 5.032000 built for MSWin32-x64-multi-thread
+Work directory is C:\Users\natha\Desktop\STRAWB~1.1-6\data/.cpanm/work/1606543786.1424
+You have make C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\bin\gmake.exe
+You have LWP 6.46
+Falling back to Archive::Tar 2.38
+Searching PAR::Packer () on cpanmetadb ...
+--> Working on PAR::Packer
+Fetching http://www.cpan.org/authors/id/R/RS/RSCHUPP/PAR-Packer-1.050.tar.gz
+-> OK
+Unpacking PAR-Packer-1.050.tar.gz
+Entering PAR-Packer-1.050
+Checking configure dependencies from META.json
+Checking if you have DynaLoader 0 ... Yes (1.47)
+Checking if you have ExtUtils::CBuilder 0 ... Yes (0.280234)
+Checking if you have File::Basename 0 ... Yes (2.85)
+Checking if you have ExtUtils::Embed 0 ... Yes (1.35)
+Checking if you have File::Spec::Functions 0 ... Yes (3.78)
+Checking if you have File::Glob 0 ... Yes (1.33)
+Configuring PAR-Packer-1.050
+Running Makefile.PL
+Warning: prerequisite Getopt::ArgvFile 1.07 not found.
+Warning: prerequisite Module::ScanDeps 1.21 not found.
+Checking if your kit is complete...
+Looks good
+Subroutine MY::postamble redefined at ./Makefile.PL line 230.
+Generating a gmake-style Makefile
+Writing Makefile for PAR::Packer
+Writing MYMETA.yml and MYMETA.json
+# using "objdump" recursively to find DLLs needed by par.exe
+-> OK
+Checking dependencies from MYMETA.json ...
+Checking if you have Text::ParseWords 0 ... Yes (3.30)
+Checking if you have IPC::Run3 0.048 ... Yes (0.048)
+Checking if you have File::Temp 0.05 ... Yes (0.2309)
+Checking if you have IO::Compress::Gzip 0 ... Yes (2.096)
+Checking if you have Test::More 0 ... Yes (1.302175)
+Checking if you have PAR::Dist 0.22 ... Yes (0.49)
+Checking if you have PAR 1.016 ... Yes (1.016)
+Checking if you have ExtUtils::MakeMaker 0 ... Yes (7.46)
+Checking if you have Win32::Exe 0.17 ... Yes (0.17)
+Checking if you have Archive::Zip 1.02 ... Yes (1.68)
+Checking if you have Module::ScanDeps 1.21 ... No
+Checking if you have Getopt::ArgvFile 1.07 ... No
+Checking if you have Digest::SHA 5.40 ... Yes (6.02)
+Checking if you have Compress::Zlib 1.16 ... Yes (2.096)
+==> Found dependencies: Module::ScanDeps, Getopt::ArgvFile
+Searching Module::ScanDeps (1.21) on cpanmetadb ...
+--> Working on Module::ScanDeps
+Fetching http://www.cpan.org/authors/id/R/RS/RSCHUPP/Module-ScanDeps-1.29.tar.gz
+-> OK
+Unpacking Module-ScanDeps-1.29.tar.gz
+Entering Module-ScanDeps-1.29
+Checking configure dependencies from META.json
+Checking if you have ExtUtils::MakeMaker 6.58 ... Yes (7.46)
+Configuring Module-ScanDeps-1.29
+Running Makefile.PL
+Checking if your kit is complete...
+Looks good
+Generating a gmake-style Makefile
+Writing Makefile for Module::ScanDeps
+Writing MYMETA.yml and MYMETA.json
+-> OK
+Checking dependencies from MYMETA.json ...
+Checking if you have version 0 ... Yes (0.9924)
+Checking if you have File::Temp 0 ... Yes (0.2309)
+Checking if you have Text::ParseWords 0 ... Yes (3.30)
+Checking if you have Module::Metadata 0 ... Yes (1.000037)
+Checking if you have ExtUtils::MakeMaker 0 ... Yes (7.46)
+Checking if you have Test::More 0 ... Yes (1.302175)
+Checking if you have Getopt::Long 0 ... Yes (2.51)
+Checking if you have Test::Requires 0 ... Yes (0.11)
+Checking if you have File::Spec 0 ... Yes (3.78)
+Building and testing Module-ScanDeps-1.29
+cp lib/Module/ScanDeps.pm blib\lib\Module\ScanDeps.pm
+cp lib/Module/ScanDeps/Cache.pm blib\lib\Module\ScanDeps\Cache.pm
+"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl.exe" -MExtUtils::Command -e cp -- script/scandeps.pl blib\script\scandeps.pl
+pl2bat.bat blib\script\scandeps.pl
+"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl.exe" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib\lib', 'blib\arch')" t/*.t
+t/0-pod.t ....................................... ok
+t/1-static_functional_interface_real.t .......... ok
+t/10-case-insensitive-keys.t .................... ok
+t/12-ScanFileRE.t ............................... ok
+t/13-static_prefork_test.t ...................... skipped: Test requires module 'prefork' but it's not found
+t/14-scan_chunk.t ............................... ok
+0
+Couldn't retrieve data from file deps_cache.dat. Building new cache.
+t/14-static_functional_cached.t ................. ok
+t/16-scan_line.t ................................ ok
+t/17-private_methods.t .......................... ok
+t/18-findbin.t .................................. ok
+t/2-static_functional_interface_fake.t .......... ok
+t/3-static_oo_interface_real.t .................. ok
+t/4-static_functional_interface_options_fake.t .. ok
+t/5-pluggable_fake.t ............................ ok
+t/6-file-glob.t ................................. ok
+# dynamic modules used for test: File::Glob Data::Dumper List::Util Time::HiRes Compress::Raw::Zlib
+# check_bundle_path:static for File::Glob ...
+C:\Users\natha\AppData\Local\Temp\LfPBN1YCqi syntax OK
+# check_bundle_path:compile for File::Glob ...
+# check_bundle_path:execute for File::Glob ...
+# check_bundle_path:execute_with_args for File::Glob ...
+# check_bundle_path:static for Data::Dumper ...
+C:\Users\natha\AppData\Local\Temp\o_b6mGhEbr syntax OK
+# check_bundle_path:compile for Data::Dumper ...
+# check_bundle_path:execute for Data::Dumper ...
+# check_bundle_path:execute_with_args for Data::Dumper ...
+# check_bundle_path:static for List::Util ...
+C:\Users\natha\AppData\Local\Temp\BltditthsJ syntax OK
+# check_bundle_path:compile for List::Util ...
+# check_bundle_path:execute for List::Util ...
+# check_bundle_path:execute_with_args for List::Util ...
+# check_bundle_path:static for Time::HiRes ...
+C:\Users\natha\AppData\Local\Temp\sDcwP4j58N syntax OK
+# check_bundle_path:compile for Time::HiRes ...
+# check_bundle_path:execute for Time::HiRes ...
+# check_bundle_path:execute_with_args for Time::HiRes ...
+# check_bundle_path:static for Compress::Raw::Zlib ...
+C:\Users\natha\AppData\Local\Temp\GynLCDlbfV syntax OK
+# check_bundle_path:compile for Compress::Raw::Zlib ...
+# check_bundle_path:execute for Compress::Raw::Zlib ...
+# check_bundle_path:execute_with_args for Compress::Raw::Zlib ...
+t/7-check-dynaloader.t .......................... ok
+t/8-check_duplicated_entries.t .................. ok
+t/9-check_path_to_inc_name.t .................... ok
+t/rt90869.t ..................................... ok
+All tests successful.
+Files=19, Tests=5572, 13 wallclock secs ( 0.16 usr +  0.03 sys =  0.19 CPU)
+Result: PASS
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\Module\ScanDeps.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\Module\ScanDeps\Cache.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\scandeps.bat
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\scandeps.pl
+Appending installation info to C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\lib/perllocal.pod
+-> OK
+Successfully installed Module-ScanDeps-1.29
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MSWin32-x64-multi-thread\.meta\Module-ScanDeps-1.29\install.json
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MSWin32-x64-multi-thread\.meta\Module-ScanDeps-1.29\MYMETA.json
+Searching Getopt::ArgvFile (1.07) on cpanmetadb ...
+--> Working on Getopt::ArgvFile
+Fetching http://www.cpan.org/authors/id/J/JS/JSTENZEL/Getopt-ArgvFile-1.11.tar.gz
+-> OK
+Unpacking Getopt-ArgvFile-1.11.tar.gz
+Entering Getopt-ArgvFile-1.11
+Checking configure dependencies from META.yml
+Configuring Getopt-ArgvFile-1.11
+Running Makefile.PL
+Checking if your kit is complete...
+Looks good
+Generating a gmake-style Makefile
+Writing Makefile for Getopt::ArgvFile
+Writing MYMETA.yml and MYMETA.json
+-> OK
+Checking dependencies from MYMETA.json ...
+Checking if you have ExtUtils::MakeMaker 0 ... Yes (7.46)
+Checking if you have Test::More 0.11 ... Yes (1.302175)
+Checking if you have Test::Harness 1.25 ... Yes (3.42)
+Checking if you have Text::ParseWords 3.1 ... Yes (3.30)
+Building and testing Getopt-ArgvFile-1.11
+cp ArgvFile.pm blib\lib\Getopt\ArgvFile.pm
+"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl.exe" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib\lib', 'blib\arch')" t/*.t
+t/base.t ........... ok
+t/expandenv.t ...... ok
+t/fileopt.t ........ ok
+t/noHOMEvar.t ...... ok
+t/pod-coverage.t ... skipped: Test::Pod::Coverage 1.00 required for testing POD coverage
+t/pod.t ............ ok
+t/prefix.t ......... ok
+t/resolvepathes.t .. ok
+t/use1.t ........... ok
+t/use2.t ........... ok
+All tests successful.
+Files=10, Tests=44,  2 wallclock secs ( 0.00 usr +  0.05 sys =  0.05 CPU)
+Result: PASS
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\Getopt\ArgvFile.pm
+Appending installation info to C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\lib/perllocal.pod
+-> OK
+Successfully installed Getopt-ArgvFile-1.11
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MSWin32-x64-multi-thread\.meta\Getopt-ArgvFile-1.11\install.json
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MSWin32-x64-multi-thread\.meta\Getopt-ArgvFile-1.11\MYMETA.json
+Building and testing PAR-Packer-1.050
+cp lib/PAR/StrippedPARL/Base.pm blib\lib\PAR\StrippedPARL\Base.pm
+cp lib/PAR/Filter/Bytecode.pm blib\lib\PAR\Filter\Bytecode.pm
+cp lib/PAR/Filter/PodStrip.pm blib\lib\PAR\Filter\PodStrip.pm
+cp lib/PAR/Filter/Bleach.pm blib\lib\PAR\Filter\Bleach.pm
+cp lib/App/Packer/PAR.pm blib\lib\App\Packer\PAR.pm
+cp lib/PAR/Filter/PatchContent.pm blib\lib\PAR\Filter\PatchContent.pm
+cp lib/PAR/Packer.pm blib\lib\PAR\Packer.pm
+cp lib/PAR/Filter/Obfuscate.pm blib\lib\PAR\Filter\Obfuscate.pm
+cp lib/PAR/Filter.pm blib\lib\PAR\Filter.pm
+cp lib/pp.pm blib\lib\pp.pm
+gmake[1]: Entering directory 'C:/Users/natha/Desktop/STRAWB~1.1-6/data/.cpanm/work/1606543786.1424/PAR-Packer-1.050/myldr'
+Makefile:870: warning: overriding recipe for target '.c.o'
+Makefile:340: warning: ignoring old recipe for target '.c.o'
+"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl.exe" par_pl2c.pl my_par_pl < ..\script\par.pl > my_par_pl.c 
+gcc -c -DWIN32 -DWIN64 -D__USE_MINGW_ANSI_STDIO -DPERL_TEXTMODE_SCRIPTS -DPERL_IMPLICIT_CONTEXT -DPERL_IMPLICIT_SYS -DUSE_PERLIO -fwrapv -fno-strict-aliasing -mms-bitfields  -I"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\lib\CORE"  -DLDLIBPTHNAME=\"\" -DPARL_EXE=\"parl.exe\" -DPAR_PACKER_VERSION=\"1.050\" -s -O2 main.c
+gcc -c -DWIN32 -DWIN64 -D__USE_MINGW_ANSI_STDIO -DPERL_TEXTMODE_SCRIPTS -DPERL_IMPLICIT_CONTEXT -DPERL_IMPLICIT_SYS -DUSE_PERLIO -fwrapv -fno-strict-aliasing -mms-bitfields  -I"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\lib\CORE"  -DLDLIBPTHNAME=\"\" -DPARL_EXE=\"parl.exe\" -DPAR_PACKER_VERSION=\"1.050\" -s -O2 -DBYTEORDER=0x12345678 -DU64TYPE="unsigned long long" sha1.c
+windres -i winres/pp.rc -o ppresource.coff --input-format=rc --output-format=coff --target=pe-x86-64
+g++.exe main.o sha1.o ppresource.coff -s   -s -L"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\lib\CORE" -L"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\lib"  "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\lib\CORE\libperl532.a" "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\x86_64-w64-mingw32\lib\libmoldname.a" "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\x86_64-w64-mingw32\lib\libkernel32.a" "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\x86_64-w64-mingw32\lib\libuser32.a" "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\x86_64-w64-mingw32\lib\libgdi32.a" "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\x86_64-w64-mingw32\lib\libwinspool.a" "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\x86_64-w64-mingw32\lib\libcomdlg32.a" "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\x86_64-w64-mingw32\lib\libadvapi32.a" "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\x86_64-w64-mingw32\lib\libshell32.a" "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\x86_64-w64-mingw32\lib\libole32.a" "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\x86_64-w64-mingw32\lib\liboleaut32.a" "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\x86_64-w64-mingw32\lib\libnetapi32.a" "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\x86_64-w64-mingw32\lib\libuuid.a" "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\x86_64-w64-mingw32\lib\libws2_32.a" "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\x86_64-w64-mingw32\lib\libmpr.a" "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\x86_64-w64-mingw32\lib\libwinmm.a" "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\x86_64-w64-mingw32\lib\libversion.a" "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\x86_64-w64-mingw32\lib\libodbc32.a" "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\x86_64-w64-mingw32\lib\libodbccp32.a" "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\x86_64-w64-mingw32\lib\libcomctl32.a"  -o par.exe
+rem
+"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl.exe" encode_append.pl Dynamic.in par.exe Dynamic.pm
+"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl.exe" embed_files.pl -c 32768 par.exe recursive_objdump "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl532.dll" > boot_embedded_files.c
+# using method recursive_objdump to find files to embed
+# embedding "par.exe" as "par.exe"
+# embedding "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin/libstdc++-6.dll" as "libstdc++-6.dll"
+# embedding "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin/perl532.dll" as "perl532.dll"
+# embedding "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin/libwinpthread-1.dll" as "libwinpthread-1.dll"
+# embedding "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin/libgcc_s_seh-1.dll" as "libgcc_s_seh-1.dll"
+gcc -c -DWIN32 -DWIN64 -D__USE_MINGW_ANSI_STDIO -DPERL_TEXTMODE_SCRIPTS -DPERL_IMPLICIT_CONTEXT -DPERL_IMPLICIT_SYS -DUSE_PERLIO -fwrapv -fno-strict-aliasing -mms-bitfields  -I"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\lib\CORE"  -DLDLIBPTHNAME=\"\" -DPARL_EXE=\"parl.exe\" -DPAR_PACKER_VERSION=\"1.050\" -s -O2 boot.c
+g++.exe boot.o sha1.o  -static-libgcc -s   -s -L"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\lib\CORE" -L"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\lib"  "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\lib\CORE\libperl532.a" "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\x86_64-w64-mingw32\lib\libmoldname.a" "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\x86_64-w64-mingw32\lib\libkernel32.a" "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\x86_64-w64-mingw32\lib\libuser32.a" "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\x86_64-w64-mingw32\lib\libgdi32.a" "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\x86_64-w64-mingw32\lib\libwinspool.a" "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\x86_64-w64-mingw32\lib\libcomdlg32.a" "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\x86_64-w64-mingw32\lib\libadvapi32.a" "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\x86_64-w64-mingw32\lib\libshell32.a" "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\x86_64-w64-mingw32\lib\libole32.a" "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\x86_64-w64-mingw32\lib\liboleaut32.a" "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\x86_64-w64-mingw32\lib\libnetapi32.a" "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\x86_64-w64-mingw32\lib\libuuid.a" "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\x86_64-w64-mingw32\lib\libws2_32.a" "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\x86_64-w64-mingw32\lib\libmpr.a" "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\x86_64-w64-mingw32\lib\libwinmm.a" "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\x86_64-w64-mingw32\lib\libversion.a" "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\x86_64-w64-mingw32\lib\libodbc32.a" "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\x86_64-w64-mingw32\lib\libodbccp32.a" "C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\x86_64-w64-mingw32\lib\libcomctl32.a"  ppresource.coff -o boot.exe
+rem
+"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl.exe" encode_append.pl Static.in boot.exe Static.pm
+"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl.exe" -Mblib=.. run_with_inc.pl boot.exe -q -B -Oparl.exe
+"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl.exe" -MExtUtils::Command -e cp -- parl.exe ..\blib\script\parl.exe
+rem ..\blib\script\parl.exe
+"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl.exe" -Mblib=.. run_with_inc.pl par.exe -q -B -Oparldyn.exe
+"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl.exe" -MExtUtils::Command -e cp -- parldyn.exe ..\blib\script\parldyn.exe
+rem ..\blib\script\parldyn.exe
+gmake[1]: Leaving directory 'C:/Users/natha/Desktop/STRAWB~1.1-6/data/.cpanm/work/1606543786.1424/PAR-Packer-1.050/myldr'
+"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl.exe" -MExtUtils::Command -e cp -- script/par.pl blib\script\par.pl
+pl2bat.bat blib\script\par.pl
+"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl.exe" -MExtUtils::Command -e cp -- script/pp blib\script\pp
+pl2bat.bat blib\script\pp
+"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl.exe" -MExtUtils::Command -e cp -- script/tkpp blib\script\tkpp
+pl2bat.bat blib\script\tkpp
+gmake[1]: Entering directory 'C:/Users/natha/Desktop/STRAWB~1.1-6/data/.cpanm/work/1606543786.1424/PAR-Packer-1.050/myldr'
+Makefile:870: warning: overriding recipe for target '.c.o'
+Makefile:340: warning: ignoring old recipe for target '.c.o'
+gmake[1]: Leaving directory 'C:/Users/natha/Desktop/STRAWB~1.1-6/data/.cpanm/work/1606543786.1424/PAR-Packer-1.050/myldr'
+gmake[1]: Entering directory 'C:/Users/natha/Desktop/STRAWB~1.1-6/data/.cpanm/work/1606543786.1424/PAR-Packer-1.050/myldr'
+Makefile:870: warning: overriding recipe for target '.c.o'
+Makefile:340: warning: ignoring old recipe for target '.c.o'
+No tests defined for myldr extension.
+gmake[1]: Leaving directory 'C:/Users/natha/Desktop/STRAWB~1.1-6/data/.cpanm/work/1606543786.1424/PAR-Packer-1.050/myldr'
+"C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\bin\perl.exe" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib\lib', 'blib\arch')" t/*.t
+t/00-pod.t ............... skipped: Set environment variable PERL_TEST_POD=1 to test POD
+t/10-parl-generation.t ... ok
+C:\Users\natha\AppData\Local\Temp\juWrkRR69N syntax OK
+t/20-pp.t ................ ok
+# Please wait
+t/30-current_exec.t ...... ok
+t/40-packer_cd_option.t .. ok
+t/80-doublecolon.t ....... ok
+t/85-crt-glob.t .......... ok
+t/85-myfile.t ............ ok
+# PAR_TEMP = C:\Users\natha\AppData\Local\Temp\X7lGwX515_\par-6e61746861\cache-75353cae0bf115c6d53076b3e480d09b93784e28
+# running C:\Users\natha\AppData\Local\Temp\X7lGwX515_\packed.exe a second time
+# running C:\Users\natha\AppData\Local\Temp\X7lGwX515_\packed.exe a third time
+t/90-rt101800.t .......... ok
+t/90-rt103861.t .......... ok
+t/90-rt104560.t .......... ok
+t/90-rt104635.t .......... ok
+t/90-rt122949.t .......... ok
+# running C:\Users\natha\AppData\Local\Temp\iUcRd20U6j\packed.exe with PAR_TMPDIR=C:\Users\natha\AppData\Local\Temp\iUcRd20U6j\t m p ...
+t/90-rt127064.t .......... ok
+t/90-rt129312.t .......... ok
+# found core module Carp in C:/Users/natha/Desktop/strawberry-perl-5.32.0.1-64bit-portable/perl/lib/Carp.pm
+# found core module Exporter in C:/Users/natha/Desktop/strawberry-perl-5.32.0.1-64bit-portable/perl/lib/Exporter.pm
+# found core module File::Glob in C:/Users/natha/Desktop/strawberry-perl-5.32.0.1-64bit-portable/perl/lib/File/Glob.pm
+# found core module List::Util in C:/Users/natha/Desktop/strawberry-perl-5.32.0.1-64bit-portable/perl/lib/List/Util.pm
+t/90-rt130685.t .......... ok
+t/90-rt59710.t ........... ok
+All tests successful.
+Files=17, Tests=243, 247 wallclock secs ( 0.05 usr +  0.01 sys =  0.06 CPU)
+Result: PASS
+gmake[1]: Entering directory 'C:/Users/natha/Desktop/STRAWB~1.1-6/data/.cpanm/work/1606543786.1424/PAR-Packer-1.050/myldr'
+Makefile:870: warning: overriding recipe for target '.c.o'
+Makefile:340: warning: ignoring old recipe for target '.c.o'
+gmake[1]: Leaving directory 'C:/Users/natha/Desktop/STRAWB~1.1-6/data/.cpanm/work/1606543786.1424/PAR-Packer-1.050/myldr'
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\pp.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\App\Packer\PAR.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\PAR\Filter.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\PAR\Packer.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\PAR\Filter\Bleach.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\PAR\Filter\Bytecode.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\PAR\Filter\Obfuscate.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\PAR\Filter\PatchContent.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\PAR\Filter\PodStrip.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\PAR\StrippedPARL\Base.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\PAR\StrippedPARL\Dynamic.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\PAR\StrippedPARL\Static.pm
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\par.bat
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\par.pl
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\parl.exe
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\parldyn.exe
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\pp
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\pp.bat
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\tkpp
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\bin\tkpp.bat
+Appending installation info to C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\lib/perllocal.pod
+-> OK
+Successfully installed PAR-Packer-1.050
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MSWin32-x64-multi-thread\.meta\PAR-Packer-1.050\install.json
+Installing C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\perl\site\lib\MSWin32-x64-multi-thread\.meta\PAR-Packer-1.050\MYMETA.json
+3 distributions installed

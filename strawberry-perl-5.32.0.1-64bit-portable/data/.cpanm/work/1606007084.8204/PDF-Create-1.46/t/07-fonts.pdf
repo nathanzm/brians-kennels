@@ -1,0 +1,277 @@
+%PDF-1.2
+%Testing Fonts
+3 0 obj
+<<
+/Length 4 0 R
+>>
+stream
+ BT /F1 40 Tf 195.08 700 Td (PDF::Create) Tj ET
+ BT /F1 20 Tf 251.65 650 Td (version 1.46) Tj ET
+ BT /F1 20 Tf 233.92 600 Td (Test: t/07-fonts.t) Tj ET
+ BT /F1 20 Tf 126.74 550 Td (Markus Baertschi \(markus@markus.org\)) Tj ET
+ BT /F3 20 Tf 258.07 500 Td (Courier) Tj ET
+ BT /F4 20 Tf 228.12 470 Td (Courier-Bold) Tj ET
+ BT /F6 20 Tf 186.19 440 Td (Courier-BoldOblique) Tj ET
+ BT /F5 20 Tf 210.15 410 Td (Courier-Oblique) Tj ET
+ BT /F7 20 Tf 258.97 380 Td (Helvetica) Tj ET
+ BT /F8 20 Tf 230.68 350 Td (Helvetica-Bold) Tj ET
+ BT /F10 20 Tf 193.52 320 Td (Helvetica-BoldOblique) Tj ET
+ BT /F9 20 Tf 221.26 290 Td (Helvetica-Oblique) Tj ET
+ BT /F11 20 Tf 264.99 260 Td (Symbol) Tj ET
+ BT /F13 20 Tf 250.65 230 Td (Times-Bold) Tj ET
+ BT /F15 20 Tf 230.71 200 Td (Times-BoldItalic) Tj ET
+ BT /F14 20 Tf 251.79 170 Td (Times-Italic) Tj ET
+ BT /F12 20 Tf 242.89 140 Td (Times-Roman) Tj ET
+endstream
+endobj
+
+4 0 obj
+883
+endobj
+
+5 0 obj
+<<
+/PageMode /UseOutlines
+/Pages 6 0 R
+/Type /Catalog
+>>
+endobj
+
+6 0 obj
+<<
+/Count 1
+/Kids [1 0 R]
+/Type /Pages
+>>
+endobj
+
+7 0 obj
+<<
+/BaseFont /Helvetica
+/Subtype /Type1
+/Type /Font
+/Encoding /WinAnsiEncoding
+/Name /F1
+>>
+endobj
+
+8 0 obj
+<<
+/BaseFont /Helvetica-BoldOblique
+/Subtype /Type1
+/Type /Font
+/Encoding /WinAnsiEncoding
+/Name /F10
+>>
+endobj
+
+9 0 obj
+<<
+/Subtype /Type1
+/Type /Font
+/Encoding /Symbol
+/Name /F11
+/BaseFont /Symbol
+>>
+endobj
+
+10 0 obj
+<<
+/Type /Font
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/Name /F12
+/BaseFont /Times-Roman
+>>
+endobj
+
+11 0 obj
+<<
+/BaseFont /Times-Bold
+/Encoding /WinAnsiEncoding
+/Name /F13
+/Type /Font
+/Subtype /Type1
+>>
+endobj
+
+12 0 obj
+<<
+/Subtype /Type1
+/Type /Font
+/Name /F14
+/Encoding /WinAnsiEncoding
+/BaseFont /Times-Italic
+>>
+endobj
+
+13 0 obj
+<<
+/BaseFont /Times-BoldItalic
+/Name /F15
+/Encoding /WinAnsiEncoding
+/Type /Font
+/Subtype /Type1
+>>
+endobj
+
+14 0 obj
+<<
+/Name /F2
+/Encoding /WinAnsiEncoding
+/Subtype /Type1
+/Type /Font
+/BaseFont /Helvetica
+>>
+endobj
+
+15 0 obj
+<<
+/BaseFont /Courier
+/Name /F3
+/Encoding /WinAnsiEncoding
+/Type /Font
+/Subtype /Type1
+>>
+endobj
+
+16 0 obj
+<<
+/BaseFont /Courier-Bold
+/Encoding /WinAnsiEncoding
+/Name /F4
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+
+17 0 obj
+<<
+/Type /Font
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/Name /F5
+/BaseFont /Courier-Oblique
+>>
+endobj
+
+18 0 obj
+<<
+/BaseFont /Courier-BoldOblique
+/Type /Font
+/Subtype /Type1
+/Name /F6
+/Encoding /WinAnsiEncoding
+>>
+endobj
+
+19 0 obj
+<<
+/Encoding /WinAnsiEncoding
+/Name /F7
+/Subtype /Type1
+/Type /Font
+/BaseFont /Helvetica
+>>
+endobj
+
+20 0 obj
+<<
+/Encoding /WinAnsiEncoding
+/Name /F8
+/Subtype /Type1
+/Type /Font
+/BaseFont /Helvetica-Bold
+>>
+endobj
+
+21 0 obj
+<<
+/Subtype /Type1
+/Type /Font
+/Name /F9
+/Encoding /WinAnsiEncoding
+/BaseFont /Helvetica-Oblique
+>>
+endobj
+
+1 0 obj
+<<
+/Kids [2 0 R]
+/Parent 6 0 R
+/Type /Pages
+/MediaBox [0 0 595 842]
+/Count 1
+>>
+endobj
+
+2 0 obj
+<<
+/Contents [3 0 R]
+/Resources <<
+/ProcSet [/PDF /Text]
+/Font <<
+/F6 18 0 R
+/F9 21 0 R
+/F15 13 0 R
+/F10 8 0 R
+/F13 11 0 R
+/F8 20 0 R
+/F7 19 0 R
+/F3 15 0 R
+/F1 7 0 R
+/F14 12 0 R
+/F5 17 0 R
+/F11 9 0 R
+/F12 10 0 R
+/F4 16 0 R
+>>
+>>
+/Type /Page
+/Parent 1 0 R
+>>
+endobj
+
+22 0 obj
+<<
+/Title (Testing Basic Stuff)
+/Author (Markus Baertschi)
+/Producer (PDF::Create version 1.46)
+/Type /Info
+>>
+endobj
+
+xref
+0 23
+0000000000 65535 f 
+0000002792 00000 n 
+0000002888 00000 n 
+0000000024 00000 n 
+0000000960 00000 n 
+0000000980 00000 n 
+0000001053 00000 n 
+0000001111 00000 n 
+0000001219 00000 n 
+0000001340 00000 n 
+0000001437 00000 n 
+0000001549 00000 n 
+0000001660 00000 n 
+0000001773 00000 n 
+0000001890 00000 n 
+0000001999 00000 n 
+0000002106 00000 n 
+0000002218 00000 n 
+0000002333 00000 n 
+0000002452 00000 n 
+0000002561 00000 n 
+0000002675 00000 n 
+0000003162 00000 n 
+trailer
+<<
+/Size 23
+/Root 5 0 R
+/Info 22 0 R
+>>
+startxref
+3290
+%%EOF

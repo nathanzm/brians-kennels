@@ -1,0 +1,97 @@
+%PDF-1.2
+3 0 obj
+<<
+/Length 4 0 R
+>>
+stream
+ BT /F1 40 Tf 195.08 700 Td (PDF::Create) Tj ET
+ BT /F1 20 Tf 251.65 650 Td (version 1.46) Tj ET
+ BT /F1 20 Tf 205.06 600 Td (Simple Test Document) Tj ET
+ BT /F1 20 Tf 237.33 300 Td (Fabien Tassin) Tj ET
+ BT /F1 20 Tf 120.74 250 Td (Markus Baertschi \(markus@markus.org\)) Tj ET
+endstream
+endobj
+
+4 0 obj
+279
+endobj
+
+5 0 obj
+<<
+/Pages 6 0 R
+/PageMode /UseOutlines
+/Type /Catalog
+>>
+endobj
+
+6 0 obj
+<<
+/Count 1
+/Type /Pages
+/Kids [1 0 R]
+>>
+endobj
+
+7 0 obj
+<<
+/Type /Font
+/Encoding /WinAnsiEncoding
+/Name /F1
+/Subtype /Type1
+/BaseFont /Helvetica
+>>
+endobj
+
+1 0 obj
+<<
+/Count 1
+/Parent 6 0 R
+/MediaBox [0 0 595 842]
+/Kids [2 0 R]
+/Type /Pages
+>>
+endobj
+
+2 0 obj
+<<
+/Resources <<
+/Font <<
+/F1 7 0 R
+>>
+/ProcSet [/PDF /Text]
+>>
+/Contents [3 0 R]
+/Type /Page
+/Parent 1 0 R
+>>
+endobj
+
+8 0 obj
+<<
+/Title (Simple Test Document)
+/Type /Info
+/Author (Markus Baertschi)
+/Producer (PDF::Create version 1.46)
+>>
+endobj
+
+xref
+0 9
+0000000000 65535 f 
+0000000600 00000 n 
+0000000696 00000 n 
+0000000009 00000 n 
+0000000341 00000 n 
+0000000361 00000 n 
+0000000434 00000 n 
+0000000492 00000 n 
+0000000823 00000 n 
+trailer
+<<
+/Size 9
+/Root 5 0 R
+/Info 8 0 R
+>>
+startxref
+951
+%%EOF

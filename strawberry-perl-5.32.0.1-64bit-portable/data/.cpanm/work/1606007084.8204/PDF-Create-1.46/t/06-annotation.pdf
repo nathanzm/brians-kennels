@@ -1,0 +1,132 @@
+%PDF-1.2
+%Testing Basic Stuff
+3 0 obj
+<<
+/Length 4 0 R
+>>
+stream
+ BT /F1 40 Tf 195.08 700 Td (PDF::Create) Tj ET
+ BT /F1 20 Tf 251.65 650 Td (version 1.46) Tj ET
+ BT /F1 20 Tf 208.95 600 Td (Test: t/06-annotation.t) Tj ET
+ BT /F1 20 Tf 126.74 550 Td (Markus Baertschi \(markus@markus.org\)) Tj ET
+BT /F1 15 Tf 150 440 Td (Clickable Link) Tj ET
+BT /F1 15 Tf 150 400 Td (http://search.cpan.org/~markusb/PDF-Create/) Tj ET
+150 399 m 453.225 399 l S
+ BT /F1 15 Tf 226.98 240 Td (Clickable Link Centered) Tj ET
+BT /F1 15 Tf 154.3875 200 Td (http://search.cpan.org/~markusb/PDF-Create/) Tj ET
+154.3875 199 m 457.6125 199 l S
+endstream
+endobj
+
+4 0 obj
+554
+endobj
+
+5 0 obj
+<<
+/PageMode /UseOutlines
+/Pages 6 0 R
+/Type /Catalog
+>>
+endobj
+
+6 0 obj
+<<
+/Kids [1 0 R]
+/Count 1
+/Type /Pages
+>>
+endobj
+
+7 0 obj
+<<
+/Type /Font
+/Name /F1
+/Subtype /Type1
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+>>
+endobj
+
+8 0 obj
+<<
+/Rect [145.000000 395.000000 466.000000 420.000000]
+/A <<
+/URI (http://search.cpan.org/~markusb/PDF-Create)
+/Type /Action
+/S /URI
+>>
+/Subtype /Link
+/Border [1.000000 1.000000 1.000000]
+>>
+endobj
+
+9 0 obj
+<<
+/Border [0.000000 0.000000 0.000000]
+/Subtype /Link
+/A <<
+/Type /Action
+/URI (http://search.cpan.org/~markusb/PDF-Create)
+/S /URI
+>>
+/Rect [154.387500 200.000000 457.612500 215.000000]
+>>
+endobj
+
+1 0 obj
+<<
+/Parent 6 0 R
+/MediaBox [0 0 595 842]
+/Kids [2 0 R]
+/Count 1
+/Type /Pages
+>>
+endobj
+
+2 0 obj
+<<
+/Type /Page
+/Parent 1 0 R
+/Resources <<
+/Font <<
+/F1 7 0 R
+>>
+/ProcSet [/PDF /Text]
+>>
+/Contents [3 0 R]
+/Annots [ 8 0 R 9 0 R ]
+>>
+endobj
+
+10 0 obj
+<<
+/Author (Markus Baertschi)
+/Producer (PDF::Create version 1.46)
+/Type /Info
+/Title (Testing Basic Stuff)
+>>
+endobj
+
+xref
+0 11
+0000000000 65535 f 
+0000001310 00000 n 
+0000001406 00000 n 
+0000000030 00000 n 
+0000000637 00000 n 
+0000000657 00000 n 
+0000000730 00000 n 
+0000000788 00000 n 
+0000000896 00000 n 
+0000001103 00000 n 
+0000001557 00000 n 
+trailer
+<<
+/Size 11
+/Root 5 0 R
+/Info 10 0 R
+>>
+startxref
+1685
+%%EOF

@@ -1,0 +1,298 @@
+%PDF-1.2
+3 0 obj
+<<
+/Length 4 0 R
+>>
+stream
+ BT /F2 25 Tf 98.275 770 Td (Parabolic WiFi Reflector Template) Tj ET
+ BT /F1 12 Tf 192.444 740 Td (Markus Baertschi \(markus@markus.org\)) Tj ET
+BT /F2 10 Tf 100 710 Td (Introduction) Tj ET
+BT /F1 10 Tf 100 700 Td (This template allows you to build a simple, but effective WiFi range extender. The reflector described) Tj ET
+BT /F1 10 Tf 100 690 Td (here will concentrate the signal of your access point in one direction. THe range in this direction will) Tj ET
+BT /F1 10 Tf 100 680 Td (be much better at the expense of the range in all other directions.) Tj ET
+BT /F2 10 Tf 100 660 Td (Instructions:) Tj ET
+BT /F1 10 Tf 100 650 Td (- Make square or rectangular reflector from metallic material \(Tin foil, etc\)) Tj ET
+BT /F1 10 Tf 100 640 Td (- Bend reflector to parabolic shape) Tj ET
+BT /F1 10 Tf 100 630 Td (- Fix reflector with the antenna at the focal point) Tj ET
+BT /F1 12 Tf 210 460 Td (Parabola \(The reflector must be shaped like this\)) Tj ET
+BT /F1 10 Tf 230 270 Td (Focal Point \(Antenna goes here\)) Tj ET
+170 310 m 230 310 l S
+200 280 m 200 340 l S
+n
+0.5 w
+0 0 0 RG
+185 310 m
+185 318.25 191.75 325 200 325 c
+208.25 325 215 318.25 215 310 c
+215 301.75 208.25 295 200 295 c
+191.75 295 185 301.75 185 310 c
+S
+n
+2 w
+0.1 0.2 1 RG
+62.5 -50 m
+362.5 50 l
+357.6 52 l
+352.9 54 l
+348.4 56 l
+344.1 58 l
+340 60 l
+336.1 62 l
+332.4 64 l
+328.9 66 l
+325.6 68 l
+322.5 70 l
+319.6 72 l
+316.9 74 l
+314.4 76 l
+312.1 78 l
+310 80 l
+308.1 82 l
+306.4 84 l
+304.9 86 l
+303.6 88 l
+302.5 90 l
+301.6 92 l
+300.9 94 l
+300.4 96 l
+300.1 98 l
+300 100 l
+300.1 102 l
+300.4 104 l
+300.9 106 l
+301.6 108 l
+302.5 110 l
+303.6 112 l
+304.9 114 l
+306.4 116 l
+308.1 118 l
+310 120 l
+312.1 122 l
+314.4 124 l
+316.9 126 l
+319.6 128 l
+322.5 130 l
+325.6 132 l
+328.9 134 l
+332.4 136 l
+336.1 138 l
+340 140 l
+344.1 142 l
+348.4 144 l
+352.9 146 l
+357.6 148 l
+362.5 150 l
+S
+n
+1 w
+0.1 0.2 1 RG
+62.5 -50 m
+362.5 50 l
+359.6 52 l
+356.9 54 l
+354.4 56 l
+352.1 58 l
+350 60 l
+348.1 62 l
+346.4 64 l
+344.9 66 l
+343.6 68 l
+342.5 70 l
+341.6 72 l
+340.9 74 l
+340.4 76 l
+340.1 78 l
+340 80 l
+340.1 82 l
+340.4 84 l
+340.9 86 l
+341.6 88 l
+342.5 90 l
+343.6 92 l
+344.9 94 l
+346.4 96 l
+348.1 98 l
+350 100 l
+352.1 102 l
+354.4 104 l
+356.9 106 l
+359.6 108 l
+362.5 110 l
+365.6 112 l
+368.9 114 l
+372.4 116 l
+376.1 118 l
+380 120 l
+384.1 122 l
+388.4 124 l
+392.9 126 l
+397.6 128 l
+402.5 130 l
+407.6 132 l
+412.9 134 l
+418.4 136 l
+424.1 138 l
+430 140 l
+436.1 142 l
+442.4 144 l
+448.9 146 l
+455.6 148 l
+462.5 150 l
+S
+n
+62.5 -50 m
+362.5 150 l
+359.6 152 l
+356.9 154 l
+354.4 156 l
+352.1 158 l
+350 160 l
+348.1 162 l
+346.4 164 l
+344.9 166 l
+343.6 168 l
+342.5 170 l
+341.6 172 l
+340.9 174 l
+340.4 176 l
+340.1 178 l
+340 180 l
+340.1 182 l
+340.4 184 l
+340.9 186 l
+341.6 188 l
+342.5 190 l
+343.6 192 l
+344.9 194 l
+346.4 196 l
+348.1 198 l
+350 200 l
+352.1 202 l
+354.4 204 l
+356.9 206 l
+359.6 208 l
+362.5 210 l
+365.6 212 l
+368.9 214 l
+372.4 216 l
+376.1 218 l
+380 220 l
+384.1 222 l
+388.4 224 l
+392.9 226 l
+397.6 228 l
+402.5 230 l
+407.6 232 l
+412.9 234 l
+418.4 236 l
+424.1 238 l
+430 240 l
+436.1 242 l
+442.4 244 l
+448.9 246 l
+455.6 248 l
+462.5 250 l
+S
+362 50 m 362 150 l S
+340 80 m 340 180 l S
+462 150 m 462 250 l S
+3 w
+400 100 m 400 200 l S
+endstream
+endobj
+
+4 0 obj
+3149
+endobj
+
+5 0 obj
+<<
+/PageMode /UseOutlines
+/Pages 6 0 R
+/Type /Catalog
+>>
+endobj
+
+6 0 obj
+<<
+/Count 1
+/Type /Pages
+/Kids [1 0 R]
+>>
+endobj
+
+7 0 obj
+<<
+/Subtype /Type1
+/Name /F1
+/Encoding /WinAnsiEncoding
+/Type /Font
+/BaseFont /Helvetica
+>>
+endobj
+
+8 0 obj
+<<
+/Name /F2
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/Type /Font
+/BaseFont /Helvetica-Bold
+>>
+endobj
+
+1 0 obj
+<<
+/MediaBox [0 0 595 842]
+/Count 1
+/Type /Pages
+/Kids [2 0 R]
+/Parent 6 0 R
+>>
+endobj
+
+2 0 obj
+<<
+/Type /Page
+/Parent 1 0 R
+/Resources <<
+/ProcSet [/PDF /Text]
+/Font <<
+/F2 8 0 R
+/F1 7 0 R
+>>
+>>
+/Contents [3 0 R]
+>>
+endobj
+
+9 0 obj
+<<
+/Author (Markus Baertschi)
+/Producer (PDF::Create version 1.46)
+/Title (Parabolic WiFi Antenna)
+/Type /Info
+>>
+endobj
+
+xref
+0 10
+0000000000 65535 f 
+0000003584 00000 n 
+0000003680 00000 n 
+0000000009 00000 n 
+0000003211 00000 n 
+0000003232 00000 n 
+0000003305 00000 n 
+0000003363 00000 n 
+0000003471 00000 n 
+0000003817 00000 n 
+trailer
+<<
+/Size 10
+/Root 5 0 R
+/Info 9 0 R
+>>
+startxref
+3947
+%%EOF
