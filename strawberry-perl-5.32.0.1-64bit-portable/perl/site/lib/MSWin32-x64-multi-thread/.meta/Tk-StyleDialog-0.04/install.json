@@ -1,1 +1,0 @@
-{"pathname":"K/KI/KIRSLE/Tk-StyleDialog-0.04.tar.gz","dist":"Tk-StyleDialog-0.04","provides":{"Tk::StyleDialog":{"file":"lib/Tk/StyleDialog.pm","version":"0.04"},"Tk::StyleDialog::Builtins":{"file":"lib/Tk/StyleDialog/Builtins.pm"}},"target":"Tk::StyleDialog","name":"Tk::StyleDialog","version":"0.04"}

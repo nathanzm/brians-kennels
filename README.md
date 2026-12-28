@@ -1,0 +1,37 @@
+# Brian's Kennels
+
+A Windows desktop program that keeps a kennel's customer and pet records, tracks who is boarded, and prints a slip for each stay.
+
+## Install
+
+Download `Setup Brian's Kennels.exe` from this repository's latest release and run it on 64-bit Windows. Nothing else has to be installed.
+
+To upgrade, run the newer setup over the old one. Close the program first.
+
+## Use
+
+Start **Brian's Kennels** from the Start menu.
+
+- **Add or change a pet:** fill in the form and save. Last name, first name and pet name are required.
+- **Check a pet in:** select its entry and print. Printing records the stay and opens the slip in your browser.
+- **Check a pet out:** log in from the **Admin** menu, open the admin list, pick the pet and set its out date.
+
+The admin password starts as `admin`. Change it right after installing: **Admin > Change Password**.
+
+To use the same records on two computers, keep the `gdrive` folder of both installations in sync with a file-syncing program. The program tells you when the other computer changed something.
+
+## Guarantees
+
+- Your records stay on your computer. The program never connects to a network.
+- Upgrading and uninstalling keep your customer records and your admin password.
+- Every save first keeps a copy of the previous records in the `backup` folder. The most recent copies are kept and older ones are deleted.
+- The records are an ordinary CSV file, `gdrive\database.csv`, that any spreadsheet program can read. It isn't encrypted, so anyone who can use the computer can read it. The admin password only protects the admin features inside the program.
+- The `log` folder holds the customer details you worked on, for troubleshooting. Look through a log before sending it to anyone.
+
+## Security
+
+Report vulnerabilities privately to the repository owner.
+
+## License
+
+See [license.txt](license.txt).

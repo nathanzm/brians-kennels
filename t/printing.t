@@ -1,0 +1,169 @@
+# printing.t: printing boarding slips.
+use strict;
+use warnings;
+
+use FindBin;
+use lib "$FindBin::Bin/lib";
+use TestApp;
+use Test::More;
+
+functions::get_date();
+my $today = $gui::now_date;
+my @owner = ( 0 => 'Adams', 1 => 'Ann', 3 => '1 Elm St', 7 => '603-1' );
+my @start = (
+    row(
+        @owner,
+        2  => 'Rex',
+        10 => '1/1/2020',
+        11 => 'Pug',
+        13 => 'Shy',
+        15 => 'civ-1/2/2030',
+        16 => 'M',
+        17 => 'Tan'
+    ),
+    row( @owner, 2 => 'Ace', 14 => "In: $today" ),
+    row( 0 => 'Baker', 1 => 'Bob', 2 => 'Zed' ),
+    row( @owner, 2 => 'Bo' ),
+);
+load_app(@start);
+my ( $db, $search, $admin ) = (
+    $gui::database_entries_listbox,
+    $gui::search_entries_listbox, $gui::admin_entries_listbox
+);
+
+##
+# reset_app
+#
+# Puts the starting rows back and forgets earlier dialogs and slips.
+##
+sub reset_app {
+    write_db(@start);
+    functions::reload_database();
+    clear_shown();
+    @SYSTEM = ();
+    unlink "$ROOT/temp.htm";
+    return;
+}
+
+subtest 'REQ-022: printing checks the pet in' => sub {
+    select_row( $db, 0 );
+    functions::print_entry();
+    like( ( read_db() )[0][14], qr/In: \Q$today\E/,
+        'today is added and saved' );
+    is $gui::city_entry->cget('-state'), 'disabled',
+      'the pet now counts as boarded';
+    my $slip = slurp("$ROOT/temp.htm");
+    like $slip, qr/\Q$_\E/, "the slip has $_"
+      for 'Adams, Ann', 'REX', 'PUG', 'SHY', '1 Elm St', '603-1', $today;
+    is_deeply \@SYSTEM, [functions::TEMP_PRINTOUT], 'and opens for printing';
+
+    clear_shown();
+    functions::print_entry();
+    my $stays = () = ( read_db() )[0][14] =~ /In:/g;
+    is $stays, 1, 'a second print on the same day adds nothing';
+    reset_app();
+};
+
+subtest 'REQ-023: one slip for several pets of one owner' => sub {
+    select_row( $db, 0 );
+    $db->selectionSet(1);
+    functions::print_entry();
+    my $slip = slurp("$ROOT/temp.htm");
+    like $slip, qr/REX, ACE/, 'both are named';
+    reset_app();
+};
+
+subtest 'REQ-024: pets of different owners are refused' => sub {
+    select_row( $db, 0 );
+    $db->selectionSet(2);
+    functions::print_entry();
+    is last_title(),    'Owners Mismatch', 'with a message';
+    is scalar(@SYSTEM), 0,                 'nothing is printed';
+    is_deeply [ rows($db) ], \@start, 'nobody is checked in';
+    reset_app();
+};
+
+subtest 'REQ-025, REQ-026: when printing is refused' => sub {
+    functions::print_entry();
+    is last_title(), 'No Selection', 'nothing selected';
+    fill( city => 'New' );
+    functions::print_entry();
+    is last_title(),    'Unsaved Data', 'unsaved changes';
+    is scalar(@SYSTEM), 0,              'nothing is printed';
+    reset_app();
+};
+
+subtest 'REQ-027: chosen services are marked' => sub {
+    select_row( $db, 1 );
+    functions::print_entry();
+    unlike slurp("$ROOT/temp.htm"), qr/GROOM|WALK|PLAYGROUP|insert_/,
+      'none by default';
+    ( $gui::grooming_print, $gui::walk_print, $gui::playgroup_print ) =
+      ( 1, 1, 1 );
+    functions::print_entry();
+    like slurp("$ROOT/temp.htm"), qr/$_/, "$_ when chosen"
+      for qw(GROOM WALK PLAYGROUP);
+    reset_app();
+};
+
+subtest 'REQ-022: printing from the search results' => sub {
+    $gui::search_selection  = 'pet_name';
+    $gui::search_entry_text = 'rex';
+    functions::search_entries();
+    functions::print_entry() for 1 .. 2;
+    is( ( read_db() )[0][14],     "; In: $today", 'checks the pet in once' );
+    is( ( rows($search) )[0][14], "; In: $today", 'and updates the result' );
+    $gui::search_selection  = 'all';
+    $gui::search_entry_text = 'e';
+    functions::search_entries();
+    $search->selectionSet( 0, 'end' );
+    clear_shown();
+    functions::print_entry();
+    is last_title(), 'Owners Mismatch', 'different owners are refused here too';
+    reset_app();
+};
+
+subtest 'REQ-022: printing from the admin list' => sub {
+    write_db( row( @owner, 2 => 'Rex', 14 => 'In: 1/2/24' ),
+        $start[1],
+        row( 0 => 'Baker', 1 => 'Bob', 2 => 'Zed', 14 => 'In: 1/2/24' ) );
+    functions::reload_database();
+    functions::admin_setup();
+    $gui::listbox_tabs->raise('page2');
+    select_row( $admin, 1 );
+    functions::print_entry();
+    is( ( read_db() )[1][14],
+        "In: $today", 'a pet already in today stays as it is' );
+    select_row( $admin, 0 );
+    functions::print_entry();
+    like( ( read_db() )[0][14], qr/1\/2\/24; In: \Q$today\E/,
+        'today is added' );
+    $gui::listbox_tabs->raise('page1');
+    select_row( $db, 2 );
+    functions::print_entry();
+    is $gui::current_entries{'pet name'}, 'Zed',
+      'printing from the main list keeps that pet in the form';
+    $db->selectionClear( 0, 'end' );
+    select_row( $admin, 0, $admin->index('end') - 1 );
+    clear_shown();
+    functions::print_entry();
+    is last_title(), 'Owners Mismatch', 'different owners are refused here too';
+    functions::admin_logout();
+    reset_app();
+};
+
+subtest 'REQ-054: failures reach the user' => sub {
+    select_row( $db, 1 );
+    rename "$ROOT/gdrive/template.htm", "$ROOT/gdrive/kept" or die $!;
+    like caught( \&functions::print_entry ), qr/Unable to open print template/,
+      'a missing template';
+    rename "$ROOT/gdrive/kept", "$ROOT/gdrive/template.htm" or die $!;
+    like no_file( "$ROOT/temp.htm", \&functions::print_entry ),
+      qr/Unable to open temp printout/, 'an unwritable slip';
+    like caught( sub { functions::set_sub_data( [], [] ) } ), qr/set_sub_data/,
+      'bad slip data';
+    like caught( sub { functions::check_selection_owners(undef) } ),
+      qr/check_selection_owners/, 'an unreadable selection';
+};
+
+done_testing;

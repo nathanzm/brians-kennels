@@ -1,5 +1,0 @@
-do{ my $x = {
-       'MooseX-Types-IO-*' => 1,
-       'blib' => 1
-     };
-$x; }

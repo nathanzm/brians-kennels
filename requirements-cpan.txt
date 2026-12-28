@@ -1,0 +1,9 @@
+# CPAN packages Ubuntu doesn't have, in install order: SHA-256, then the path under authors/id/.
+b72a167c8cdcd9dcb0bd434b3eb73f6080d3149be4781420343466bc87af331d  D/DU/DUNNIGANJ/Tk-ChooseDate-0.4.tar.gz
+bcbb8f6c34a9651a14ff2fb395476ec8df954a8519e7f191b41866d79c9051d7  T/TU/TURNERJW/Tk-JBrowseEntry-5.32.tar.gz
+c4f6b14957d38f4d7c32a81919bc32ab99e721e62ee58db22ab072b8a6ccf133  A/AS/ASB/Tk-MatchEntry-0.5.tar.gz
+3240d087c3286159355b966272437fcfa1925ecc47728d5a96aae8180021224c  R/RC/RCS/Tk-MListbox-1.11.tar.gz
+3260d0e596c995e8126e62b88f8085c20a349bae0e9c6b2a2e69e6d792ae4e2f  S/SR/SREZIC/Tk-GBARR-2.08.tar.gz
+8b2c942b30a346ff9e919aef98dae169c491ba10c6c6ee7546e63aeb8467f76a  S/SR/SREZIC/Tk-Splash-0.16.tar.gz
+31354975140fe6235ac130a109496491ad33dd42f9c62189e23f49f75f936d75  C/CH/CHORNY/Switch-2.17.tar.gz
+df9cd03321b3325c04daa923564a5a96be31dde35acd54db0ba19c079d912e8f  G/GB/GBROCK/Tk-StayOnTop-0.12.tar.gz

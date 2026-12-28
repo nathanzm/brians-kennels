@@ -1,1 +1,0 @@
-{"name":"Tk::Splash","version":"0.08","provides":{"Tk::Splash":{"version":"0.08","file":"lib/Tk/Splash.pm"},"Tk::FastSplash":{"file":"lib/Tk/FastSplash.pm","version":"0.16"},"Tk::ProgressSplash":{"version":"0.05","file":"lib/Tk/ProgressSplash.pm"}},"dist":"Tk-Splash-0.16","target":"Tk::Splash","pathname":"S/SR/SREZIC/Tk-Splash-0.16.tar.gz"}

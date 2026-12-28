@@ -1,5 +1,0 @@
-do{ my $x = {
-       'Tk-Canvas-GradientColor-*' => 1,
-       'blib' => 1
-     };
-$x; }

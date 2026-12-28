@@ -1,0 +1,126 @@
+# main.t: runs the program itself, start to finish, in its own process.
+use strict;
+use warnings;
+
+use Cwd 'abs_path';
+use File::Path 'make_path';
+use File::Temp 'tempdir';
+use FindBin;
+use Test::More;
+
+my $repo = abs_path("$FindBin::Bin/..");
+
+##
+# run_app
+#
+# Runs main.pl in a fresh data folder. Real windows open; a timer inside the
+# app presses the given buttons.
+#
+# Args:
+#   $setup (code ref): prepares the folder, which it gets as its argument
+#   $script (string): Perl code to run inside the app before main.pl
+#
+# Returns:
+#   (list) exit code, folder, log text
+##
+sub run_app {
+    my ( $setup, $script ) = @_;
+    my $home = tempdir( CLEANUP => 1 );
+    make_path( "$home/src", "$home/gdrive" );
+    symlink "$repo/media", "$home/media" or die $!;
+
+    # Only these: a working copy can also hold real customer data.
+    my @data = map { "$repo/gdrive/$_" } qw(config database.csv template.htm);
+    system 'cp', @data, "$home/gdrive";
+    $setup->($home);
+    open my $fh, '>', "$home/Before.pm" or die $!;
+    print {$fh} <<"PERL";
+package main;
+use lib '$repo/src';
+use FindBin;
+BEGIN { \$FindBin::Bin = '$home/src' }
+use functions;
+sub press { my (\$text, \@from) = \@_; while (my \$w = shift \@from) {
+    return \$w->invoke if ref \$w eq 'Tk::Button' && \$w->cget('-text') eq \$text && \$w->viewable;
+    push \@from, \$w->children } }
+\$gui::mw->repeat(200, sub { for my \$button (qw(Ok Quit)) {
+    press(\$button, grep { Tk::Exists(\$_) } \$gui::splash_screen, \$gui::mw) } });
+$script
+1;
+PERL
+    close $fh or die $!;
+
+    # Through PERL5OPT, so that the coverage tool, when used, loads first.
+    local $ENV{PERL5OPT} = join ' ', $ENV{PERL5OPT} // (), "-I$home",
+      '-MBefore';
+    my $code = system( 'timeout', '60', $^X, "$repo/src/main.pl" ) >> 8;
+    my $log  = '';
+
+    for my $file ( glob "$home/log/*" ) {
+        open my $in, '<', $file or die $!;
+        local $/ = undef;
+        $log .= <$in>;
+    }
+    return ( $code, $home, $log );
+}
+
+##
+# marker
+#
+# Args:
+#   $home (string): the data folder
+#
+# Returns:
+#   (list) the running-instance files in it
+##
+sub marker { my ($home) = @_; return glob "$home/gdrive/*.instance" }
+
+subtest 'REQ-047, REQ-048: a normal run' => sub {
+    my ( $code, $home, $log ) = run_app(
+        sub { },
+q{$gui::mw->after(1500, sub { open my $f, '>', functions::TEMP_PRINTOUT; close $f; $gui::mw->destroy });}
+    );
+    is $code,                   0,     'ends without an error';
+    is scalar( marker($home) ), undef, 'the running marker is removed';
+    ok !-e "$home/temp.htm", 'and so is the printed slip';
+    like $log, qr/Monitoring database/, 'the run is logged';
+};
+
+subtest 'REQ-041, REQ-055: a marker left by a crash' => sub {
+    my ( $code, $home ) = run_app( sub { },
+        q{open my $f, '>', functions::INSTANCE_FILE; close $f;} );
+    is $code,                   0,     'the start is refused without an error';
+    is scalar( marker($home) ), undef, 'and the next one works';
+};
+
+subtest 'REQ-054: an unreadable database stops the start' => sub {
+    my $broken = sub { unlink "$_[0]/gdrive/database.csv" };
+    my ( $code, $home, $log ) = run_app( $broken, '' );
+    isnt $code, 0, 'with an error';
+    like $log, qr/Displaying to user.*Unable to open/s, 'that the user sees';
+    ( $code, $home, $log ) =
+      run_app( $broken, q{$gui::splash_screen->Destroy;} );
+    isnt $code, 0, 'also once the splash screen is gone';
+    like $log, qr/Displaying to user/, 'that the user sees';
+};
+
+subtest 'REQ-048: no run without a log' => sub {
+    my ($code) =
+      run_app( sub { }, 'no warnings; *functions::start_logging = sub { 0 };' );
+    isnt $code, 0, 'the start stops with an error';
+};
+
+subtest 'REQ-054: cleaning up can fail' => sub {
+    my ( $code, $home, $log ) = run_app(
+        sub { },
+q{$gui::mw->after(1500, sub { mkdir functions::TEMP_PRINTOUT; unlink functions::INSTANCE_FILE; mkdir functions::INSTANCE_FILE; $gui::mw->destroy });}
+    );
+    like $log, qr/Unable to remove instance file/, 'the marker';
+    ( $code, $home, $log ) = run_app(
+        sub { },
+q{$gui::mw->after(1500, sub { mkdir functions::TEMP_PRINTOUT; $gui::mw->destroy });}
+    );
+    like $log, qr/Unable to temp printout file/, 'the slip';
+};
+
+done_testing;

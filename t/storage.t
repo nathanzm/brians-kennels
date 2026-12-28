@@ -1,0 +1,196 @@
+# storage.t: reading and saving the database, backups and logs.
+use strict;
+use warnings;
+
+use FindBin;
+use lib "$FindBin::Bin/lib";
+use TestApp;
+use Test::More;
+
+my $database = "$ROOT/gdrive/database.csv";
+
+##
+# fill_folder
+#
+# Creates 21 files with rising dates, one more than the app keeps.
+#
+# Args:
+#   $folder (string): where
+##
+sub fill_folder {
+    my ($folder) = @_;
+    mkdir $folder;
+    for my $number ( 1 .. 21 ) {
+        my $path = sprintf '%s/%02d', $folder, $number;
+        spew( $path, 'old' );
+        utime $number, $number, $path;
+    }
+    return;
+}
+
+################################################################################
+#                                   Loading                                    #
+################################################################################
+
+subtest 'REQ-045, REQ-054: a damaged database is refused' => sub {
+    like caught( \&functions::initialize_database ), qr/Unable to open/,
+      'missing';
+    for my $header ( 'Last Name,Surname',
+        join( ',', @{ +functions::DATABASE_HEADER }, 'Extra' ) )
+    {
+        spew( $database, "$header\n" );
+        like caught( \&functions::initialize_database ),
+          qr/Invalid header column/, 'unexpected columns';
+    }
+};
+
+subtest 'REQ-053: a new installation starts empty' => sub {
+    load_app();
+    is scalar( rows($gui::database_entries_listbox) ), 0, 'without entries';
+    is $gui::status_label_text, 'Status: READY',          'and is ready';
+    functions::populate_admin_listbox();
+    $gui::search_selection  = 'all';
+    $gui::search_entry_text = 'x';
+    functions::search_entries();
+    is last_title(), 'Not Found', 'searching works';
+    functions::clear_search();
+    functions::save_database();
+    fill( 'last name' => 'Adams', 'first name' => 'Ann', 'pet name' => 'Rex' );
+    functions::save_entry();
+    is scalar( read_db() ), 1, 'the first entry can be saved';
+};
+
+subtest 'REQ-045, REQ-054: a database damaged later is refused' => sub {
+    my $good = slurp($database);
+    unlink $database;
+    like caught( \&functions::reload_database ), qr/Unable to open/, 'missing';
+    for my $header ( 'Last Name,Surname',
+        join( ',', @{ +functions::DATABASE_HEADER }, 'Extra' ) )
+    {
+        spew( $database, "$header\n" );
+        like caught( \&functions::reload_database ), qr/Invalid header column/,
+          'unexpected columns';
+    }
+    spew( $database, $good );
+    functions::reload_database();
+};
+
+################################################################################
+#                                    Saving                                    #
+################################################################################
+
+subtest 'REQ-051, REQ-052: saving keeps recent backups' => sub {
+    my $before = slurp($database);
+    my $folder = "$ROOT/backup";
+    unlink glob "$folder/*";
+    functions::save_database();
+    my ($backup) = glob "$folder/*";
+    is slurp($backup), $before, 'the previous version is kept';
+    unlink $backup;
+    fill_folder($folder);
+    functions::save_database();
+    my @kept = glob "$folder/*";
+    is scalar(@kept), 21, 'their number is limited';
+    ok !-e "$folder/01", 'the oldest goes first';
+};
+
+subtest 'a save during a save is refused' => sub {
+    clear_shown();
+    local $functions::currently_saving = 1;
+    functions::save_database();
+    is last_title(), 'Save Already In Process', 'with a message';
+};
+
+subtest 'REQ-054: a failed save reaches the user' => sub {
+    my $folder = "$ROOT/backup";
+    my $good   = slurp($database);
+    unlink glob "$folder/*";
+    {
+        no warnings 'redefine';
+        local *functions::make_path = sub { rmdir $folder };
+        like caught( \&functions::save_database ), qr/Unable to open/,
+          'no backup folder';
+    }
+    fill_folder($folder);
+    unlink "$folder/01";
+    mkdir "$folder/01";
+    utime 1, 1, "$folder/01";
+    like caught( \&functions::save_database ), qr/Unable to delete oldest/,
+      'an old backup that cannot go';
+    rmdir "$folder/01";
+    unlink $database;
+    like caught( \&functions::save_database ), qr/Unable to backup/,
+      'nothing to back up';
+    spew( $database, $good );
+    {
+        no warnings 'redefine';
+        local *functions::move = sub { unlink $database; mkdir $database };
+        like caught( \&functions::save_database ),
+          qr/Unable to open for writing/, 'an unwritable database';
+        rmdir $database;
+    }
+    is $gui::menubar->entrycget( 1, '-state' ), 'normal',
+      'the menu works again';
+    ok !$functions::currently_saving, 'and so does saving';
+    spew( $database, $good );
+    functions::save_database();
+};
+
+subtest 'REQ-046: nothing is sent over the network' => sub {
+    my @network = grep { m{^(?:IO/Socket|LWP|HTTP|Net|Mojo)\b} } keys %INC;
+    is_deeply \@network, [], 'the app loads no networking code';
+};
+
+################################################################################
+#                                     Logs                                     #
+################################################################################
+
+subtest 'REQ-048, REQ-049: logs' => sub {
+    my $folder = "$ROOT/log";
+    open my $out, '>&', \*STDOUT or die $!;
+    open my $err, '>&', \*STDERR or die $!;
+    my @errors;
+    my $log = sub {
+        my $error = caught( \&functions::start_logging );
+        STDOUT->flush;
+        *STDOUT = $out;
+        *STDERR = $err;
+        push @errors, $error;
+        return;
+    };
+    $log->();
+    my ($file) = glob "$folder/*";
+    my $text = slurp($file);
+    fill_folder($folder);
+    $log->();
+    my $removed = !-e "$folder/01";
+    my $count   = () = glob "$folder/*";
+    unlink "$folder/02";
+    mkdir "$folder/02";
+    utime 2, 2, "$folder/02";
+    spew( "$folder/99", '' );
+    $log->();
+    rmdir "$folder/02";
+    {
+        no warnings 'redefine';
+        local *functions::make_path = sub { rename $folder, "$folder.kept" };
+        $log->();
+    }
+    rename "$folder.kept", $folder;
+    unlink glob "$folder/*";
+    {
+        no warnings 'redefine';
+        local *functions::strftime = sub { 'missing/folder/' };
+        $log->();
+    }
+    is $errors[0], '', 'a log is started';
+    like $text, qr/Logging started/, 'and written to';
+    ok $removed, 'the oldest is removed';
+    cmp_ok $count, '<=', 22, 'their number is limited';
+    like $errors[2], qr/Unable to delete oldest/,
+      'an old log that cannot go stops the start';
+    like $errors[3], qr/Unable to open/, 'so does a missing folder';
+    like $errors[4], qr/for writing/,    'and an unwritable log';
+};
+
+done_testing;

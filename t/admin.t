@@ -1,0 +1,315 @@
+# admin.t: the password, the list of boarded pets, checking out and deleting.
+use strict;
+use warnings;
+
+use FindBin;
+use lib "$FindBin::Bin/lib";
+use TestApp;
+use Test::More;
+
+my @start = (
+    row(
+        0  => 'Adams',
+        1  => 'Ann',
+        2  => 'Rex',
+        14 => 'In: 1/2/2024; Out: 1/5/2024; In: 3/1/2024; In: 2/1/2024'
+    ),
+    row(
+        0  => 'Baker',
+        1  => 'Bob',
+        2  => 'Zed',
+        14 => 'In: 1/2/2024; Out: 1/5/2024; In: x; Out: x'
+    ),
+    row( 0 => 'Clark', 1 => 'Cat', 2 => 'Bo', 14 => 'In: 4/1/2024' ),
+    row(
+        0  => 'Davis',
+        1  => 'Dan',
+        2  => 'Max',
+        14 => 'Out: 5/1/2024; Out: 4/1/2024'
+    ),
+);
+load_app(@start);
+my ( $db, $search, $admin ) = (
+    $gui::database_entries_listbox,
+    $gui::search_entries_listbox, $gui::admin_entries_listbox
+);
+my $config = "$ROOT/gdrive/config";
+
+##
+# type_password
+#
+# Args:
+#   $button (string): the button to press afterwards
+#   @typed (list): current, new and repeated new password
+#
+# Returns:
+#   (code ref) a reply for answer()
+##
+sub type_password {
+    my ( $button, @typed ) = @_;
+    return sub {
+        (
+            $gui::admin_password, $gui::admin_password_new,
+            $gui::admin_password_new_confirm
+        ) = @typed;
+        return $button;
+    };
+}
+
+##
+# reset_app
+#
+# Puts the starting rows back and forgets earlier dialogs.
+##
+sub reset_app {
+    write_db(@start);
+    functions::reload_database();
+    clear_shown();
+    return;
+}
+
+################################################################################
+#                                   Password                                   #
+################################################################################
+
+subtest 'REQ-028: admin mode needs the password' => sub {
+    for my $reply ( undef, 'Cancel' ) {
+        answer($reply);
+        functions::admin_login();
+        is $gui::title->cget('-text'), "Welcome to Brian's Kennels!",
+          'closing the window does nothing';
+    }
+    for my $reply ( undef, 'Cancel' ) {
+        answer( type_password( 'Login', 'wrong' ), $reply );
+        functions::admin_login();
+        is last_title(), 'Invalid Current Password',
+          'a wrong password is refused';
+        is $gui::menu_admin_logout->cget('-state'), 'disabled',
+          'admin mode stays off';
+    }
+    answer(
+        type_password( 'Login', 'wrong' ), 'Retry',
+        type_password( 'Login', 'admin' ), 'Ok'
+    );
+    functions::admin_login();
+    is last_title(), 'Login Successful', 'the right one works after a retry';
+    is $gui::title->cget('-text'), 'Welcome, Brian!',     'admin mode is on';
+    is $gui::menu_admin_logout->cget('-state'), 'normal', 'with its menu';
+};
+
+subtest 'REQ-035: logging out' => sub {
+    select_row( $db, 3 );
+    fill( city => 'New' );
+    answer('Cancel');
+    functions::admin_logout();
+    is $gui::title->cget('-text'), 'Welcome, Brian!',
+      'unsaved changes can stop it';
+    answer('Yes');
+    functions::admin_logout();
+    is $gui::menu_admin_request_save->cget('-state'), 'disabled',
+      'the admin menu is off';
+    is $gui::listbox_tabs->pagecget( 'page2', '-state' ), 'disabled',
+      'and the admin list';
+    clear_shown();
+};
+
+subtest 'REQ-033, REQ-034, REQ-043, REQ-050: changing the password' => sub {
+    my $before = slurp($config);
+    for my $reply ( undef, 'Cancel' ) {
+        answer($reply);
+        functions::admin_change_password();
+        answer( type_password( 'Change', 'wrong', 'new', 'new' ), $reply );
+        functions::admin_change_password();
+        is last_title(), 'Invalid Current Password',
+          'the current password is needed';
+        answer( type_password( 'Change', 'admin', 'new', 'other' ), $reply );
+        functions::admin_change_password();
+        is last_title(), 'New Passwords Mismatch',
+          'the new one must match its repeat';
+    }
+    is slurp($config), $before, 'nothing changed so far';
+    answer(
+        type_password( 'Change', 'wrong', 'new', 'new' ),
+        'Retry',
+        type_password( 'Change', 'admin', 'new', 'other' ),
+        'Retry',
+        type_password( 'Change', 'admin', 'new-secret', 'new-secret' )
+    );
+    my $logged = '';
+    open my $log, '>', \$logged or die $!;
+    {
+        local ( *STDOUT, *STDERR ) = ( $log, $log );
+        functions::admin_change_password();
+        print "end\n";
+    }
+    close $log or die $!;
+    like $logged, qr/end/, 'output was captured';
+    unlike $logged, qr/new-secret|wrong|other|PBKDF2/,
+      'and has no password or hash in it';
+    is last_title(), 'Password Updated', 'retrying until it is right works';
+    my $after = slurp($config);
+    like $after, qr/^\{X-PBKDF2\}HMACSHA2\+512:/,
+      'only a salted hash is stored';
+    unlike $after, qr/new-secret/, 'never the password';
+    $gui::admin_password = 'new-secret';
+    ok functions::validate_password(), 'the new password works';
+    $gui::admin_password = 'admin';
+    ok !functions::validate_password(), 'the old one does not';
+    spew( $config, $before );
+    clear_shown();
+};
+
+subtest 'REQ-044: typed passwords are hidden' => sub {
+    my $fields = 0;
+    my @queue =
+      ( $gui::admin_login_window, $gui::admin_change_password_window );
+    while ( my $widget = shift @queue ) {
+        push @queue, $widget->children;
+        next if ref $widget ne 'Tk::Entry';
+        $fields++;
+        is $widget->cget('-show'), '*', 'a password field shows stars';
+    }
+    is $fields, 4, 'all four fields were checked';
+};
+
+################################################################################
+#                                 Boarded pets                                 #
+################################################################################
+
+subtest 'REQ-029: the admin sees who is boarded' => sub {
+    reset_app();
+    functions::admin_setup();
+    is_deeply [ map { "$_->[0] $_->[-1]" } rows($admin) ],
+      [ 'Adams 2/1/2024', 'Adams 3/1/2024', 'Clark 4/1/2024' ],
+      'one row per open stay, with its in date';
+};
+
+subtest 'REQ-030, REQ-031: checking pets out' => sub {
+    $gui::admin_out_date = '';
+    functions::admin_set_out();
+    is last_title(), 'No Out Date Set!', 'a date is needed';
+    $gui::admin_out_date = '02/15/2024';
+    functions::admin_set_out();
+    is last_title(), 'No selection made!', 'so is a pet';
+
+    select_row( $admin, 2 );
+    functions::admin_set_out();
+    is last_title(), 'Invalid Out Date for Selected Entry!',
+      'the date cannot be before the stay began';
+    is_deeply [ read_db() ], \@start, 'nothing is saved';
+
+    for my $reply ( undef, 'Cancel' ) {
+        fill( city => 'New' );
+        answer($reply);
+        functions::admin_set_out();
+        is_deeply [ read_db() ], \@start, 'unsaved changes can stop it';
+    }
+    clear_shown();
+    write_db( row( 0 => 'Adams', 1 => 'Ann', 2 => 'Rex', 14 => 'In: 1/2/2024' ),
+        row( 0 => 'Davis', 1 => 'Dan', 2 => 'Max' ) );
+    functions::reload_database();
+    select_row( $admin, 0 );
+    fill( city => 'New' );
+    answer('Yes');
+    functions::admin_set_out();
+    is(
+        ( read_db() )[0][14],
+        'In: 1/2/2024; Out: 02/15/2024',
+        'the out date is saved'
+    );
+    is scalar( rows($admin) ), 0, 'and the pet leaves the list';
+    reset_app();
+};
+
+################################################################################
+#                                   Deleting                                   #
+################################################################################
+
+subtest 'REQ-032: deleting needs confirmation' => sub {
+    functions::admin_delete_entries();
+    is last_title(), 'No Selection for Deletion', 'and a selection';
+    fill( city => 'New' );
+    for my $reply ( undef, 'Cancel' ) {
+        answer($reply);
+        functions::admin_delete_entries();
+        is last_title(), 'Unsaved Data!', 'unsaved changes can stop it';
+    }
+    answer('Yes');
+    functions::admin_delete_entries();
+    reset_app();
+    my %prepare = (
+        main   => sub { select_row( $db, 0, 2 ) },
+        search => sub {
+            $gui::search_selection  = 'all';
+            $gui::search_entry_text = 'a';
+            functions::search_entries();
+            select_row( $search, 0, 2 );
+        },
+        admin => sub { select_row( $admin, 0, 1, 2 ) },
+    );
+    for my $name (qw(main search admin)) {
+        for my $reply ( undef, 'Cancel' ) {
+            $prepare{$name}->();
+            answer($reply);
+            functions::admin_delete_entries();
+            is_deeply [ read_db() ], \@start,
+              "$name: nothing is deleted without a yes";
+        }
+        $prepare{$name}->();
+        answer('Yes');
+        functions::admin_delete_entries();
+        is_deeply [ map { $_->[0] } read_db() ], [qw(Baker Davis)],
+          "$name: the selected entries are gone";
+        reset_app();
+    }
+};
+
+################################################################################
+#                                   Failures                                   #
+################################################################################
+
+subtest 'REQ-054: failures reach the user' => sub {
+    like no_file( $config, \&functions::generate_password ),
+      qr/Unable to open for writing/, 'an unwritable password file';
+    rename $config, "$config.kept" or die $!;
+    like caught( \&functions::validate_password ),
+      qr/Unable to open for reading/, 'a missing password file';
+    rename "$config.kept", $config or die $!;
+    no warnings 'redefine';
+    {
+        local *functions::clear_all_fields = sub { die "broken\n" };
+        like caught( \&functions::admin_logout ), qr/admin_logout: broken/,
+          'logging out'
+    }
+    {
+        local $gui::admin_login_window;
+        like caught( \&functions::admin_login ), qr/admin_login/, 'logging in'
+    }
+    {
+        local $gui::admin_change_password_window;
+        like caught( \&functions::admin_change_password ),
+          qr/admin_change_password/, 'changing the password'
+    }
+    {
+        local $gui::title_frame;
+        like caught( \&functions::admin_setup ), qr/admin_setup/,
+          'entering admin mode'
+    }
+    {
+        local $gui::status_bar;
+        like caught( \&functions::populate_admin_listbox ),
+          qr/populate_admin_listbox/, 'listing boarded pets'
+    }
+    {
+        local $gui::mw;
+        like caught( \&functions::admin_delete_entries ),
+          qr/admin_delete_entries/, 'deleting'
+    }
+    {
+        local $gui::admin_entries_listbox;
+        like caught( \&functions::admin_set_out ), qr/admin_set_out/,
+          'checking out'
+    }
+};
+
+done_testing;

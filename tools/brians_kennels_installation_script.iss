@@ -2,7 +2,7 @@
 ; SEE THE DOCUMENTATION FOR DETAILS ON CREATING INNO SETUP SCRIPT FILES!
 
 #define MyAppName "Brian's Kennels"
-#define MyAppVersion "1.0"
+#define MyAppVersion "1.1"
 #define MyAppPublisher "Nathan Morse"
 #define MyAppExeName "Brian's Kennels.bat"
 
@@ -17,12 +17,15 @@ AppPublisher={#MyAppPublisher}
 DefaultDirName={autopf}\{#MyAppName}
 DefaultGroupName={#MyAppName}
 AllowNoIcons=yes
-LicenseFile=D:\Users\natha\Google Drive\Computer Science\brians_kennels_program\license.txt
+; Start a new uninstall list. 1.0's list names the customer database, so adding
+; to it would delete the database on uninstall.
+UninstallLogMode=overwrite
+LicenseFile={#SourcePath}\..\license.txt
 ; Uncomment the following line to run in non administrative install mode (install for current user only.)
 ;PrivilegesRequired=lowest
-OutputDir=D:\Users\natha\Google Drive\Computer Science\brians_kennels_program\tools\
+OutputDir={#SourcePath}
 OutputBaseFilename=Setup Brian's Kennels
-SetupIconFile=D:\Users\natha\Google Drive\Computer Science\brians_kennels_program\media\brianskennels.ico
+SetupIconFile={#SourcePath}\..\media\brianskennels.ico
 Compression=lzma
 SolidCompression=yes
 WizardStyle=modern
@@ -34,8 +37,21 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-Source: "D:\Users\natha\Google Drive\Computer Science\brians_kennels_program\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
-Source: "D:\Users\natha\Google Drive\Computer Science\brians_kennels_program\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; Only the files actually needed to run the app are listed explicitly here
+; (rather than a "\*" wildcard) so the installer doesn't pull in repo
+; plumbing like .git, README.md, docs\, t\ or tools\ itself.
+; gdrive\ files are listed individually rather than as a wildcard
+; so a local gdrive\customer_database.csv or *.instance file never
+; accidentally ends up bundled into the installer.
+Source: "{#SourcePath}\..\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#SourcePath}\..\src\*"; DestDir: "{app}\src"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#SourcePath}\..\strawberry-perl-5.32.0.1-64bit-portable\*"; DestDir: "{app}\strawberry-perl-5.32.0.1-64bit-portable"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#SourcePath}\..\media\*"; DestDir: "{app}\media"; Flags: ignoreversion recursesubdirs createallsubdirs
+; The customer database and the admin password live in these two files, so
+; they're only created when missing and stay in place on uninstall.
+Source: "{#SourcePath}\..\gdrive\config"; DestDir: "{app}\gdrive"; Flags: onlyifdoesntexist uninsneveruninstall
+Source: "{#SourcePath}\..\gdrive\database.csv"; DestDir: "{app}\gdrive"; Flags: onlyifdoesntexist uninsneveruninstall
+Source: "{#SourcePath}\..\gdrive\template.htm"; DestDir: "{app}\gdrive"; Flags: ignoreversion
 ; NOTE: Don't use "Flags: ignoreversion" on any shared system files
 
 [Icons]
