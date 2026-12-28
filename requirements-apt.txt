@@ -5,7 +5,6 @@ libdata-compare-perl
 libdate-calc-perl
 libfile-modified-perl
 liblist-moreutils-perl
-libpdf-create-perl
 libtext-csv-perl
 libtext-csv-xs-perl
 libtk-perl

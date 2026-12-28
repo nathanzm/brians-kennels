@@ -18,7 +18,6 @@ use File::Path 'make_path';
 use FindBin;
 use List::MoreUtils qw(uniq);
 use List::Util qw(first);
-use PDF::Create;
 use POSIX 'strftime';
 use Sys::Hostname;
 use Text::CSV;

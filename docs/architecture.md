@@ -16,6 +16,7 @@ One Perl/Tk process per computer. It loads all entries from a CSV file into a li
 | `backup/`, `log/` | Earlier copies of the records, and one log per run |
 | `Brian's Kennels.bat` | Starts the program with the installed Perl |
 | `tools/brians_kennels_installation_script.iss` | Inno Setup script for the Windows installer |
+| `tools/build_installer.bat` | Downloads and checks Perl and its modules, then builds the installer |
 | `t/` | Tests; `t/lib/TestApp.pm` runs the program in a temporary folder and answers its dialogs |
 
 ## Data flow
@@ -32,6 +33,7 @@ One Perl/Tk process per computer. It loads all entries from a CSV file into a li
 | Slip | Entry text placed in an HTML page | Text with HTML tags is run by the browser or garbles the slip | Entry text is encoded before it's placed in the page (REQ-028) |
 | Computer | Anyone who can use it | Reading or changing the records, or replacing the password hash | Outside the program: Windows accounts and disk encryption. The password is stored only as a salted hash (REQ-044) and never logged (REQ-051) |
 | Installation folder | Any Windows user of the computer | Changing the program that others run | Accepted: every user may write there, because the program keeps its records in its own folder. Install it only where all users are trusted |
+| Installer build | Perl and CPAN downloads | A changed download ends up on customers' computers | Every file's SHA-256 is checked before it's unpacked, and nothing outside the lists can be downloaded |
 | Logs | Log files sent to someone else | Customer details leak | Logs stay on the computer (REQ-047) and only recent ones are kept (REQ-050). The README warns about their content |
 
 ## Design decisions
@@ -39,7 +41,7 @@ One Perl/Tk process per computer. It loads all entries from a CSV file into a li
 - **The list widget holds the records:** there's no second copy that could differ from what's on screen.
 - **Files instead of a network protocol:** the shared folder already exists for backups, and the program needs no network access.
 - **Perl comes with the installer:** the target computer needs nothing else, and an update of a system-wide Perl can't break the program.
-- **The Windows Perl isn't tracked on `main`:** it's hundreds of megabytes of third-party code. The `v1.0` tag holds the exact copy that installers use: Strawberry Perl 5.32.0.1 plus CPAN modules.
+- **The installer build downloads Perl and compiles the modules:** nothing third-party is stored in the repo, and every download is pinned by SHA-256. The modules come from MetaCPAN's archive, which keeps versions that their authors remove from CPAN.
 - **`gui.pm` corrects two CPAN widgets while loading**, `Tk::MListbox` and `Tk::ChooseDate`, so the program works with their public releases.
 - **The installer creates the records and the password file only when they're missing**, and leaves them on uninstall (REQ-063, REQ-064). It starts a new uninstall list on every upgrade, because the one written by 1.0 names both files.
 
@@ -52,12 +54,11 @@ One Perl/Tk process per computer. It loads all entries from a CSV file into a li
 | Tk::ChooseDate, Tk::JBrowseEntry, Tk::MatchEntry | Date picker, drop-down lists, suggestions while typing | Perl |
 | Tk::MListbox | Lists with several columns | None stated; public on CPAN |
 | Text::CSV | Reads and writes the records | Perl |
-| Crypt::PBKDF2 | Hashes the admin password | Perl |
+| Crypt::PBKDF2, with Digest::SHA3, Type::Tiny, strictures and the three modules it uses | Hashes the admin password | Perl |
 | File::Modified, Data::Compare | Notices changes on disk and in the form | Perl |
 | Date::Calc, Bit::Vector | Needed by Tk::ChooseDate | Perl; Bit::Vector's C library is LGPL |
 | List::MoreUtils | List helpers | Perl or Apache-2.0 |
 | Try::Tiny | Error handling | MIT |
-| PDF::Create | Loaded by `functions.pm`, not used | Perl |
 | Switch | Needed by Tk::StayOnTop | Perl |
 | Strawberry Perl 5.32 (installer only) | Perl and all of the above for Windows | Perl; its `licenses` folder has the bundled libraries' terms |
 | Inno Setup 6 (build only) | Builds the installer | Inno Setup License |

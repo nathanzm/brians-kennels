@@ -16,7 +16,7 @@ backup/
 log/
 temp.htm
 
-# Installer build: the Windows Perl from the v1.0 tag, and the result.
+# Installer build: the downloaded Windows Perl, and the result.
 strawberry-perl-5.32.0.1-64bit-portable/
 tools/*.exe
 

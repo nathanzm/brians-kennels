@@ -64,4 +64,15 @@ subtest 'REQ-062: everything the app needs is installed, and nothing else' =>
     );
   };
 
+subtest 'REQ-062: the build puts everything the app needs in that Perl' => sub {
+    my $build  = join '', lines('tools/build_installer.bat');
+    my ($perl) = $build =~ /^set PERL_FOLDER=(.*)$/m;
+    ok $flags{"$perl\\*"}, 'it fills the folder that is installed';
+    my @lists = qw(requirements-cpan-windows.txt requirements-cpan.txt);
+    like $build, qr/in \(@lists\) do/, 'from both lists';
+    my @bad =
+      grep { !/^(?:#|[0-9a-f]{64}  \S+\.tar\.gz$)/ } map { lines($_) } @lists;
+    is_deeply \@bad, [], 'which give a SHA-256 for every module';
+};
+
 done_testing;

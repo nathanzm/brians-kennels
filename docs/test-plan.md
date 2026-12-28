@@ -3,7 +3,7 @@
 ## Strategy
 - **Unit**: each requirement's behavior, including error paths, at 100% statement and branch coverage, enforced by CI.
 - **Integration**: the tests run the real program with real Tk widgets on a virtual display, and real CSV, marker, log and backup files in a temporary folder. `main.t` starts the program as its own process. Only the answers to dialogs come from the test.
-- **Installer**: `installer.t` checks the installer script's rules. Building and running the installer needs Windows, so that's manual.
+- **Installer**: `installer.t` checks the installer script's rules. Building and running the installer needs Windows, so that's manual. The build itself stops if a download's hash is wrong or the program doesn't load.
 - **Manual**: the steps below, on 64-bit Windows, before every release.
 - Tests are written against the requirements, not the implementation. Every `REQ-` ID has at least one test.
 
@@ -117,6 +117,7 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | REQ-060 | Manual 1 | Manual |
 | REQ-061 | The whole suite, which runs on Ubuntu | Integration |
 | REQ-062 | `installer.t`: everything the app needs is installed, and nothing else | Unit |
+| REQ-062 | `installer.t`: the build puts everything the app needs in that Perl | Unit |
 | REQ-062 | Manual 1 | Manual |
 | REQ-063 | `installer.t`: customer data survives upgrades and uninstalls | Unit |
 | REQ-063 | Manual 3 | Manual |

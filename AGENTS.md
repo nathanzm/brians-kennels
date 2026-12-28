@@ -46,11 +46,11 @@ cover -report text
 - Code style: new files follow perltidy's defaults and use spaces. The files in `src/` start with a marker that makes perltidy skip them; keep their tabs and layout. Every sub has a header comment. Text files use LF line endings.
 
 ## Build the installer
-The Windows Perl isn't tracked on `main`; it's in the `v1.0` tag: Strawberry Perl 5.32.0.1 (64-bit portable) with the CPAN modules the program needs added. On Windows, with [Inno Setup 6](https://jrsoftware.org/isinfo.php):
+On 64-bit Windows 10 or later, in a folder whose path has no spaces, with [Inno Setup 6](https://jrsoftware.org/isinfo.php) installed:
 
 1. Set `MyAppVersion` in `tools/brians_kennels_installation_script.iss`.
-2. Get the Windows Perl: `git restore --source=v1.0 --worktree -- strawberry-perl-5.32.0.1-64bit-portable`
-3. Compile the script. It writes `tools/Setup Brian's Kennels.exe`.
+2. Delete `strawberry-perl-5.32.0.1-64bit-portable` if it's there.
+3. Run `tools\build_installer.bat`. It downloads Strawberry Perl and the CPAN modules in `requirements-cpan-windows.txt` and `requirements-cpan.txt`, checks each against its SHA-256, compiles the modules, checks that the program loads, and writes `tools/Setup Brian's Kennels.exe`.
 4. Do the manual checks in the [test plan](docs/test-plan.md).
 5. Attach the setup program to a GitHub release tagged `v<version>`. Never commit it.
 
@@ -60,4 +60,4 @@ The Windows Perl isn't tracked on `main`; it's in the `v1.0` tag: Strawberry Per
 ## Contributing
 - Branch from `main` and open a PR. PRs are squash-merged, and the branch is deleted on merge. Releases are tags on `main`.
 - Commits are signed. Never force-push `main` or rewrite published history.
-- Add a dependency only when Perl's core modules can't reasonably do the job. The Windows Perl has to contain it too. List it in `requirements-apt.txt`, or in `requirements-cpan.txt` with its hash. Check its license first: permissive licenses (MIT, BSD, Apache-2.0, ISC) and Perl's own terms are fine; anything copyleft-only (GPL, AGPL, LGPL) needs the maintainer's approval.
+- Add a dependency only when Perl's core modules can't reasonably do the job. List it, and everything it needs, for both systems: in `requirements-cpan.txt` with its hash, or, if Ubuntu has a package, in `requirements-apt.txt` and, unless Strawberry Perl contains it, `requirements-cpan-windows.txt`. Check its license first: permissive licenses (MIT, BSD, Apache-2.0, ISC) and Perl's own terms are fine; anything copyleft-only (GPL, AGPL, LGPL) needs the maintainer's approval.
