@@ -22,11 +22,13 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | Requirement | Test | Kind |
 |---|---|---|
 | REQ-001 | `records.t`: every field of an entry is kept | Unit |
+| REQ-001 | `records.t`: shots the form cannot show are kept | Unit |
 | REQ-002 | `records.t`: required names | Unit |
 | REQ-003 | `records.t`: a new entry is added and saved | Unit |
 | REQ-003 | `records.t`: another pet of the same owner is a new entry | Unit |
 | REQ-004 | `records.t`: the selected entry is updated in place | Unit |
 | REQ-004 | `records.t`: updating from the search results and the admin list | Unit |
+| REQ-005 | `records.t`: stray spaces do not make a new pet | Unit |
 | REQ-005 | `records.t`: an existing pet is only changed from its own entry | Unit |
 | REQ-006 | `records.t`: nothing changed | Unit |
 | REQ-007 | `records.t`: a new entry is added and saved | Unit |
@@ -36,16 +38,20 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | REQ-011 | `records.t`: unsaved changes are never dropped silently | Unit |
 | REQ-011 | `search.t`: unsaved changes stop a search | Unit |
 | REQ-012 | `search.t`: names match from their start, sorted | Unit |
+| REQ-012 | `search.t`: search text is taken literally | Unit |
 | REQ-012 | `search.t`: the first match is shown | Unit |
 | REQ-012 | `search.t`: a row picked while searching stays selected | Unit |
 | REQ-012 | `search.t`: opening the admin list ends the search | Unit |
 | REQ-013 | `search.t`: other fields match anywhere | Unit |
+| REQ-013 | `search.t`: search text is taken literally | Unit |
+| REQ-013 | `search.t`: an entry is listed once, however often it matches | Unit |
 | REQ-014 | `search.t`: an empty search is refused | Unit |
 | REQ-015 | `search.t`: no match | Unit |
 | REQ-016 | `search.t`: a search can be cancelled | Unit |
 | REQ-017 | `health.t`: vaccination dates are marked | Unit |
 | REQ-018 | `health.t`: vaccination dates are marked | Unit |
 | REQ-019 | `health.t`: age outside the accepted range is marked | Unit |
+| REQ-019 | `health.t`: a two-digit birth year is understood | Unit |
 | REQ-020 | `health.t`: stay history | Unit |
 | REQ-021 | `health.t`: a boarded pet is locked | Unit |
 | REQ-022 | `printing.t`: printing checks the pet in | Unit |
@@ -57,61 +63,62 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | REQ-025 | `printing.t`: when printing is refused | Unit |
 | REQ-026 | `printing.t`: when printing is refused | Unit |
 | REQ-027 | `printing.t`: chosen services are marked | Unit |
-| REQ-028 | `admin.t`: admin mode needs the password | Unit |
-| REQ-029 | `admin.t`: the admin sees who is boarded | Unit |
-| REQ-030 | `admin.t`: checking pets out | Unit |
+| REQ-028 | `printing.t`: the slip shows text as entered | Unit |
+| REQ-029 | `admin.t`: admin mode needs the password | Unit |
+| REQ-030 | `admin.t`: the admin sees who is boarded | Unit |
 | REQ-031 | `admin.t`: checking pets out | Unit |
-| REQ-032 | `admin.t`: deleting needs confirmation | Unit |
-| REQ-033 | `admin.t`: changing the password | Unit |
+| REQ-032 | `admin.t`: checking pets out | Unit |
+| REQ-033 | `admin.t`: deleting needs confirmation | Unit |
 | REQ-034 | `admin.t`: changing the password | Unit |
-| REQ-035 | `admin.t`: logging out | Unit |
-| REQ-036 | `instances.t`: changes from another computer are loaded | Integration |
-| REQ-037 | `instances.t`: the admin decides | Integration |
-| REQ-038 | `instances.t`: the admin asks the other computer to save | Integration |
-| REQ-039 | `instances.t`: a request saves the database | Integration |
-| REQ-040 | `instances.t`: unsaved work is asked about first | Integration |
-| REQ-041 | `instances.t`: one instance per computer | Integration |
-| REQ-041 | `main.t`: a marker left by a crash | Integration |
-| REQ-042 | `instances.t`: at most two computers | Integration |
+| REQ-035 | `admin.t`: changing the password | Unit |
+| REQ-036 | `admin.t`: logging out | Unit |
+| REQ-037 | `instances.t`: changes from another computer are loaded | Integration |
+| REQ-038 | `instances.t`: the admin decides | Integration |
+| REQ-039 | `instances.t`: the admin asks the other computer to save | Integration |
+| REQ-040 | `instances.t`: a request saves the database | Integration |
+| REQ-041 | `instances.t`: unsaved work is asked about first | Integration |
+| REQ-042 | `instances.t`: one instance per computer | Integration |
+| REQ-042 | `main.t`: a marker left by a crash | Integration |
+| REQ-043 | `instances.t`: at most two computers | Integration |
 
 ### 3. Non-functional requirements
 | Requirement | Test | Kind |
 |---|---|---|
-| REQ-043 | `admin.t`: changing the password | Unit |
-| REQ-044 | `admin.t`: typed passwords are hidden | Unit |
-| REQ-045 | `storage.t`: a damaged database is refused | Integration |
-| REQ-045 | `storage.t`: a database damaged later is refused | Integration |
-| REQ-046 | `storage.t`: nothing is sent over the network | Integration |
-| REQ-047 | `main.t`: a normal run | Integration |
+| REQ-044 | `admin.t`: changing the password | Unit |
+| REQ-045 | `admin.t`: typed passwords are hidden | Unit |
+| REQ-046 | `storage.t`: a damaged database is refused | Integration |
+| REQ-046 | `storage.t`: a database damaged later is refused | Integration |
+| REQ-047 | `storage.t`: nothing is sent over the network | Integration |
 | REQ-048 | `main.t`: a normal run | Integration |
-| REQ-048 | `main.t`: no run without a log | Integration |
-| REQ-048 | `storage.t`: logs | Integration |
+| REQ-049 | `main.t`: a normal run | Integration |
+| REQ-049 | `main.t`: no run without a log | Integration |
 | REQ-049 | `storage.t`: logs | Integration |
-| REQ-050 | `admin.t`: changing the password | Unit |
-| REQ-051 | `storage.t`: saving keeps recent backups | Integration |
+| REQ-050 | `storage.t`: logs | Integration |
+| REQ-051 | `admin.t`: changing the password | Unit |
 | REQ-052 | `storage.t`: saving keeps recent backups | Integration |
-| REQ-053 | `storage.t`: a new installation starts empty | Integration |
-| REQ-054 | `admin.t`: failures reach the user | Unit |
-| REQ-054 | `instances.t`: a marker file that cannot be made | Integration |
-| REQ-054 | `instances.t`: failures reach the user | Integration |
-| REQ-054 | `main.t`: an unreadable database stops the start | Integration |
-| REQ-054 | `main.t`: cleaning up can fail | Integration |
-| REQ-054 | `printing.t`: failures reach the user | Unit |
-| REQ-054 | `records.t`: failures in form helpers are logged, not fatal | Unit |
-| REQ-054 | `storage.t`: a damaged database is refused | Integration |
-| REQ-054 | `storage.t`: a database damaged later is refused | Integration |
-| REQ-054 | `storage.t`: a failed save reaches the user | Integration |
-| REQ-054 | `window.t`: an error in a button or menu is shown and logged | Unit |
-| REQ-055 | `main.t`: a marker left by a crash | Integration |
-| REQ-056 | `instances.t`: losing the database file offers a retry | Integration |
-| REQ-056 | `instances.t`: losing the marker file offers a retry | Integration |
-| REQ-057 | `window.t`: closing the window | Unit |
+| REQ-053 | `storage.t`: saving keeps recent backups | Integration |
+| REQ-054 | `storage.t`: a new installation starts empty | Integration |
+| REQ-055 | `admin.t`: failures reach the user | Unit |
+| REQ-055 | `instances.t`: a marker file that cannot be made | Integration |
+| REQ-055 | `instances.t`: failures reach the user | Integration |
+| REQ-055 | `main.t`: an unreadable database stops the start | Integration |
+| REQ-055 | `main.t`: cleaning up can fail | Integration |
+| REQ-055 | `printing.t`: failures reach the user | Unit |
+| REQ-055 | `records.t`: failures in form helpers are logged, not fatal | Unit |
+| REQ-055 | `storage.t`: a damaged database is refused | Integration |
+| REQ-055 | `storage.t`: a database damaged later is refused | Integration |
+| REQ-055 | `storage.t`: a failed save reaches the user | Integration |
+| REQ-055 | `window.t`: an error in a button or menu is shown and logged | Unit |
+| REQ-056 | `main.t`: a marker left by a crash | Integration |
+| REQ-057 | `instances.t`: losing the database file offers a retry | Integration |
+| REQ-057 | `instances.t`: losing the marker file offers a retry | Integration |
 | REQ-058 | `window.t`: closing the window | Unit |
-| REQ-059 | Manual 1 | Manual |
-| REQ-060 | The whole suite, which runs on Ubuntu | Integration |
-| REQ-061 | `installer.t`: everything the app needs is installed, and nothing else | Unit |
-| REQ-061 | Manual 1 | Manual |
-| REQ-062 | `installer.t`: customer data survives upgrades and uninstalls | Unit |
-| REQ-062 | Manual 3 | Manual |
+| REQ-059 | `window.t`: closing the window | Unit |
+| REQ-060 | Manual 1 | Manual |
+| REQ-061 | The whole suite, which runs on Ubuntu | Integration |
+| REQ-062 | `installer.t`: everything the app needs is installed, and nothing else | Unit |
+| REQ-062 | Manual 1 | Manual |
 | REQ-063 | `installer.t`: customer data survives upgrades and uninstalls | Unit |
-| REQ-063 | Manual 4 | Manual |
+| REQ-063 | Manual 3 | Manual |
+| REQ-064 | `installer.t`: customer data survives upgrades and uninstalls | Unit |
+| REQ-064 | Manual 4 | Manual |

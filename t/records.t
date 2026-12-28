@@ -87,6 +87,53 @@ subtest 'REQ-002: required names' => sub {
     is scalar( rows($db) ), 3, 'nothing was added';
 };
 
+subtest 'REQ-005: stray spaces do not make a new pet' => sub {
+    functions::clear_all_fields();
+    fill(
+        'last name'  => ' Adams',
+        'first name' => 'Ann ',
+        'pet name'   => ' Rex '
+    );
+    functions::save_entry();
+    is last_title(), 'Entry Already in Database!', 'typed again';
+    functions::reload_database();
+    clear_shown();
+    write_db( row( 0 => 'Adams ', 1 => 'Ann', 2 => 'Rex' ) );
+    functions::reload_database();
+    select_row( $db, 0 );
+    fill( city => 'Dover' );
+    functions::save_entry();
+    is_deeply [ map { @{$_}[ 0, 4 ] } read_db() ], [ 'Adams', 'Dover' ],
+      'an entry stored with one is updated in place, without it';
+    write_db(@start);
+    functions::reload_database();
+    clear_shown();
+};
+
+subtest 'REQ-001: shots the form cannot show are kept' => sub {
+    my $shots = 'rabies-9/2 parvo-1/1/2030 civ-1/2/2030 Bordetella';
+    write_db( row( 0 => 'Adams', 1 => 'Ann', 2 => 'Rex', 15 => $shots ) );
+    functions::reload_database();
+    for my $color (qw(Tan Red)) {
+        select_row( $db, 0 );
+        fill( color => $color );
+        functions::save_entry();
+        is(
+            ( read_db() )[0][15],
+            ' rabies-9/2 civ-1/2/2030 parvo-1/1/2030 Bordetella',
+            'when the entry is saved'
+        );
+    }
+    functions::clear_pet_data();
+    fill( 'pet name' => 'Max' );
+    functions::save_entry();
+    is( ( grep { $_->[2] eq 'Max' } read_db() )[0][15],
+        '', "but not for the owner's next pet" );
+    write_db(@start);
+    functions::reload_database();
+    clear_shown();
+};
+
 subtest 'REQ-003, REQ-007: a new entry is added and saved' => sub {
     fill(
         'last name'  => 'Doe',
@@ -331,7 +378,7 @@ subtest 'REQ-009: known values are suggested' => sub {
 #                               Handled failures                               #
 ################################################################################
 
-subtest 'REQ-054: failures in form helpers are logged, not fatal' => sub {
+subtest 'REQ-055: failures in form helpers are logged, not fatal' => sub {
     my @log;
     local $SIG{__WARN__} = sub { push @log, @_ };
     no warnings 'redefine';

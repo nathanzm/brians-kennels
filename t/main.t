@@ -75,7 +75,7 @@ PERL
 ##
 sub marker { my ($home) = @_; return glob "$home/gdrive/*.instance" }
 
-subtest 'REQ-047, REQ-048: a normal run' => sub {
+subtest 'REQ-048, REQ-049: a normal run' => sub {
     my ( $code, $home, $log ) = run_app(
         sub { },
 q{$gui::mw->after(1500, sub { open my $f, '>', functions::TEMP_PRINTOUT; close $f; $gui::mw->destroy });}
@@ -86,14 +86,14 @@ q{$gui::mw->after(1500, sub { open my $f, '>', functions::TEMP_PRINTOUT; close $
     like $log, qr/Monitoring database/, 'the run is logged';
 };
 
-subtest 'REQ-041, REQ-055: a marker left by a crash' => sub {
+subtest 'REQ-042, REQ-056: a marker left by a crash' => sub {
     my ( $code, $home ) = run_app( sub { },
         q{open my $f, '>', functions::INSTANCE_FILE; close $f;} );
     is $code,                   0,     'the start is refused without an error';
     is scalar( marker($home) ), undef, 'and the next one works';
 };
 
-subtest 'REQ-054: an unreadable database stops the start' => sub {
+subtest 'REQ-055: an unreadable database stops the start' => sub {
     my $broken = sub { unlink "$_[0]/gdrive/database.csv" };
     my ( $code, $home, $log ) = run_app( $broken, '' );
     isnt $code, 0, 'with an error';
@@ -104,13 +104,13 @@ subtest 'REQ-054: an unreadable database stops the start' => sub {
     like $log, qr/Displaying to user/, 'that the user sees';
 };
 
-subtest 'REQ-048: no run without a log' => sub {
+subtest 'REQ-049: no run without a log' => sub {
     my ($code) =
       run_app( sub { }, 'no warnings; *functions::start_logging = sub { 0 };' );
     isnt $code, 0, 'the start stops with an error';
 };
 
-subtest 'REQ-054: cleaning up can fail' => sub {
+subtest 'REQ-055: cleaning up can fail' => sub {
     my ( $code, $home, $log ) = run_app(
         sub { },
 q{$gui::mw->after(1500, sub { mkdir functions::TEMP_PRINTOUT; unlink functions::INSTANCE_FILE; mkdir functions::INSTANCE_FILE; $gui::mw->destroy });}

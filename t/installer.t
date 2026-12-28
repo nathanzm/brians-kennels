@@ -32,7 +32,7 @@ my %flags =
       : ()
   } @script;
 
-subtest 'REQ-062, REQ-063: customer data survives upgrades and uninstalls' =>
+subtest 'REQ-063, REQ-064: customer data survives upgrades and uninstalls' =>
   sub {
     for my $file ( 'gdrive\config', 'gdrive\database.csv' ) {
         is $flags{$file}, 'onlyifdoesntexist uninsneveruninstall',
@@ -44,7 +44,7 @@ subtest 'REQ-062, REQ-063: customer data survives upgrades and uninstalls' =>
     );
   };
 
-subtest 'REQ-061: everything the app needs is installed, and nothing else' =>
+subtest 'REQ-062: everything the app needs is installed, and nothing else' =>
   sub {
     my ($perl) = map { /set PATH=%~dp0([^\\]+)/ } lines(q{Brian's Kennels.bat});
     is_deeply [ sort keys %flags ],

@@ -31,6 +31,16 @@ use Tk::TextUndo;
 # The public Tk::MListbox binds row events to a method name it doesn't define.
 { no warnings 'once'; *Tk::MListbox::bindCallback = \&Tk::MListbox::_bindCallback; }
 
+# The public Tk::ChooseDate pads the month with a space and then refuses it,
+# so its calendar only opens from October to December. Pass it a plain number.
+my $parse_calendar = \&Tk::ChooseDate::_parseCalendar;
+{ no warnings 'redefine'; *Tk::ChooseDate::_parseCalendar = \&parse_calendar; }
+sub parse_calendar
+{
+	my ($widget, $year, $month) = @_;
+	return $parse_calendar->($widget, $year, $month + 0);
+}
+
 # # # # # # # # #
 #   Constants   #
 # # # # # # # # #

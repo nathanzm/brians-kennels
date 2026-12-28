@@ -22,11 +22,11 @@ Each row holds one requirement with one keyword, so it can be tested on its own.
 
 | ID | Requirement | Notes |
 |---|---|---|
-| REQ-001 | The system SHALL keep every field of an entry exactly as entered across saving and restarting. | Owner, address, three phone numbers, pet details, vet, notes, shots, stays |
+| REQ-001 | The system SHALL keep every field of an entry exactly as entered across saving and restarting. | Owner, address, three phone numbers, pet details, vet, notes, shots, stays. A shot the form can't show is kept as it is |
 | REQ-002 | The system SHALL refuse to save an entry that lacks the owner's last name, first name or the pet's name. | |
 | REQ-003 | The system SHALL add a new entry when the owner and pet aren't in the records yet. | |
-| REQ-004 | The system SHALL update the selected entry in place when it's changed and saved. | |
-| REQ-005 | The system SHALL refuse to save over an existing pet that isn't the selected entry. | Same owner and pet name |
+| REQ-004 | The system SHALL update the selected entry in place when it's changed and saved. | With another owner or pet name it's saved as a new entry |
+| REQ-005 | The system SHALL refuse to save over an existing pet that isn't the selected entry. | Same owner and pet name, ignoring case and spaces around them |
 | REQ-006 | The system SHALL tell the user when there's nothing to save. | |
 | REQ-007 | The system SHALL write the records to disk as soon as an entry is saved. | |
 | REQ-008 | The system SHALL offer to start a new pet for the owner shown. | Clears only the pet's fields |
@@ -39,8 +39,8 @@ Each row holds one requirement with one keyword, so it can be tested on its own.
 
 | ID | Requirement | Notes |
 |---|---|---|
-| REQ-012 | The system SHALL find entries whose last name, first name or pet name starts with the search text, sorted by that name. | Ignores case |
-| REQ-013 | The system SHALL find entries that contain the search text anywhere in the address, phone numbers, in dates, out dates or all fields, as chosen. | Ignores case |
+| REQ-012 | The system SHALL find entries whose last name, first name or pet name starts with the search text, sorted by that name. | Ignores case. Takes the text literally |
+| REQ-013 | The system SHALL find entries that contain the search text anywhere in the address, phone numbers, in dates, out dates or all fields, as chosen. | Ignores case. Takes the text literally, and lists an entry once |
 | REQ-014 | The system SHALL refuse an empty search. | |
 | REQ-015 | The system SHALL tell the user when nothing matches. | |
 | REQ-016 | The system SHALL let the user cancel a running search. | |
@@ -50,7 +50,7 @@ Each row holds one requirement with one keyword, so it can be tested on its own.
 
 | ID | Requirement | Notes |
 |---|---|---|
-| REQ-017 | The system SHALL mark a shot that's due today or overdue. | Red |
+| REQ-017 | The system SHALL mark a shot that's due today or overdue, or whose date can't be read. | Red |
 | REQ-018 | The system SHALL mark a shot that's still valid. | Green |
 | REQ-019 | The system SHALL mark a birth date that makes the pet 17 weeks or younger, or 10 years or older. | A year counts as 365 days |
 | REQ-020 | The system SHALL show all stays of the selected pet. | |
@@ -67,69 +67,70 @@ Each row holds one requirement with one keyword, so it can be tested on its own.
 | REQ-025 | The system SHALL refuse to print while there are unsaved changes. | |
 | REQ-026 | The system SHALL refuse to print when no entry is selected. | |
 | REQ-027 | The system SHALL show the chosen services on the slip. | Groom, walk, playgroup |
+| REQ-028 | The system SHALL show every character of an entry's text on the slip. | Pet details are in capitals. Including accents and characters that mean something in HTML |
 
 ### 2.5 Admin
 *As the admin, I want check-out and deletion behind a password, so that staff can't do them by accident.*
 
 | ID | Requirement | Notes |
 |---|---|---|
-| REQ-028 | The system SHALL open the admin features only after the correct admin password is entered. | |
-| REQ-029 | The system SHALL list the boarded pets for the admin. | |
-| REQ-030 | The system SHALL let the admin set the out date of the selected boarded pets. | |
-| REQ-031 | The system SHALL refuse an out date before the in date. | |
-| REQ-032 | The system SHALL delete entries only after the admin confirms. | |
-| REQ-033 | The system SHALL change the admin password only when the current one is entered correctly. | |
-| REQ-034 | The system SHALL change the admin password only when the new one is entered the same way twice. | |
-| REQ-035 | The system SHALL close the admin features when the admin logs out. | |
+| REQ-029 | The system SHALL open the admin features only after the correct admin password is entered. | |
+| REQ-030 | The system SHALL list the boarded pets for the admin. | |
+| REQ-031 | The system SHALL let the admin set the out date of the selected boarded pets. | |
+| REQ-032 | The system SHALL refuse an out date before the in date. | |
+| REQ-033 | The system SHALL delete entries only after the admin confirms. | |
+| REQ-034 | The system SHALL change the admin password only when the current one is entered correctly. | |
+| REQ-035 | The system SHALL change the admin password only when the new one is entered the same way twice. | It can't be empty |
+| REQ-036 | The system SHALL close the admin features when the admin logs out. | |
 
 ### 2.6 Two computers
 *As the admin, I want to work on the same records as the front desk, so that we don't undo each other's changes.*
 
 | ID | Requirement | Notes |
 |---|---|---|
-| REQ-036 | The system SHALL load records changed by the other computer and tell staff about it. | Checked every 2 seconds |
-| REQ-037 | The system SHALL let the admin choose whether to load records changed by the other computer. | |
-| REQ-038 | The system SHALL let the admin ask the other computer to save. | |
-| REQ-039 | The system SHALL save the records when the other computer asks and there are no unsaved changes. | |
-| REQ-040 | The system SHALL ask the user to finish unsaved changes when the other computer asks for a save. | It then saves |
-| REQ-041 | The system SHALL refuse to run twice at once on the same computer. | |
-| REQ-042 | The system SHALL refuse to ask for a save when more than two computers share the records. | |
+| REQ-037 | The system SHALL load records changed by the other computer and tell staff about it. | Checked every 2 seconds |
+| REQ-038 | The system SHALL let the admin choose whether to load records changed by the other computer. | |
+| REQ-039 | The system SHALL let the admin ask the other computer to save. | |
+| REQ-040 | The system SHALL save the records when the other computer asks and there are no unsaved changes. | |
+| REQ-041 | The system SHALL ask the user to finish unsaved changes when the other computer asks for a save. | It then saves |
+| REQ-042 | The system SHALL refuse to run twice at once on the same computer. | |
+| REQ-043 | The system SHALL refuse to ask for a save when more than two computers share the records. | |
 
 ## 3. Non-functional requirements
 
 ### 3.1 Security
 | ID | Requirement | Notes |
 |---|---|---|
-| REQ-043 | The system SHALL store the admin password only as a salted, slow hash. | PBKDF2, HMAC-SHA-512 |
-| REQ-044 | The system SHALL hide passwords while they're typed. | |
-| REQ-045 | The system SHALL refuse to load records whose columns aren't the expected ones. | Also when they change while running |
+| REQ-044 | The system SHALL store the admin password only as a salted, slow hash. | PBKDF2, HMAC-SHA-512 |
+| REQ-045 | The system SHALL hide passwords while they're typed. | |
+| REQ-046 | The system SHALL refuse to load records whose columns aren't the expected ones. | Also when they change while running |
 
 ### 3.2 Privacy
 The records and logs hold customers' names, addresses and phone numbers. They're kept until the user deletes them, or, for backups and logs, until newer ones replace them.
 
 | ID | Requirement | Notes |
 |---|---|---|
-| REQ-046 | The system SHALL NOT send anything over a network. | |
-| REQ-047 | The system SHALL delete the last slip from disk when it closes. | |
+| REQ-047 | The system SHALL NOT send anything over a network. | |
+| REQ-048 | The system SHALL delete the last slip from disk when it closes. | |
 
 ### 3.3 Logging
 | ID | Requirement | Notes |
 |---|---|---|
-| REQ-048 | The system SHALL write a separate log for each run. | Messages, warnings and errors, in the `log` folder |
-| REQ-049 | The system SHALL keep only the most recent logs. | 21, counting the current one |
-| REQ-050 | The system SHALL NOT log a password or its hash. | |
+| REQ-049 | The system SHALL write a separate log for each run. | Messages, warnings and errors, in the `log` folder |
+| REQ-050 | The system SHALL keep only the most recent logs. | 21, counting the current one |
+| REQ-051 | The system SHALL NOT log a password or its hash. | |
 
 ### 3.4 Reliability
 | ID | Requirement | Notes |
 |---|---|---|
-| REQ-051 | The system SHALL keep a copy of the previous records every time it saves. | In the `backup` folder |
-| REQ-052 | The system SHALL keep only the most recent copies. | 21 |
-| REQ-053 | The system SHALL work with records that have no entries. | A new installation |
-| REQ-054 | The system SHALL report an error to the user or the log instead of failing silently. | |
-| REQ-055 | The system SHALL start again after a crash without manual cleanup. | The first start reports a running program and cleans up; the second one works |
-| REQ-056 | The system SHALL let the user retry or quit when the shared files can't be reached. | |
-| REQ-057 | The system SHALL ask before it closes with unsaved changes. | |
-| REQ-058 | The system SHALL NOT close while it's saving. | |
+| REQ-052 | The system SHALL keep a copy of the previous records every time it saves. | In the `backup` folder |
+| REQ-053 | The system SHALL keep only the most recent copies. | 21 |
+| REQ-054 | The system SHALL work with records that have no entries. | A new installation |
+| REQ-055 | The system SHALL report an error to the user or the log instead of failing silently. | |
+| REQ-056 | The system SHALL start again after a crash without manual cleanup. | The first start reports a running program and cleans up; the second one works |
+| REQ-057 | The system SHALL let the user retry or quit when the shared files can't be reached. | |
+| REQ-058 | The system SHALL ask before it closes with unsaved changes. | |
+| REQ-059 | The system SHALL NOT close while it's saving. | |
 
 ### 3.5 Performance
 None. One kennel's records are small, and a progress bar shows longer steps.
@@ -137,12 +138,12 @@ None. One kennel's records are small, and a progress bar shows longer steps.
 ### 3.6 Compatibility
 | ID | Requirement | Notes |
 |---|---|---|
-| REQ-059 | The system SHALL run on 64-bit Windows. | |
-| REQ-060 | The system MAY run on Linux, for development and testing. | Ubuntu 24.04; opening the slip works only on Windows |
+| REQ-060 | The system SHALL run on 64-bit Windows. | |
+| REQ-061 | The system MAY run on Linux, for development and testing. | Ubuntu 24.04; opening the slip works only on Windows |
 
 ### 3.7 Operations
 | ID | Requirement | Notes |
 |---|---|---|
-| REQ-061 | The installer SHALL contain everything the program needs. | Including Perl |
-| REQ-062 | The installer SHALL keep existing records and the admin password when it upgrades. | |
-| REQ-063 | The uninstaller SHALL keep the records and the admin password. | |
+| REQ-062 | The installer SHALL contain everything the program needs. | Including Perl |
+| REQ-063 | The installer SHALL keep existing records and the admin password when it upgrades. | |
+| REQ-064 | The uninstaller SHALL keep the records and the admin password. | |

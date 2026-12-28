@@ -43,7 +43,7 @@ sub repeats {
     return $scheduled == 1;
 }
 
-subtest 'REQ-054: a marker file that cannot be made' => sub {
+subtest 'REQ-055: a marker file that cannot be made' => sub {
     answer('Retry');
     no_file( $mine, \&functions::monitor_instance );
     is last_title(), 'Program Instance Monitoring Error!', 'the user is told';
@@ -54,7 +54,7 @@ subtest 'REQ-054: a marker file that cannot be made' => sub {
 #                               Shared database                                #
 ################################################################################
 
-subtest 'REQ-036: changes from another computer are loaded' => sub {
+subtest 'REQ-037: changes from another computer are loaded' => sub {
     ok repeats( \&functions::monitor_database ),
       'the file is checked regularly';
     is scalar( shown() ), 0, 'without a message when nothing changed';
@@ -67,7 +67,7 @@ subtest 'REQ-036: changes from another computer are loaded' => sub {
     clear_shown();
 };
 
-subtest 'REQ-037: the admin decides' => sub {
+subtest 'REQ-038: the admin decides' => sub {
     functions::admin_setup();
     for my $reply ( undef, 'No' ) {
         clear_shown();
@@ -87,7 +87,7 @@ subtest 'REQ-037: the admin decides' => sub {
     clear_shown();
 };
 
-subtest 'REQ-056: losing the database file offers a retry' => sub {
+subtest 'REQ-057: losing the database file offers a retry' => sub {
     no warnings 'redefine';
     local *File::Modified::changed = sub { die "gone\n" };
     for my $reply ( undef, 'Retry' ) {
@@ -104,7 +104,7 @@ subtest 'REQ-056: losing the database file offers a retry' => sub {
 #                           Answering save requests                            #
 ################################################################################
 
-subtest 'REQ-039: a request saves the database' => sub {
+subtest 'REQ-040: a request saves the database' => sub {
     ok repeats( \&functions::monitor_instance ),
       'requests are checked regularly';
     ok -e $mine, 'through a marker file';
@@ -121,7 +121,7 @@ subtest 'REQ-039: a request saves the database' => sub {
       'until they close the note';
 };
 
-subtest 'REQ-040: unsaved work is asked about first' => sub {
+subtest 'REQ-041: unsaved work is asked about first' => sub {
     clear_shown();
     fill( 'last name' => 'New' );
     spew( $mine, 'SAVE_REQUEST' );
@@ -145,7 +145,7 @@ subtest 'an unknown request is ignored' => sub {
     like "@log", qr/Unrecognized command/, 'and it is logged';
 };
 
-subtest 'REQ-056: losing the marker file offers a retry' => sub {
+subtest 'REQ-057: losing the marker file offers a retry' => sub {
     clear_shown();
     answer('Retry');
     like no_file(
@@ -191,7 +191,7 @@ subtest 'REQ-056: losing the marker file offers a retry' => sub {
 #                            Asking for a save                                 #
 ################################################################################
 
-subtest 'REQ-038: the admin asks the other computer to save' => sub {
+subtest 'REQ-039: the admin asks the other computer to save' => sub {
     for my $reply ( undef, 'Cancel' ) {
         answer($reply);
         functions::admin_request_save();
@@ -229,14 +229,14 @@ subtest 'REQ-038: the admin asks the other computer to save' => sub {
       'the admin can also stop waiting';
 };
 
-subtest 'REQ-042: at most two computers' => sub {
+subtest 'REQ-043: at most two computers' => sub {
     spew( "$ROOT/gdrive/running_third.instance", '' );
     like caught( \&functions::admin_request_save ),
       qr/only handle 2 instances/, 'a third is refused';
     unlink "$ROOT/gdrive/running_third.instance";
 };
 
-subtest 'REQ-054: failures reach the user' => sub {
+subtest 'REQ-055: failures reach the user' => sub {
     functions::admin_request_save();
     {
         no warnings 'redefine';
@@ -256,7 +256,7 @@ subtest 'REQ-054: failures reach the user' => sub {
 #                               Single instance                                #
 ################################################################################
 
-subtest 'REQ-041: one instance per computer' => sub {
+subtest 'REQ-042: one instance per computer' => sub {
     clear_shown();
     ok functions::check_already_running(), 'a second start is noticed';
     is last_title(), 'Already Running!', 'and the user is told';

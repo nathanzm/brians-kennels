@@ -27,20 +27,21 @@ One Perl/Tk process per computer. It loads all entries from a CSV file into a li
 ## Trust boundaries and threat model
 | Boundary | Untrusted input | Threats | Mitigation |
 |---|---|---|---|
-| Form | Text typed by staff | Changes or deletions by accident | Boarded pets are locked (REQ-021), deletion and check-out need the admin password (REQ-028) and a confirmation (REQ-032), every save keeps a copy (REQ-051) |
-| Shared folder | CSV and marker files written by the other computer or the syncing program | A damaged or foreign file replaces the records | Columns and CSV syntax are checked before loading (REQ-045), unknown requests are ignored, copies are kept (REQ-051) |
-| Slip | Entry text placed in an HTML page | Text with HTML tags is run by the browser | Not mitigated: only staff can enter it, and they can already open any page on that computer |
-| Computer | Anyone who can use it | Reading or changing the records, or replacing the password hash | Outside the program: Windows accounts and disk encryption. The password is stored only as a salted hash (REQ-043) and never logged (REQ-050) |
+| Form | Text typed by staff | Changes or deletions by accident | Boarded pets are locked (REQ-021), deletion and check-out need the admin password (REQ-029) and a confirmation (REQ-033), every save keeps a copy (REQ-052) |
+| Shared folder | CSV and marker files written by the other computer or the syncing program | A damaged or foreign file replaces the records | Columns and CSV syntax are checked before loading (REQ-046), unknown requests are ignored, copies are kept (REQ-052) |
+| Slip | Entry text placed in an HTML page | Text with HTML tags is run by the browser or garbles the slip | Entry text is encoded before it's placed in the page (REQ-028) |
+| Computer | Anyone who can use it | Reading or changing the records, or replacing the password hash | Outside the program: Windows accounts and disk encryption. The password is stored only as a salted hash (REQ-044) and never logged (REQ-051) |
 | Installation folder | Any Windows user of the computer | Changing the program that others run | Accepted: every user may write there, because the program keeps its records in its own folder. Install it only where all users are trusted |
-| Logs | Log files sent to someone else | Customer details leak | Logs stay on the computer (REQ-046) and only recent ones are kept (REQ-049). The README warns about their content |
+| Logs | Log files sent to someone else | Customer details leak | Logs stay on the computer (REQ-047) and only recent ones are kept (REQ-050). The README warns about their content |
 
 ## Design decisions
 - **A CSV file instead of a database:** it's readable without the program, easy to back up, and enough for one kennel.
 - **The list widget holds the records:** there's no second copy that could differ from what's on screen.
 - **Files instead of a network protocol:** the shared folder already exists for backups, and the program needs no network access.
 - **Perl comes with the installer:** the target computer needs nothing else, and an update of a system-wide Perl can't break the program.
-- **The Windows Perl isn't tracked on `main`:** it's hundreds of megabytes of third-party code. The `v1.0` tag holds the exact copy that installers use, including local changes to `Tk::MListbox` and `Tk::ChooseDate`.
-- **The installer creates the records and the password file only when they're missing**, and leaves them on uninstall (REQ-062, REQ-063). It starts a new uninstall list on every upgrade, because the one written by 1.0 names both files.
+- **The Windows Perl isn't tracked on `main`:** it's hundreds of megabytes of third-party code. The `v1.0` tag holds the exact copy that installers use: Strawberry Perl 5.32.0.1 plus CPAN modules.
+- **`gui.pm` corrects two CPAN widgets while loading**, `Tk::MListbox` and `Tk::ChooseDate`, so the program works with their public releases.
+- **The installer creates the records and the password file only when they're missing**, and leaves them on uninstall (REQ-063, REQ-064). It starts a new uninstall list on every upgrade, because the one written by 1.0 names both files.
 
 ## Dependencies
 "Perl" means the same terms as Perl itself: Artistic License or GPL, at the user's choice.

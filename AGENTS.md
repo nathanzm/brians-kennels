@@ -46,7 +46,7 @@ cover -report text
 - Code style: new files follow perltidy's defaults and use spaces. The files in `src/` start with a marker that makes perltidy skip them; keep their tabs and layout. Every sub has a header comment. Text files use LF line endings.
 
 ## Build the installer
-The Windows Perl isn't tracked on `main`; it's in the `v1.0` tag, and its `Tk::MListbox` and `Tk::ChooseDate` carry local changes that a fresh Strawberry Perl doesn't have. On Windows, with [Inno Setup 6](https://jrsoftware.org/isinfo.php):
+The Windows Perl isn't tracked on `main`; it's in the `v1.0` tag: Strawberry Perl 5.32.0.1 (64-bit portable) with the CPAN modules the program needs added. On Windows, with [Inno Setup 6](https://jrsoftware.org/isinfo.php):
 
 1. Set `MyAppVersion` in `tools/brians_kennels_installation_script.iss`.
 2. Get the Windows Perl: `git restore --source=v1.0 --worktree -- strawberry-perl-5.32.0.1-64bit-portable`

@@ -32,7 +32,7 @@ sub fill_folder {
 #                                   Loading                                    #
 ################################################################################
 
-subtest 'REQ-045, REQ-054: a damaged database is refused' => sub {
+subtest 'REQ-046, REQ-055: a damaged database is refused' => sub {
     like caught( \&functions::initialize_database ), qr/Unable to open/,
       'missing';
     for my $header ( 'Last Name,Surname',
@@ -44,7 +44,7 @@ subtest 'REQ-045, REQ-054: a damaged database is refused' => sub {
     }
 };
 
-subtest 'REQ-053: a new installation starts empty' => sub {
+subtest 'REQ-054: a new installation starts empty' => sub {
     load_app();
     is scalar( rows($gui::database_entries_listbox) ), 0, 'without entries';
     is $gui::status_label_text, 'Status: READY',          'and is ready';
@@ -60,7 +60,7 @@ subtest 'REQ-053: a new installation starts empty' => sub {
     is scalar( read_db() ), 1, 'the first entry can be saved';
 };
 
-subtest 'REQ-045, REQ-054: a database damaged later is refused' => sub {
+subtest 'REQ-046, REQ-055: a database damaged later is refused' => sub {
     my $good = slurp($database);
     unlink $database;
     like caught( \&functions::reload_database ), qr/Unable to open/, 'missing';
@@ -79,7 +79,7 @@ subtest 'REQ-045, REQ-054: a database damaged later is refused' => sub {
 #                                    Saving                                    #
 ################################################################################
 
-subtest 'REQ-051, REQ-052: saving keeps recent backups' => sub {
+subtest 'REQ-052, REQ-053: saving keeps recent backups' => sub {
     my $before = slurp($database);
     my $folder = "$ROOT/backup";
     unlink glob "$folder/*";
@@ -101,7 +101,7 @@ subtest 'a save during a save is refused' => sub {
     is last_title(), 'Save Already In Process', 'with a message';
 };
 
-subtest 'REQ-054: a failed save reaches the user' => sub {
+subtest 'REQ-055: a failed save reaches the user' => sub {
     my $folder = "$ROOT/backup";
     my $good   = slurp($database);
     unlink glob "$folder/*";
@@ -136,7 +136,7 @@ subtest 'REQ-054: a failed save reaches the user' => sub {
     functions::save_database();
 };
 
-subtest 'REQ-046: nothing is sent over the network' => sub {
+subtest 'REQ-047: nothing is sent over the network' => sub {
     my @network = grep { m{^(?:IO/Socket|LWP|HTTP|Net|Mojo)\b} } keys %INC;
     is_deeply \@network, [], 'the app loads no networking code';
 };
@@ -145,7 +145,7 @@ subtest 'REQ-046: nothing is sent over the network' => sub {
 #                                     Logs                                     #
 ################################################################################
 
-subtest 'REQ-048, REQ-049: logs' => sub {
+subtest 'REQ-049, REQ-050: logs' => sub {
     my $folder = "$ROOT/log";
     open my $out, '>&', \*STDOUT or die $!;
     open my $err, '>&', \*STDERR or die $!;

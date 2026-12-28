@@ -93,6 +93,26 @@ subtest 'REQ-025, REQ-026: when printing is refused' => sub {
     reset_app();
 };
 
+subtest 'REQ-028: the slip shows text as entered' => sub {
+    write_db(
+        row(
+            0  => 'A<b>',
+            1  => 'Ann',
+            2  => 'Rex',
+            12 => "O\x{2019}Neil & Jos\x{e9}",
+            13 => "one\ntwo"
+        )
+    );
+    functions::reload_database();
+    select_row( $db, 0 );
+    functions::print_entry();
+    my $slip = slurp("$ROOT/temp.htm");
+    like $slip, qr/A&#60;b&#62;, Ann/,            'not as HTML';
+    like $slip, qr/O&#8217;Neil &#38; Jos&#233;/, 'in any character set';
+    like $slip, qr/ONE\nTWO/,                     'and keeps line breaks';
+    reset_app();
+};
+
 subtest 'REQ-027: chosen services are marked' => sub {
     select_row( $db, 1 );
     functions::print_entry();
@@ -152,7 +172,7 @@ subtest 'REQ-022: printing from the admin list' => sub {
     reset_app();
 };
 
-subtest 'REQ-054: failures reach the user' => sub {
+subtest 'REQ-055: failures reach the user' => sub {
     select_row( $db, 1 );
     rename "$ROOT/gdrive/template.htm", "$ROOT/gdrive/kept" or die $!;
     like caught( \&functions::print_entry ), qr/Unable to open print template/,

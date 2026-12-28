@@ -7,7 +7,7 @@ use lib "$FindBin::Bin/lib";
 use TestApp;
 use Test::More;
 
-load_app(
+my @start = (
     row(
         0  => 'Baker',
         1  => 'Bob',
@@ -33,6 +33,7 @@ load_app(
         17 => 'Blue'
     ),
 );
+load_app(@start);
 my $results = $gui::search_entries_listbox;
 
 ##
@@ -67,8 +68,47 @@ subtest 'REQ-013: other fields match anywhere' => sub {
       'any phone number';
     is_deeply [ find( in_date  => '2/2/24' ) ], ['Adams'],  'in date';
     is_deeply [ find( out_date => '1/5' ) ],    ['Baker'],  'out date';
+    is_deeply [ find( in_date  => '9/9' ) ],    [],         'no such in date';
     is_deeply [ find( out_date => '9/9' ) ],    [],         'no such out date';
     is_deeply [ find( all      => 'blue' ) ],   ['Barnes'], 'any field';
+};
+
+subtest 'REQ-012, REQ-013: search text is taken literally' => sub {
+    write_db(
+        row( 0 => 'Lee (Smith)', 1 => 'A.J.', 2 => 'C*', 7 => '(603) 1' ),
+        row( 0 => 'Lee', 1 => 'AbJ', 2 => 'Cc' ),
+    );
+    functions::reload_database();
+    is_deeply [ find( last_name  => 'lee (' ) ], ['Lee (Smith)'], 'last name';
+    is_deeply [ find( first_name => 'a.j' ) ],   ['Lee (Smith)'], 'first name';
+    is_deeply [ find( pet_name   => 'c*' ) ],    ['Lee (Smith)'], 'pet name';
+    is_deeply [ find( all        => '(603' ) ],  ['Lee (Smith)'], 'any field';
+    is $gui::status_label_text, 'Status: READY', 'the search finishes';
+};
+
+subtest 'REQ-013: an entry is listed once, however often it matches' => sub {
+    my @two = (
+        row(
+            0  => 'Adams',
+            7  => '603-1',
+            8  => '603-2',
+            9  => '603-3',
+            14 => 'In: 1/1/24; Out: 1/2/24; In: 1/3/24; Out: 1/4/24'
+        ),
+        row( 0 => 'Baker' ),
+    );
+    write_db(@two);
+    functions::reload_database();
+    is_deeply [ find( in_date  => '/24' ) ], ['Adams'], 'in date';
+    is_deeply [ find( out_date => '/24' ) ], ['Adams'], 'out date';
+    is_deeply [ find( phone    => '603' ) ], ['Adams'], 'phone';
+    $results->selectionSet( 0, 'end' );
+    answer('Yes');
+    functions::admin_delete_entries();
+    is_deeply [ map { $_->[0] } read_db() ], ['Baker'],
+      'so deleting all matches deletes nothing else';
+    write_db(@start);
+    functions::reload_database();
 };
 
 subtest 'REQ-012: the first match is shown' => sub {

@@ -50,7 +50,15 @@ subtest 'REQ-017, REQ-018: vaccination dates are marked' => sub {
         }
         functions::reset_date_entries();
         functions::parse_shots_fields("$name-soon");
-        is $gui::current_entries{$name}, '', "$name without a date stays empty";
+        is $gui::current_entries{$name}, 'soon',
+          "$name without a readable date is shown as written";
+        is $shot{$name}->cget('-background'), 'red', 'and marked';
+        functions::reset_date_entries();
+        my ( $m, $d, $y ) = split m{/}, day(400);
+        functions::parse_shots_fields( "$name-$m/$d/" . $y % 100 );
+        is $gui::current_entries{$name}, "$m/$d/" . $y % 100,
+          "$name shows a two-digit year as written";
+        is $shot{$name}->cget('-background'), 'green', 'and understands it';
     }
     my @log;
     local $SIG{__WARN__} = sub { push @log, @_ };
@@ -80,6 +88,23 @@ subtest 'REQ-019: age outside the accepted range is marked' => sub {
     functions::validate_dob( $gui::dob_entry, 'unknown' );
     is $gui::dob_entry->cget('-background'), 'red',
       'an unreadable date is marked';
+};
+
+subtest 'REQ-019: a two-digit birth year is understood' => sub {
+    my ( $m, $d, $y ) = split m{/}, day(-700);
+    functions::parse_dob_field( "$m/$d/" . $y % 100 );
+    is $gui::dob_entry->cget('-background'), 'white', 'as this century';
+};
+
+subtest 'the date picker opens in every month' => sub {
+    for my $month ( 1 .. 12 ) {
+        $gui::rabies_entry->set( m => $month, d => 1, y => 2024 );
+        my %days =
+          $gui::rabies_entry->_parseCalendar( $gui::rabies_entry->{_year},
+            $gui::rabies_entry->{_month} );
+        ok scalar( keys %days ), "month $month has days to pick";
+    }
+    functions::reset_date_entries();
 };
 
 subtest 'REQ-020: stay history' => sub {

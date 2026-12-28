@@ -151,6 +151,18 @@ sub get_date
 	$gui::now_date = localtime->strftime('%m/%d/%Y');
 }
 
+# Matches a shot from the shots cell and the text after its name, like
+# "rabies-9/2". Used for text that isn't a full date.
+my $shot_text_regex = qr/(dhlp|rabi|bord|civ|fvrp)[a-z]*(?![a-z])\W?(.+)/i;
+
+# Helper function used for dates with a two digit year, like the
+# ones from the old database. Returns the year with four digits.
+sub full_year
+{
+	my $year = $_[0];
+	return $year < 100 ? 2000 + $year : $year;
+}
+
 # Helper function used for adding data to autocomplete for entries.
 sub add_autocomplete
 {
@@ -1194,6 +1206,7 @@ sub clear_pet_data
 
 	# clear shot entries
 	reset_date_entries();
+	$gui::current_entries{'shots'} = '';
 	
 } catch {warn "Error occurred in clear_pet_data: $_\n";};}
 
@@ -1391,6 +1404,22 @@ try {
 	foreach my $parse_shot (@parse_shots)
 	{
 		$shot = $parse_shot;
+		
+		# If there's no full date, show the text as it is so the user sees
+		# it and it isn't lost when saving.
+		if ($shot !~ m/$date_regex/ and $shot =~ $shot_text_regex)
+		{
+			my ($name, $text) = (lc $1, $2);
+			my %shot_entries = (
+				dhlp => ['dhlpp', $gui::dhlpp_entry],
+				rabi => ['rabies', $gui::rabies_entry],
+				bord => ['bordetella', $gui::bordetella_entry],
+				civ => ['civ', $gui::civ_entry],
+				fvrp => ['fvrp', $gui::fvrp_entry]);
+			my ($entry, $widget) = @{$shot_entries{$name}};
+			$gui::current_entries{$entry} = $text;
+			$widget->configure(-background => 'red');
+		}
 		if ($shot =~ m/dhlp/i)
 		{
 			# extract date (m/d/y) string
@@ -1399,7 +1428,7 @@ try {
 				# First validate the shot (this is a hack to later set the
 				# selection date to today after validating).
 				my ($m, $d, $y) = ($1, $2, $3);
-				$gui::dhlpp_entry->set(m => $m, d => $d, y => $y);
+				$gui::dhlpp_entry->set(m => $m, d => $d, y => full_year($y));
 				
 				# Now reset the selection calendar to todays date; hack
 				$gui::dhlpp_entry->configure(-command => undef); # don't validate todays date
@@ -1415,7 +1444,7 @@ try {
 			if ($shot =~ m/$date_regex/)
 			{
 				my ($m, $d, $y) = ($1, $2, $3);
-				$gui::rabies_entry->set(m => $m, d => $d, y => $y);
+				$gui::rabies_entry->set(m => $m, d => $d, y => full_year($y));
 
 				$gui::rabies_entry->configure(-command => undef);
 				my ($today_m, $today_d, $today_y) = ($gui::now_date =~ m/(\d+)\/(\d+)\/(\d+)/);
@@ -1430,7 +1459,7 @@ try {
 			if ($shot =~ m/$date_regex/)
 			{
 				my ($m, $d, $y) = ($1, $2, $3);
-				$gui::bordetella_entry->set(m => $m, d => $d, y => $y);
+				$gui::bordetella_entry->set(m => $m, d => $d, y => full_year($y));
 
 				$gui::bordetella_entry->configure(-command => undef);
 				my ($today_m, $today_d, $today_y) = ($gui::now_date =~ m/(\d+)\/(\d+)\/(\d+)/);
@@ -1445,7 +1474,7 @@ try {
 			if ($shot =~ m/$date_regex/)
 			{
 				my ($m, $d, $y) = ($1, $2, $3);
-				$gui::civ_entry->set(m => $m, d => $d, y => $y);
+				$gui::civ_entry->set(m => $m, d => $d, y => full_year($y));
 				
 				$gui::civ_entry->configure(-command => undef);
 				my ($today_m, $today_d, $today_y) = ($gui::now_date =~ m/(\d+)\/(\d+)\/(\d+)/);
@@ -1460,7 +1489,7 @@ try {
 			if ($shot =~ m/$date_regex/)
 			{
 				my ($m, $d, $y) = ($1, $2, $3);
-				$gui::fvrp_entry->set(m => $m, d => $d, y => $y);
+				$gui::fvrp_entry->set(m => $m, d => $d, y => full_year($y));
 				
 				$gui::fvrp_entry->configure(-command => undef);
 				my ($today_m, $today_d, $today_y) = ($gui::now_date =~ m/(\d+)\/(\d+)\/(\d+)/);
@@ -1506,7 +1535,7 @@ try {
 	# First validate the DOB (this is a hack to later set the
 	# selection date to today after validating).
 	my ($m, $d, $y) = ($1, $2, $3);
-	$gui::dob_entry->set(m => $m, d => $d, y => $y);
+	$gui::dob_entry->set(m => $m, d => $d, y => full_year($y));
 	
 	# Now reset the selection calendar to todays date; hack
 	$gui::dob_entry->configure(-command => undef); # don't validate todays date
@@ -1768,7 +1797,7 @@ try{
 					when ('last_name')
 					{
 						# check if search string starts a last name
-						if ($data[0] =~ /^$gui::search_entry_text/i)
+						if ($data[0] =~ /^\Q$gui::search_entry_text\E/i)
 						{
 							# add the entry to the search MListBox with index at end
 							$gui::search_entries_listbox->insert('end', [@data, $row]);
@@ -1777,7 +1806,7 @@ try{
 					when ('first_name')
 					{
 						# check if search starts a first name
-						if ($data[1] =~ /^$gui::search_entry_text/i)
+						if ($data[1] =~ /^\Q$gui::search_entry_text\E/i)
 						{
 							$gui::search_entries_listbox->insert('end', [@data, $row]);
 						}
@@ -1785,7 +1814,7 @@ try{
 					when ('pet_name')
 					{
 						# check if search starts a pet name
-						if ($data[2] =~ /^$gui::search_entry_text/i)
+						if ($data[2] =~ /^\Q$gui::search_entry_text\E/i)
 						{
 							$gui::search_entries_listbox->insert('end', [@data, $row]);
 						}
@@ -1799,18 +1828,8 @@ try{
 					}
 					when ('phone')
 					{
-						# phone 1
-						if (index (lc $data[7], lc $gui::search_entry_text) != -1)
-						{
-							$gui::search_entries_listbox->insert('end', [@data, $row]);
-						}
-						# phone 2
-						if (index (lc $data[8], lc $gui::search_entry_text) != -1)
-						{
-							$gui::search_entries_listbox->insert('end', [@data, $row]);
-						}
-						# phone 3
-						if (index (lc $data[9], lc $gui::search_entry_text) != -1)
+						# phone 1, 2 or 3; list the entry once even if several match
+						if (grep {index (lc $_, lc $gui::search_entry_text) != -1} @data[7 .. 9])
 						{
 							$gui::search_entries_listbox->insert('end', [@data, $row]);
 						}
@@ -1831,6 +1850,7 @@ try{
 									if (index ($1, $gui::search_entry_text) != -1) # if it matches user input
 									{
 										$gui::search_entries_listbox->insert('end', [@data, $row]);
+										last; # list the entry once even if several dates match
 									}
 								}
 							}
@@ -1852,6 +1872,7 @@ try{
 									if (index ($1, $gui::search_entry_text) != -1) # if it matches user input
 									{
 										$gui::search_entries_listbox->insert('end', [@data, $row]);
+										last; # list the entry once even if several dates match
 									}
 								}
 							}
@@ -1859,7 +1880,7 @@ try{
 					}
 					when ('all') # search everything in the row
 					{
-						if (grep (/$gui::search_entry_text/i, @data))
+						if (grep (/\Q$gui::search_entry_text\E/i, @data))
 						{
 							$gui::search_entries_listbox->insert('end', [@data, $row]);
 						}
@@ -2053,6 +2074,12 @@ sub store_shots
 	$shots_cell .= ' civ-' . $gui::current_entries{'civ'}
 		if $gui::current_entries{'civ'} ne '';
 	
+	# keep anything that has no entry field to show it, like other shots
+	foreach my $other (split ' ', $gui::current_entries{'shots'} // '')
+	{
+		$shots_cell .= " $other" if $other !~ $shot_text_regex;
+	}
+	
 	$gui::current_entries{'shots'} = $shots_cell;
 	
 } catch {die "Error occurred in store_shots: $_\n";};}
@@ -2106,6 +2133,10 @@ sub save_entry
 	{
 		my $valid_entry = 1; # used for checking minimum filled fields
 		
+		# remove stray spaces around the names, otherwise the same pet
+		# could be added twice
+		s/^\s+|\s+$//g for @gui::current_entries{'last name', 'first name', 'pet name'};
+		
 		# Check that the user at least filled out last name, first name, and pet
 		for my $required_field (0 .. 2)
 		{
@@ -2153,6 +2184,7 @@ sub save_entry
 			while (my @data = $gui::database_entries_listbox->getRow($row))
 			{
 				# check if the entry already exists via last, first, and pet name
+				s/^\s+|\s+$//g for @data[0 .. 2]; # older entries may have stray spaces
 				if (lc $gui::current_entries{lc @{+DATABASE_HEADER}[0]} eq lc $data[0] and # last name
 					lc $gui::current_entries{lc @{+DATABASE_HEADER}[1]} eq lc $data[1] and # first name
 					lc $gui::current_entries{lc @{+DATABASE_HEADER}[2]} eq lc $data[2]) # pet name
@@ -2430,7 +2462,7 @@ try
 		
 		# open new database file
 		my $csv = Text::CSV->new(
-			{binary => 0,
+			{binary => 1, # any text, such as line breaks in notes
 			sep_char => ','});
 
 		open (my $fh, '>', DATABASE_FILE) or die "Unable to open for writing " . DATABASE_FILE . ": $!\n" .
@@ -2871,6 +2903,10 @@ sub print_entry
 			local $/;
 			my $html = <$read_file>; # read entire html file into string
 			close $read_file;
+
+			# Entries are plain text; encode anything that HTML or the
+			# template's character set would change.
+			s/([^ -~\n]|[&<>])/'&#' . ord ($1) . ';'/ge for values %sub_data;
 
 			# groom checkbox
 			if ($gui::grooming_print)
@@ -3360,16 +3396,17 @@ sub admin_change_password
 	{
 		if (validate_password() == 1)
 		{
-			if ($gui::admin_password_new eq $gui::admin_password_new_confirm)
+			if ($gui::admin_password_new ne '' and
+				$gui::admin_password_new eq $gui::admin_password_new_confirm)
 			{
 				generate_password();
 			}
-			else # both new passwords don't match 
+			else # new password is empty or both don't match
 			{
 				my $non_matching_passwords_message = $gui::mw->Dialog(
 					-font => 'entries_font',
 					-title => 'New Passwords Mismatch',
-					-text => "Your new password needs to be confirmed by matching exactly!",
+					-text => "Your new password can't be empty and needs to be confirmed by matching exactly!",
 					-buttons => ['Retry', 'Cancel'],
 					-bitmap => 'warning');
 				$non_matching_passwords_message->iconimage($gui::icon);
@@ -3717,7 +3754,8 @@ sub admin_set_out
 			# with the other entries.
 			
 			# create time objects to compare
-			my $in_date = Time::Piece->strptime($row_data[-1], '%m/%d/%Y');
+			(my $in_date_text = $row_data[-1]) =~ s/(\d+)$/full_year($1)/e;
+			my $in_date = Time::Piece->strptime($in_date_text, '%m/%d/%Y');
 			my $chosen_date = Time::Piece->strptime($gui::admin_out_date, '%m/%d/%Y');
 		
 			if ($chosen_date - $in_date < 0) # invalid out date for this entry
