@@ -5,6 +5,8 @@ package TestApp;
 use strict;
 use warnings;
 
+use Display;
+
 use Cwd 'abs_path';
 use Exporter 'import';
 use File::Basename 'dirname';

@@ -6,6 +6,8 @@ use Cwd 'abs_path';
 use File::Path 'make_path';
 use File::Temp 'tempdir';
 use FindBin;
+use lib "$FindBin::Bin/lib";
+use Display;
 use Test::More;
 
 my $repo = abs_path("$FindBin::Bin/..");

@@ -36,7 +36,7 @@ Then format, lint and test:
 perltidy -b -bext=/ t/*.t t/lib/*.pm
 perlcritic --gentle --quiet src t
 PERL5OPT='-MDevel::Cover=-silent,1,-select,^src/,-ignore,.,-coverage,statement,branch,condition' \
-    xvfb-run -a prove -r t
+    prove -r t
 cover -report text
 ```
 

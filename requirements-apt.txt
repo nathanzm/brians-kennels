@@ -11,5 +11,4 @@ libtext-csv-xs-perl
 libtk-perl
 libtk-png-perl
 libtry-tiny-perl
-xauth
 xvfb
