@@ -22,7 +22,7 @@ On Ubuntu 24.04, set up as root. This installs what CI installs, from the same l
 
 ```sh
 apt-get install --no-install-recommends build-essential cpanminus curl libdevel-cover-perl \
-    libperl-critic-perl perltidy xauth xvfb $(grep -v '^#' requirements-apt.txt)
+    libperl-critic-perl perltidy $(grep -v '^#' requirements-apt.txt)
 grep -v '^#' requirements-cpan.txt | while read -r sha path; do
     file="$(mktemp -d)/${path##*/}"
     curl -fsSLo "$file" "https://www.cpan.org/authors/id/$path"
