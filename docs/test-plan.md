@@ -125,6 +125,7 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | REQ-058 | `window.t`: closing the window | Unit |
 | REQ-059 | `window.t`: closing the window | Unit |
 | REQ-066 | `storage.t`: a failed save reaches the user | Integration |
+| REQ-066 | `storage.t`: the records on disk are complete throughout a save | Integration |
 | REQ-060 | Manual 1 | Manual |
 | REQ-061 | The whole suite, which runs on Ubuntu | Integration |
 | REQ-062 | `installer.t`: everything the app needs is installed, and nothing else | Unit |

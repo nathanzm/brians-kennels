@@ -14,6 +14,7 @@ One Perl/Tk process per computer. It loads all entries from a CSV file into a li
 | `gdrive/template.htm` | The slip, with placeholders for the entry's values |
 | `gdrive/running_<host>.instance` | Marker file of a running program, and the mailbox for save requests |
 | `backup/`, `log/` | Earlier copies of the records, and one log per run |
+| `database.new` | The new records while they're being written |
 | `Brian's Kennels.bat` | Starts the program with the installed Perl |
 | `tools/brians_kennels_installation_script.iss` | Inno Setup script for the Windows installer |
 | `tools/build_installer.bat` | Downloads and checks Perl and its modules, then builds the installer |
@@ -21,7 +22,7 @@ One Perl/Tk process per computer. It loads all entries from a CSV file into a li
 
 ## Data flow
 1. **Start:** `main.pl` sends all output to a new log, creates the marker file, checks the CSV's columns and fills the list.
-2. **Save:** the form's values go into the list. The current CSV is moved to `backup/`, and the list is written to a new one.
+2. **Save:** the form's values go into the list. The current CSV is copied to `backup/`. The list is written to `database.new`, which replaces the CSV once it's complete, so a crash can't leave half of the records.
 3. **Print:** the entry gets a new in date and is saved. Its values replace the template's placeholders in `temp.htm`, which Windows opens in the default browser.
 4. **Share:** every two seconds the program checks whether the CSV or its marker file changed. A changed CSV is reloaded. The admin's program writes a save request into the other computer's marker file, and that program saves and answers there.
 

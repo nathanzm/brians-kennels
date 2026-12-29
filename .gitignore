@@ -13,6 +13,7 @@ GEMINI.md
 gdrive/customer_database.csv
 gdrive/*.instance
 backup/
+database.new
 log/
 temp.htm
 

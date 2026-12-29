@@ -100,6 +100,25 @@ subtest 'REQ-052, REQ-053: saving keeps recent backups' => sub {
     ok !-e "$folder/01", 'the oldest goes first';
 };
 
+subtest 'REQ-066: the records on disk are complete throughout a save' => sub {
+    write_db( map { row( 0 => "Owner $_", 1 => 'Al', 2 => 'Rex' ) } 1 .. 5 );
+    functions::reload_database();
+    functions::save_database();
+    my $whole = slurp($database);
+    my ( $steps, $damaged ) = ( 0, 0 );
+    {
+        no warnings qw(once redefine);
+        local *Tk::ProgressBar::update = sub {
+            $steps++;
+            $damaged++ if !-e $database || slurp($database) ne $whole;
+        };
+        functions::save_database();
+    }
+    cmp_ok $steps, '>', 5, 'the file was read at every step';
+    is $damaged, 0, 'so a crash at any of them loses no entry';
+    ok !-e "$ROOT/database.new", 'nothing is left behind';
+};
+
 subtest 'a save during a save is refused' => sub {
     clear_shown();
     local $functions::currently_saving = 1;
@@ -128,27 +147,18 @@ subtest 'REQ-055, REQ-066: a failed save reaches the user' => sub {
     like caught( \&functions::save_database ), qr/Unable to backup/,
       'nothing to back up';
     spew( $database, $good );
+    my $new = "$ROOT/database.new";
+    like no_file( $new, \&functions::save_database ),
+      qr/Unable to open for writing/, 'an unwritable new file';
+    symlink '/dev/full', $new or die $!;
+    like caught( \&functions::save_database ), qr/Unable to write/,
+      'a full disk';
+    ok !-l $new, 'and the unfinished file is removed';
     {
         no warnings 'redefine';
-        local *functions::move = sub { unlink $database; mkdir $database };
-        like caught( \&functions::save_database ),
-          qr/Unable to open for writing/, 'an unwritable database';
-        rmdir $database;
-    }
-    spew( $database, $good );
-    {
-        no warnings 'redefine';
-        my $move = \&functions::move;
-        my $full = 1;
-        local *functions::move = sub {
-            my $moved = $move->(@_);
-            if ( $full-- == 1 ) { symlink '/dev/full', $database or die $! }
-            return $moved;
-        };
-        like caught( \&functions::save_database ), qr/Unable to write/,
-          'a full disk';
-        ok !-l $database && slurp($database) eq $good,
-          'the previous records are put back';
+        local *functions::move = sub { return 0 };
+        like caught( \&functions::save_database ), qr/Unable to replace/,
+          'a database that cannot be replaced';
     }
     for my $lines ( 0, 1 ) {
         no warnings qw(once redefine);
@@ -156,7 +166,7 @@ subtest 'REQ-055, REQ-066: a failed save reaches the user' => sub {
         local *Text::CSV::say = sub { return $left-- > 0 };
         like caught( \&functions::save_database ), qr/Unable to write/,
           "writing stops after $lines lines";
-        is slurp($database), $good, 'the previous records are put back';
+        is slurp($database), $good, 'and the previous records stay';
     }
     is $gui::menubar->entrycget( 1, '-state' ), 'normal',
       'the menu works again';

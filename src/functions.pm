@@ -12,7 +12,7 @@ use Crypt::PBKDF2;
 use Data::Compare;
 use experimental 'switch';
 use File::Basename;
-use File::Copy 'move';
+use File::Copy qw(copy move);
 use File::Modified;
 use File::Path 'make_path';
 use FindBin;
@@ -71,6 +71,10 @@ use constant GDRIVE_DIR => "$FindBin::Bin/../gdrive";
 
 # full path to database CVS file
 use constant DATABASE_FILE => GDRIVE_DIR . '/database.csv';
+
+# full path to the new database while it's being written; outside the
+# gdrive directory so that an unfinished one is never synced
+use constant NEW_DATABASE_FILE => "$FindBin::Bin/../database.new";
 
 use constant INSTANCE_FILE => GDRIVE_DIR . '/running_' . hostname . '.instance';
 
@@ -2451,6 +2455,8 @@ sub save_entry
 #	Saves a new database based on the entries in the main database
 #	MListBox. It also creates a backup directory of the previous 
 #	database while maintaining a constant amount of backups.
+#	The previous database stays in place until the new one is
+#	completely written, so that a crash can't leave half of it.
 #
 # Precondition:
 #	The user presses the "Save" function in the menu or closes the
@@ -2470,7 +2476,6 @@ sub save_entry
 sub save_database
 {
 	my $line_number = 0; # used for error reporting
-	my $previous_database; # backup to put back if saving fails
 	
 try
 {
@@ -2526,17 +2531,15 @@ try
 		# backup current database
 		my $timestamp = strftime("%m-%d-%Y_%H-%M-%S_", localtime());
 		my $database_backup = BACKUP_DIR . '/' . $timestamp . basename (DATABASE_FILE);
-		move (DATABASE_FILE, $database_backup) or die "Unable to backup current database file: $!\n" .
+		copy (DATABASE_FILE, $database_backup) or die "Unable to backup current database file: $!\n" .
 			"Please check if this file is being used by another program.\n";
 		
-		$previous_database = $database_backup;
-
 		# open new database file
 		my $csv = Text::CSV->new(
 			{binary => 1, # any text, such as line breaks in notes
 			sep_char => ','});
 
-		open (my $fh, '>', DATABASE_FILE) or die "Unable to open for writing " . DATABASE_FILE . ": $!\n" .
+		open (my $fh, '>', NEW_DATABASE_FILE) or die "Unable to open for writing " . NEW_DATABASE_FILE . ": $!\n" .
 			"Please check if this file is being used by another program.\n";
 		
 		# start status bar at 0
@@ -2550,13 +2553,13 @@ try
 		my $row = 0;
 		
 		# write header
-		$csv->say ($fh, \@{+DATABASE_HEADER}) or die "Unable to write " . DATABASE_FILE . ": $!\n";
+		$csv->say ($fh, \@{+DATABASE_HEADER}) or die "Unable to write " . NEW_DATABASE_FILE . ": $!\n";
 
 		# Write the rest of the rows from the main database MListBox
 		# while updating the status bar.
 		while (my @data = $gui::database_entries_listbox->getRow($row))
 		{
-			$csv->say ($fh, \@data) or die "Unable to write " . DATABASE_FILE . ": $!\n";
+			$csv->say ($fh, \@data) or die "Unable to write " . NEW_DATABASE_FILE . ": $!\n";
 			
 			# increment status bar
 			$gui::status_percent = $gui::status_percent + $status_increment;
@@ -2565,7 +2568,11 @@ try
 			$row++;
 		}
 		
-		close $fh or die "Unable to write " . DATABASE_FILE . ": $!\n";
+		close $fh or die "Unable to write " . NEW_DATABASE_FILE . ": $!\n";
+		
+		# the new database is complete; replace the previous one with it
+		move (NEW_DATABASE_FILE, DATABASE_FILE) or die "Unable to replace " . DATABASE_FILE . ": $!\n" .
+			"Please check if this file is being used by another program.\n";
 		
 		$monitored_database->update(); # update monitoring to this version
 		$currently_saving = 0; # done saving
@@ -2585,11 +2592,7 @@ catch # print to log and re-raise die
 		print "Error occurred in save_database " .
 			  "while saving line: $line_number\n$_";
 		
-		if (defined $previous_database)
-		{
-			print "Putting back the previous database.\n";
-			move ($previous_database, DATABASE_FILE);
-		}
+		unlink NEW_DATABASE_FILE; # unfinished; the previous database is still in place
 		
 		$currently_saving = 0; # reset
 		

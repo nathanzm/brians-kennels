@@ -131,7 +131,7 @@ The records and logs hold customers' names, addresses and phone numbers. They're
 | REQ-057 | The system SHALL let the user retry or quit when the shared files can't be reached. | |
 | REQ-058 | The system SHALL ask before it closes with unsaved changes. | |
 | REQ-059 | The system SHALL NOT close while it's saving. | |
-| REQ-066 | The system SHALL keep the previous records when saving fails. | A full disk, for example |
+| REQ-066 | The system SHALL keep the previous records until the new ones are completely written. | A crash or a full disk during a save loses only the change being saved |
 
 ### 3.5 Performance
 None. One kennel's records are small, and a progress bar shows longer steps.
