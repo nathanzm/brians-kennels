@@ -221,9 +221,9 @@ sub choose_new_stays
 				-font => 'entries_font',
 				-text => "$data[2] is still checked in since $in_date. Do you want to print " .
 						 "the slip again, or start a new stay today?",
-				-buttons => ['Print Again', 'New Stay', 'Cancel'],
+				-buttons => ['New Stay', 'Print Again', 'Cancel'],
 				-bitmap => 'question',
-				-default_button => 'Print Again');
+				-default_button => 'New Stay');
 			$stay_dialog->iconimage($gui::icon);
 			my $answer = $stay_dialog->Show() // 'Cancel';
 			return if $answer eq 'Cancel';

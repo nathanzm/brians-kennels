@@ -3,6 +3,7 @@
 ## Strategy
 - **Unit**: each requirement's behavior, including error paths, at 100% statement and branch coverage, enforced by CI.
 - **Integration**: the tests run the real program with real Tk widgets on a virtual display, and real CSV, marker, log and backup files in a temporary folder. `main.t` starts the program as its own process. Only the answers to dialogs come from the test.
+- **Fuzz**: `fuzz.t` does random user actions on made-up entries, with clicks in the middle of them, and checks the records on disk after each one. It runs with the other tests, in a few short sessions with new random seeds. A failure shows the seed that repeats it. Long runs are done locally.
 - **Installer**: `installer.t` checks the installer script's rules. Building and running the installer needs Windows, so that's manual. The build itself stops if a download's hash is wrong or the program doesn't load.
 - **Manual**: the steps below, on 64-bit Windows, before every release.
 - Tests are written against the requirements, not the implementation. Every `REQ-` ID has at least one test.
@@ -24,6 +25,7 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | REQ-001 | `records.t`: every field of an entry is kept | Unit |
 | REQ-001 | `records.t`: shots the form cannot show are kept | Unit |
 | REQ-001 | `records.t`: a birth date is kept as written | Unit |
+| REQ-001 | `fuzz.t`: random actions never damage the records | Fuzz |
 | REQ-002 | `records.t`: required names | Unit |
 | REQ-003 | `records.t`: a new entry is added and saved | Unit |
 | REQ-003 | `records.t`: another pet of the same owner is a new entry | Unit |
@@ -137,6 +139,7 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | REQ-067 | `storage.t`: empty rows are left out | Integration |
 | REQ-068 | `storage.t`: nothing else happens during a save or a sort | Integration |
 | REQ-068 | `instances.t`: changes wait until an open message is closed | Integration |
+| REQ-068 | `fuzz.t`: random actions never damage the records | Fuzz |
 | REQ-060 | Manual 1 | Manual |
 | REQ-061 | The whole suite, which runs on Ubuntu | Integration |
 | REQ-062 | `installer.t`: everything the app needs is installed, and nothing else | Unit |

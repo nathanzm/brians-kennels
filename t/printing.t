@@ -121,9 +121,16 @@ subtest 'REQ-069: printing asks before it adds a stay to an open one' => sub {
             select_row( $db, 1 ) if $name eq 'main';
             clear_shown();
             @SYSTEM = ();
-            answer($reply);
+            my $default;
+            answer(
+                sub {
+                    $default = $_[0]->{default_button}->cget('-text');
+                    return $reply;
+                }
+            );
             functions::print_entry();
             my $button = $reply // 'closing it';
+            is $default, 'New Stay', 'a new stay is the default';
             is_deeply [ shown() ], ['Pet Still Checked In'],
               "$name: the user is asked";
             is scalar(@SYSTEM), $printed, "$button: slips printed";
