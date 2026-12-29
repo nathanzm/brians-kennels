@@ -122,6 +122,13 @@ subtest 'REQ-020: stay history' => sub {
       'text without dates shows nothing';
 };
 
+subtest 'REQ-020: stays sort by date, however the year is written' => sub {
+    functions::parse_in_out_field('In: 3/1/24; In: 1/5/2023; In: 2/1/98');
+    is_deeply [ map { $_->[0] } rows($gui::in_out_table) ],
+      [ '2/1/98', '1/5/2023', '3/1/24' ], 'and 98 is 1998';
+    functions::enable_disable_entries(1);
+};
+
 subtest 'REQ-021: a boarded pet is locked' => sub {
     functions::parse_in_out_field('In: 1/9/24');
     is $gui::city_entry->cget('-state'), 'disabled',

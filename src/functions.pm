@@ -121,7 +121,7 @@ my $admin_mode = 0;
 my $encryption = Crypt::PBKDF2->new(
 	hash_class => 'HMACSHA2',
 	hash_args => {sha_size => 512},
-	iterations => 46385,
+	iterations => 210000,
 	salt_len => 13);
 
 # Used for checking for unsaved data.
@@ -159,7 +159,31 @@ my $shot_text_regex = qr/(dhlp|rabi|bord|civ|fvrp)[a-z]*(?![a-z])\W?(.+)/i;
 sub full_year
 {
 	my $year = $_[0];
-	return $year < 100 ? 2000 + $year : $year;
+	return $year if $year >= 100;
+	
+	# shots run out in the near future at most; anything later is last century
+	return 2000 + $year > localtime->year + 10 ? 1900 + $year : 2000 + $year;
+}
+
+# Helper function used for sorting. Turns a date like 1/2/2020
+# or 1/2/20 into a number that's higher for later dates.
+sub date_key
+{
+	my ($m, $d, $y) = $_[0] =~ /^(\d+)\/(\d+)\/(\d+)/;
+	return sprintf "%04d%02d%02d", full_year($y), $m, $d;
+}
+
+# Helper function used when opening the admin entries. Returns 1 if
+# any of them no longer matches the database row it refers to.
+sub admin_entries_moved
+{
+	foreach my $row (0 .. $gui::admin_entries_listbox->index('end') - 1)
+	{
+		my @entry = $gui::admin_entries_listbox->getRow($row);
+		my @data = $gui::database_entries_listbox->getRow($entry[-2]);
+		return 1 if join ("\n", @data) ne join ("\n", @entry[0 .. $#{+DATABASE_HEADER}]);
+	}
+	return 0;
 }
 
 # Helper function used for adding data to autocomplete for entries.
@@ -372,6 +396,8 @@ try {
 				"while parsing column $column of " . DATABASE_FILE . "\n";
 		}
 	}
+	die "Invalid header columns: some are missing from " . DATABASE_FILE . "\n"
+		if @csv_header < @{+DATABASE_HEADER};
 
 	# Populate header for all MListBoxes
 	foreach my $column_name (@{+DATABASE_HEADER})
@@ -412,6 +438,7 @@ try {
 		'end',
 		-text => 'In Date',
 		-sortable => 1,
+		-comparecommand => sub { date_key($_[0]) <=> date_key($_[1]) },
 		-resizeable => 1);
 	
 	# Hide unnecessary columns in admin view to simplify view.
@@ -458,6 +485,10 @@ try {
 			
 			# if any search results, then clear.
 			clear_search() if $gui::search_entries_listbox->getRow(0);
+			
+			# Sorting or adding to the database list moves its rows, which
+			# the admin entries refer to by number.
+			populate_admin_listbox() if admin_entries_moved();
 		});
 	
 	clear_all_fields(); # initialize all to empty to ensure everything is defined
@@ -547,6 +578,8 @@ try {
 				"while parsing column $column of " . DATABASE_FILE . "\n";
 		}
 	}
+	die "Invalid header columns: some are missing from " . DATABASE_FILE . "\n"
+		if @csv_header < @{+DATABASE_HEADER};
 
 	my $row_index = 0;
 	while (my $row = $csv->getline($fh))
@@ -975,8 +1008,7 @@ try {
 		{
 			@in_dates =  map  {$_->[0]}
 						 sort {$a->[1] <=> $b->[1]}
-						 map  {my($m,$d,$y) = /^(\d+)\/(\d+)\/(\d+)/;
-						 [$_, sprintf "20%d%02d%02d", $y, $m, $d]}
+						 map  {[$_, date_key($_)]}
 						 (@in_dates);
 		}
 		
@@ -984,8 +1016,7 @@ try {
 		{
 			@out_dates =  map  {$_->[0]}
 						 sort {$a->[1] <=> $b->[1]}
-						 map  {my($m,$d,$y) = /^(\d+)\/(\d+)\/(\d+)/;
-						 [$_, sprintf "20%d%02d%02d", $y, $m, $d]}
+						 map  {[$_, date_key($_)]}
 						 (@out_dates);
 		}
 		
@@ -1527,6 +1558,8 @@ sub parse_dob_field
 	my $cell = $_[0];
 	
 try {
+	$gui::current_entries{'dob'} = $cell; # keep text that isn't a full date
+
 	# make sure cell in date format
 	my $date_regex = '(\d+)[/-](\d+)[/-](\d+)';
 	return if not ($cell =~ m/$date_regex/);
@@ -1540,7 +1573,7 @@ try {
 	$gui::dob_entry->configure(-command => undef); # don't validate todays date
 	my ($today_m, $today_d, $today_y) = ($gui::now_date =~ m/(\d+)\/(\d+)\/(\d+)/);
 	$gui::dob_entry->set(m => $today_m, d => $today_d, y => $today_y);
-	$gui::current_entries{'dob'} = "$m/$d/$y";
+	$gui::current_entries{'dob'} = $cell;
 	$gui::dob_entry->configure(-command => \&validate_dob); # reset
 	
 } catch {warn "Error occurred in parse_dob_field: $_\n" .
@@ -2213,6 +2246,18 @@ sub save_entry
 						$admin_in_date = $admin_entry_selection[-1];
 					}
 						
+					# If the selected entry is a second one for this pet, then go on to it.
+					if ($selection_index > $row)
+					{
+						my @selected = ($gui::database_entries_listbox->getRow($selection_index))[0 .. 2];
+						s/^\s+|\s+$//g for @selected;
+						if (lc join ("\n", @selected) eq lc join ("\n", @data[0 .. 2]))
+						{
+							$row++;
+							next;
+						}
+					}
+					
 					# User didn't edit pre-existing entry from selection, or tried to clear
 					# the pet data and re-enter existing pet info. This prevents the user from 
 					# clearing the date history for a pre-existing entry.
@@ -2401,6 +2446,7 @@ sub save_entry
 sub save_database
 {
 	my $line_number = 0; # used for error reporting
+	my $previous_database; # backup to put back if saving fails
 	
 try
 {
@@ -2459,6 +2505,8 @@ try
 		move (DATABASE_FILE, $database_backup) or die "Unable to backup current database file: $!\n" .
 			"Please check if this file is being used by another program.\n";
 		
+		$previous_database = $database_backup;
+
 		# open new database file
 		my $csv = Text::CSV->new(
 			{binary => 1, # any text, such as line breaks in notes
@@ -2478,13 +2526,13 @@ try
 		my $row = 0;
 		
 		# write header
-		$csv->say ($fh, \@{+DATABASE_HEADER});
+		$csv->say ($fh, \@{+DATABASE_HEADER}) or die "Unable to write " . DATABASE_FILE . ": $!\n";
 
 		# Write the rest of the rows from the main database MListBox
 		# while updating the status bar.
 		while (my @data = $gui::database_entries_listbox->getRow($row))
 		{
-			$csv->say ($fh, \@data);
+			$csv->say ($fh, \@data) or die "Unable to write " . DATABASE_FILE . ": $!\n";
 			
 			# increment status bar
 			$gui::status_percent = $gui::status_percent + $status_increment;
@@ -2493,7 +2541,7 @@ try
 			$row++;
 		}
 		
-		close $fh;
+		close $fh or die "Unable to write " . DATABASE_FILE . ": $!\n";
 		
 		$monitored_database->update(); # update monitoring to this version
 		$currently_saving = 0; # done saving
@@ -2512,6 +2560,12 @@ catch # print to log and re-raise die
 	{
 		print "Error occurred in save_database " .
 			  "while saving line: $line_number\n$_";
+		
+		if (defined $previous_database)
+		{
+			print "Putting back the previous database.\n";
+			move ($previous_database, DATABASE_FILE);
+		}
 		
 		$currently_saving = 0; # reset
 		
@@ -2755,8 +2809,8 @@ sub print_entry
 					# setup data for printing
 					set_sub_data (\@row_data, \%sub_data);
 					
-					# if today's date isn't there, then add it
-					if (index ($row_data[14], $gui::now_date) == -1)
+					# if today's in date isn't there, then add it
+					if (index ($row_data[14], "In: $gui::now_date") == -1)
 					{
 						# delete user entry since we will be replacing it.
 						$gui::database_entries_listbox->delete($row_index);
@@ -2798,8 +2852,8 @@ sub print_entry
 					# setup data for printing
 					set_sub_data (\@row_data, \%sub_data);
 					
-					# if today's date isn't there, then add it
-					if (index ($row_data[14], $gui::now_date) == -1)
+					# if today's in date isn't there, then add it
+					if (index ($row_data[14], "In: $gui::now_date") == -1)
 					{
 						# delete user entry since we will be replacing it.
 						$gui::search_entries_listbox->delete($row_index);
@@ -2848,8 +2902,8 @@ sub print_entry
 					# setup data for printing
 					set_sub_data (\@row_data, \%sub_data);
 					
-					# if today's date isn't there, then add it
-					if (index ($row_data[14], $gui::now_date) == -1)
+					# if today's in date isn't there, then add it
+					if (index ($row_data[14], "In: $gui::now_date") == -1)
 					{
 						$changes_made = 1;
 						
@@ -3050,8 +3104,7 @@ sub populate_admin_listbox
 			{
 				@in_dates =  map  {$_->[0]}
 							 sort {$a->[1] <=> $b->[1]}
-							 map  {my($m,$d,$y) = /^(\d+)\/(\d+)\/(\d+)/;
-							 [$_, sprintf "20%d%02d%02d", $y, $m, $d]}
+							 map  {[$_, date_key($_)]}
 							 (@in_dates);
 			}
 			
@@ -3059,8 +3112,7 @@ sub populate_admin_listbox
 			{
 				@out_dates =  map  {$_->[0]}
 							 sort {$a->[1] <=> $b->[1]}
-							 map  {my($m,$d,$y) = /^(\d+)\/(\d+)\/(\d+)/;
-							 [$_, sprintf "20%d%02d%02d", $y, $m, $d]}
+							 map  {[$_, date_key($_)]}
 							 (@out_dates);
 			}
 			

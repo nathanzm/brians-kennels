@@ -64,6 +64,30 @@ subtest 'REQ-022: printing checks the pet in' => sub {
     reset_app();
 };
 
+subtest 'REQ-022: a pet that left today can come back today' => sub {
+    my $stay = "In: 1/2/2024; Out: $today";
+    my %list = (
+        main   => sub { select_row( $db, 0 ) },
+        search => sub {
+            $gui::search_selection  = 'pet_name';
+            $gui::search_entry_text = 'rex';
+            functions::search_entries();
+        },
+    );
+    for my $name ( sort keys %list ) {
+        write_db( row( @owner, 2 => 'Rex', 14 => $stay ) );
+        functions::reload_database();
+        $list{$name}->();
+        functions::print_entry() for 1 .. 2;
+        is(
+            ( read_db() )[0][14],
+            "$stay; In: $today",
+            "$name: the new stay is recorded once"
+        );
+    }
+    reset_app();
+};
+
 subtest 'REQ-023: one slip for several pets of one owner' => sub {
     select_row( $db, 0 );
     $db->selectionSet(1);
@@ -158,6 +182,18 @@ subtest 'REQ-022: printing from the admin list' => sub {
     functions::print_entry();
     like( ( read_db() )[0][14], qr/1\/2\/24; In: \Q$today\E/,
         'today is added' );
+    write_db(
+        row( @owner, 2 => 'Rex', 14 => "In: 1/2/24; In: 1/3/24; Out: $today" ),
+        @{ [ rows($db) ] }[ 1, 2 ]
+    );
+    functions::reload_database();
+    select_row( $admin, 0 );
+    functions::print_entry();
+    like(
+        ( read_db() )[0][14],
+        qr/; In: \Q$today\E$/,
+        'also when another stay ended today'
+    );
     $gui::listbox_tabs->raise('page1');
     select_row( $db, 2 );
     functions::print_entry();

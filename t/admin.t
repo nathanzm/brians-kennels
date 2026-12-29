@@ -234,6 +234,64 @@ subtest 'REQ-031, REQ-032: checking pets out' => sub {
     reset_app();
 };
 
+subtest 'REQ-030: in dates sort by date' => sub {
+    write_db( map { row( 0 => $_, 14 => "In: $_" ) }
+          qw(12/1/2025 01/05/2026 2/1/25) );
+    functions::reload_database();
+    $admin->sort( 0, $admin->columnIndex('end') );
+    is_deeply [ map { $_->[-1] } rows($admin) ],
+      [qw(2/1/25 12/1/2025 01/05/2026)], 'oldest first';
+    reset_app();
+};
+
+subtest 'REQ-031, REQ-033: the admin list follows the main list' => sub {
+    my %change = (
+        'sorting it'   => sub { $db->sort( 0, 2 ) },
+        'adding to it' => sub {
+            functions::clear_all_fields();
+            fill(
+                'last name'  => 'Aaron',
+                'first name' => 'Al',
+                'pet name'   => 'Fay'
+            );
+            functions::save_entry();
+        },
+    );
+    my %action = (
+        'checks out' => sub {
+            $gui::admin_out_date = '02/15/2024';
+            functions::admin_set_out();
+            return map { $_->[2] } grep { $_->[14] =~ /Out/ } read_db();
+        },
+        'deletes' => sub {
+            answer('Yes');
+            functions::admin_delete_entries();
+            my %left = map { $_->[2] => 1 } read_db();
+            return grep { !$left{$_} } qw(Rex Ace Max);
+        },
+    );
+    for my $change ( sort keys %change ) {
+        for my $action ( sort keys %action ) {
+            $gui::listbox_tabs->raise('page1');
+            write_db(
+                row( 0 => 'Adams', 1 => 'Ann', 2 => 'Rex', 14 => 'In: 1/2/24' ),
+                row( 0 => 'Baker', 1 => 'Bob', 2 => 'Ace' ),
+                row( 0 => 'Clark', 1 => 'Cat', 2 => 'Max' )
+            );
+            functions::reload_database();
+            $change{$change}->();
+            clear_shown();
+            $gui::listbox_tabs->raise('page2');
+            select_row( $admin, 0 );
+            is $gui::current_entries{'pet name'}, 'Rex', 'the pet is picked';
+            is_deeply [ $action{$action}->() ], ['Rex'],
+              "after $change, the admin $action that pet";
+        }
+    }
+    $gui::listbox_tabs->raise('page1');
+    reset_app();
+};
+
 ################################################################################
 #                                   Deleting                                   #
 ################################################################################

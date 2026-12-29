@@ -23,6 +23,7 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 |---|---|---|
 | REQ-001 | `records.t`: every field of an entry is kept | Unit |
 | REQ-001 | `records.t`: shots the form cannot show are kept | Unit |
+| REQ-001 | `records.t`: a birth date is kept as written | Unit |
 | REQ-002 | `records.t`: required names | Unit |
 | REQ-003 | `records.t`: a new entry is added and saved | Unit |
 | REQ-003 | `records.t`: another pet of the same owner is a new entry | Unit |
@@ -30,6 +31,7 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | REQ-004 | `records.t`: updating from the search results and the admin list | Unit |
 | REQ-005 | `records.t`: stray spaces do not make a new pet | Unit |
 | REQ-005 | `records.t`: an existing pet is only changed from its own entry | Unit |
+| REQ-005 | `records.t`: a pet stored twice can be edited through either entry | Unit |
 | REQ-006 | `records.t`: nothing changed | Unit |
 | REQ-007 | `records.t`: a new entry is added and saved | Unit |
 | REQ-008 | `records.t`: new pet for the same owner | Unit |
@@ -53,8 +55,10 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | REQ-019 | `health.t`: age outside the accepted range is marked | Unit |
 | REQ-019 | `health.t`: a two-digit birth year is understood | Unit |
 | REQ-020 | `health.t`: stay history | Unit |
+| REQ-020 | `health.t`: stays sort by date, however the year is written | Unit |
 | REQ-021 | `health.t`: a boarded pet is locked | Unit |
 | REQ-022 | `printing.t`: printing checks the pet in | Unit |
+| REQ-022 | `printing.t`: a pet that left today can come back today | Unit |
 | REQ-022 | `printing.t`: printing from the search results | Unit |
 | REQ-022 | `printing.t`: printing from the admin list | Unit |
 | REQ-022 | Manual 2 | Manual |
@@ -66,9 +70,12 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | REQ-028 | `printing.t`: the slip shows text as entered | Unit |
 | REQ-029 | `admin.t`: admin mode needs the password | Unit |
 | REQ-030 | `admin.t`: the admin sees who is boarded | Unit |
+| REQ-030 | `admin.t`: in dates sort by date | Unit |
 | REQ-031 | `admin.t`: checking pets out | Unit |
+| REQ-031 | `admin.t`: the admin list follows the main list | Unit |
 | REQ-032 | `admin.t`: checking pets out | Unit |
 | REQ-033 | `admin.t`: deleting needs confirmation | Unit |
+| REQ-033 | `admin.t`: the admin list follows the main list | Unit |
 | REQ-034 | `admin.t`: changing the password | Unit |
 | REQ-035 | `admin.t`: changing the password | Unit |
 | REQ-036 | `admin.t`: logging out | Unit |
@@ -114,6 +121,7 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | REQ-057 | `instances.t`: losing the marker file offers a retry | Integration |
 | REQ-058 | `window.t`: closing the window | Unit |
 | REQ-059 | `window.t`: closing the window | Unit |
+| REQ-066 | `storage.t`: a failed save reaches the user | Integration |
 | REQ-060 | Manual 1 | Manual |
 | REQ-061 | The whole suite, which runs on Ubuntu | Integration |
 | REQ-062 | `installer.t`: everything the app needs is installed, and nothing else | Unit |

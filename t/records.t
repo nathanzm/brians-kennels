@@ -110,6 +110,50 @@ subtest 'REQ-005: stray spaces do not make a new pet' => sub {
     clear_shown();
 };
 
+subtest 'REQ-005: a pet stored twice can be edited through either entry' =>
+  sub {
+    write_db(
+        row( 0 => 'Adams', 1 => 'Ann', 2 => 'Rex' ),
+        row( 0 => 'Adams', 1 => 'Ann', 2 => 'Rex ' ),
+        row( 0 => 'Baker', 1 => 'Bob', 2 => 'Zed' )
+    );
+    functions::reload_database();
+    select_row( $db, 1 );
+    fill( city => 'Dover' );
+    functions::save_entry();
+    is last_title(), 'Entry Modified!', 'the second one is saved';
+    is_deeply [ map { $_->[4] } read_db() ], [ '', 'Dover', '' ],
+      'and only that one changes';
+    select_row( $db, 2 );
+    fill( 'last name' => 'Adams', 'first name' => 'Ann', 'pet name' => 'Rex' );
+    functions::save_entry();
+    is last_title(), 'Entry Already in Database!',
+      'another pet still cannot take the name';
+    functions::reload_database();
+    write_db(@start);
+    functions::reload_database();
+    clear_shown();
+  };
+
+subtest 'REQ-001: a birth date is kept as written' => sub {
+    for my $dob ( '2015', '5/2019', '1/2/2020 or so', '01-02-2020', '1/2/20' ) {
+        write_db( row( 0 => 'Adams', 1 => 'Ann', 2 => 'Rex', 10 => $dob ) );
+        functions::reload_database();
+        select_row( $db, 0 );
+        is $gui::current_entries{dob}, $dob, "the form shows $dob";
+        fill( city => 'Dover' );
+        functions::save_entry();
+        is( ( read_db() )[0][10], $dob, 'and saving another field keeps it' );
+    }
+    select_row( $db, 0 );
+    fill( dob => '' );
+    functions::save_entry();
+    is( ( read_db() )[0][10], '', 'it can be removed' );
+    write_db(@start);
+    functions::reload_database();
+    clear_shown();
+};
+
 subtest 'REQ-001: shots the form cannot show are kept' => sub {
     my $shots = 'rabies-9/2 parvo-1/1/2030 civ-1/2/2030 Bordetella';
     write_db( row( 0 => 'Adams', 1 => 'Ann', 2 => 'Rex', 15 => $shots ) );

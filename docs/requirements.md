@@ -22,7 +22,7 @@ Each row holds one requirement with one keyword, so it can be tested on its own.
 
 | ID | Requirement | Notes |
 |---|---|---|
-| REQ-001 | The system SHALL keep every field of an entry exactly as entered across saving and restarting. | Owner, address, three phone numbers, pet details, vet, notes, shots, stays. A shot the form can't show is kept as it is |
+| REQ-001 | The system SHALL keep every field of an entry exactly as entered across saving and restarting. | Owner, address, three phone numbers, pet details, vet, notes, shots, stays. A shot the form can't show, or a birth date that isn't a full date, is kept as it is |
 | REQ-002 | The system SHALL refuse to save an entry that lacks the owner's last name, first name or the pet's name. | |
 | REQ-003 | The system SHALL add a new entry when the owner and pet aren't in the records yet. | |
 | REQ-004 | The system SHALL update the selected entry in place when it's changed and saved. | With another owner or pet name it's saved as a new entry |
@@ -101,7 +101,7 @@ Each row holds one requirement with one keyword, so it can be tested on its own.
 ### 3.1 Security
 | ID | Requirement | Notes |
 |---|---|---|
-| REQ-044 | The system SHALL store the admin password only as a salted, slow hash. | PBKDF2, HMAC-SHA-512 |
+| REQ-044 | The system SHALL store the admin password only as a salted, slow hash. | PBKDF2, HMAC-SHA-512, 210,000 rounds |
 | REQ-045 | The system SHALL hide passwords while they're typed. | |
 | REQ-046 | The system SHALL refuse to load records whose columns aren't the expected ones. | Also when they change while running |
 
@@ -131,6 +131,7 @@ The records and logs hold customers' names, addresses and phone numbers. They're
 | REQ-057 | The system SHALL let the user retry or quit when the shared files can't be reached. | |
 | REQ-058 | The system SHALL ask before it closes with unsaved changes. | |
 | REQ-059 | The system SHALL NOT close while it's saving. | |
+| REQ-066 | The system SHALL keep the previous records when saving fails. | A full disk, for example |
 
 ### 3.5 Performance
 None. One kennel's records are small, and a progress bar shows longer steps.

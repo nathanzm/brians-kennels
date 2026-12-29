@@ -35,8 +35,11 @@ sub fill_folder {
 subtest 'REQ-046, REQ-055: a damaged database is refused' => sub {
     like caught( \&functions::initialize_database ), qr/Unable to open/,
       'missing';
-    for my $header ( 'Last Name,Surname',
-        join( ',', @{ +functions::DATABASE_HEADER }, 'Extra' ) )
+    for my $header (
+        'Last Name,Surname',
+        join( ',', @{ +functions::DATABASE_HEADER }, 'Extra' ),
+        join( ',', @{ +functions::DATABASE_HEADER }[ 0 .. 16 ] )
+      )
     {
         spew( $database, "$header\n" );
         like caught( \&functions::initialize_database ),
@@ -64,8 +67,11 @@ subtest 'REQ-046, REQ-055: a database damaged later is refused' => sub {
     my $good = slurp($database);
     unlink $database;
     like caught( \&functions::reload_database ), qr/Unable to open/, 'missing';
-    for my $header ( 'Last Name,Surname',
-        join( ',', @{ +functions::DATABASE_HEADER }, 'Extra' ) )
+    for my $header (
+        'Last Name,Surname',
+        join( ',', @{ +functions::DATABASE_HEADER }, 'Extra' ),
+        join( ',', @{ +functions::DATABASE_HEADER }[ 0 .. 16 ] )
+      )
     {
         spew( $database, "$header\n" );
         like caught( \&functions::reload_database ), qr/Invalid header column/,
@@ -101,7 +107,7 @@ subtest 'a save during a save is refused' => sub {
     is last_title(), 'Save Already In Process', 'with a message';
 };
 
-subtest 'REQ-055: a failed save reaches the user' => sub {
+subtest 'REQ-055, REQ-066: a failed save reaches the user' => sub {
     my $folder = "$ROOT/backup";
     my $good   = slurp($database);
     unlink glob "$folder/*";
@@ -128,6 +134,29 @@ subtest 'REQ-055: a failed save reaches the user' => sub {
         like caught( \&functions::save_database ),
           qr/Unable to open for writing/, 'an unwritable database';
         rmdir $database;
+    }
+    spew( $database, $good );
+    {
+        no warnings 'redefine';
+        my $move = \&functions::move;
+        my $full = 1;
+        local *functions::move = sub {
+            my $moved = $move->(@_);
+            if ( $full-- == 1 ) { symlink '/dev/full', $database or die $! }
+            return $moved;
+        };
+        like caught( \&functions::save_database ), qr/Unable to write/,
+          'a full disk';
+        ok !-l $database && slurp($database) eq $good,
+          'the previous records are put back';
+    }
+    for my $lines ( 0, 1 ) {
+        no warnings qw(once redefine);
+        my $left = $lines;
+        local *Text::CSV::say = sub { return $left-- > 0 };
+        like caught( \&functions::save_database ), qr/Unable to write/,
+          "writing stops after $lines lines";
+        is slurp($database), $good, 'the previous records are put back';
     }
     is $gui::menubar->entrycget( 1, '-state' ), 'normal',
       'the menu works again';

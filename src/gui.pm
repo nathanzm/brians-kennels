@@ -65,7 +65,7 @@ our $now_time;
 our $now_date;
 	
 # Expected data in database file based on header.
-our %current_entries = ();
+our %current_entries = ('in/out' => '');
 
 # printing options
 our $grooming_print = 0; # boolean
