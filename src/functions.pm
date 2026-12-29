@@ -11,6 +11,7 @@ use gui;
 use Crypt::PBKDF2;
 use Data::Compare;
 use experimental 'switch';
+use Fcntl ':flock';
 use File::Basename;
 use File::Copy qw(copy move);
 use File::Modified;
@@ -78,6 +79,10 @@ use constant NEW_DATABASE_FILE => "$FindBin::Bin/../database.new";
 
 use constant INSTANCE_FILE => GDRIVE_DIR . '/running_' . hostname . '.instance';
 
+# Locked while the program runs. The system unlocks it when the program
+# ends, even after a crash. Outside the gdrive directory, so it isn't synced.
+use constant LOCK_FILE => "$FindBin::Bin/../running.lock";
+
 # full path to html file for print template
 use constant PRINT_TEMPLATE => GDRIVE_DIR . '/template.htm';
 
@@ -106,6 +111,7 @@ use constant REPEAT_MILLISECONDS => 2000;
 # For monitoring the database file and instance
 my $monitored_database; # set once database is initialized
 my $monitored_instance; # set once monitoring begins
+my $lock; # handle of the lock file; closing it would unlock it
 my $instance_requestee_file; # requestee instance file found
 my $monitored_instance_requestee; # requestee instance to monitor
 
@@ -135,6 +141,10 @@ my $encryption = Crypt::PBKDF2->new(
 # the original selection.
 my %original_selection = ();
 my $original_selection_index = -1;
+
+# The row of the entry that's in the form, as it is in the database. Empty
+# for a new entry, also after the pet's fields were cleared to add another pet.
+my @form_entry = ();
 
 # # # # # # # # #
 #   Functions   #
@@ -186,7 +196,86 @@ sub is_boarded
 	return $in_count > $out_count;
 }
 
-# Helper function used before saving and printing. Sorting a list
+# Helper function used when printing. Returns a reference to a hash with the
+# selected rows of the given MListBox that get a new stay today, or undef if
+# the user cancels. The user decides for pets that are still checked in from
+# another day, since nobody may have set their out date.
+sub choose_new_stays
+{
+	my $listbox = $_[0];
+	my %new_stays;
+	my %asked; # the admin entries list a pet once for each open stay
+	
+	foreach my $row (@{$listbox->curselection})
+	{
+		my @data = $listbox->getRow($row);
+		if (not is_boarded ($data[14]))
+		{
+			$new_stays{$row} = 1;
+		}
+		elsif (index ($data[14], "In: $gui::now_date") == -1 and not $asked{join ("\n", @data[0 .. 2])}++)
+		{
+			my ($in_date) = $data[14] =~ /.*In:[; ]+(\d+\/\d+\/\d+)/s; # the last one
+			my $stay_dialog = $gui::mw->Dialog(
+				-title => 'Pet Still Checked In',
+				-font => 'entries_font',
+				-text => "$data[2] is still checked in since $in_date. Do you want to print " .
+						 "the slip again, or start a new stay today?",
+				-buttons => ['Print Again', 'New Stay', 'Cancel'],
+				-bitmap => 'question',
+				-default_button => 'Print Again');
+			$stay_dialog->iconimage($gui::icon);
+			my $answer = $stay_dialog->Show() // 'Cancel';
+			return if $answer eq 'Cancel';
+			$new_stays{$row} = 1 if $answer eq 'New Stay';
+		}
+	}
+	return \%new_stays;
+}
+
+# Helper function used to select an entry again. Returns the number of the
+# first row of the given MListBox that refers to the given database row,
+# or undef if there's none.
+sub find_list_row
+{
+	my ($listbox, $database_row) = @_;
+	return $database_row if $listbox == $gui::database_entries_listbox;
+	return first {($listbox->getRow($_))[scalar @{+DATABASE_HEADER}] == $database_row}
+		(0 .. $listbox->index('end') - 1);
+}
+
+# Helper function used when saving an entry whose owner or pet name was
+# changed. Takes the old and the new names. Returns 'Rename', 'Add New' or
+# 'Cancel', or an empty string if there's nothing to ask.
+sub ask_rename_or_add
+{
+	my @old = @{$_[0]};
+	my @new = @{$_[1]};
+	s/^\s+|\s+$//g for @old;
+	
+	return '' if lc join ("\n", @old) eq lc join ("\n", @new);
+	
+	# a name that's already taken is refused later
+	foreach my $row (0 .. $gui::database_entries_listbox->index('end') - 1)
+	{
+		my @data = ($gui::database_entries_listbox->getRow($row))[0 .. 2];
+		s/^\s+|\s+$//g for @data;
+		return '' if lc join ("\n", @data) eq lc join ("\n", @new);
+	}
+	
+	my $rename_dialog = $gui::mw->Dialog(
+		-title => 'Rename or Add?',
+		-font => 'entries_font',
+		-text => "You changed $old[2] ($old[1] $old[0]) to $new[2] ($new[1] $new[0]). " .
+				 "Do you want to rename the entry, or add a new one and keep the old one?",
+		-buttons => ['Rename', 'Add New', 'Cancel'],
+		-bitmap => 'question',
+		-default_button => 'Rename');
+	$rename_dialog->iconimage($gui::icon);
+	return $rename_dialog->Show() // 'Cancel';
+}
+
+# Helper function used before printing. Sorting a list
 # moves the selected row, so this looks up where it is now.
 sub find_selected_row
 {
@@ -286,14 +375,15 @@ try {
 #	The program starts up.
 #
 # Postcondition:
-#	If there is no instance file for the program already, the program
-#	proceeds as normal. If there is, the program quits based on main's action.
+#	If the lock file isn't locked by another instance, it's locked by this
+#	one and the program proceeds as normal. If it is, the other instance is
+#	asked to show its window and the program quits based on main's action.
 #
 # Inputs: 
 # 	None.
 #
 # Outputs:
-#	Returns 1 if already running (instance file already exists); 0 otherwise
+#	Returns 1 if already running; 0 otherwise
 #
 sub check_already_running
 {
@@ -302,13 +392,17 @@ sub check_already_running
 
 try {
 
-	if (-e INSTANCE_FILE)
+	open ($lock, '>>', LOCK_FILE) or die "Unable to open " . LOCK_FILE . ": $!\n";
+	if (not flock ($lock, LOCK_EX | LOCK_NB))
 	{
-		warn "Program already running based on: " . INSTANCE_FILE . "\n";
+		$already_running = 1;
+		warn "Program already running based on: " . LOCK_FILE . "\n";
+		
 		my $alert_user = $gui::mw->Dialog(
 			-font => 'entries_font',
 			-title => 'Already Running!',
-			-text => "This program is already running!",
+			-text => "This program is already running! Press Ok to show its " .
+					 "window. If it doesn't appear, restart the computer.",
 			-buttons => ['Ok'],
 			-default_button => 'Ok',
 			-bitmap => 'warning');
@@ -317,7 +411,10 @@ try {
 		$alert_user->iconimage($gui::icon);
 		$alert_user->Show();
 		
-		$already_running = 1;
+		# ask the running instance to show its window
+		open (my $fh, '>', INSTANCE_FILE) or die "Unable to write to instance file " . INSTANCE_FILE . ": $!\n";
+		print $fh 'SHOW';
+		close $fh;
 	}
 				
 } catch {warn "Error occurred in check_already_running: $_\n"};
@@ -875,6 +972,14 @@ try {
 				$monitored_instance->update;
 			}
 		}
+		elsif ($admin_command eq 'SHOW') # the user started the program again
+		{
+			print "Showing the window.\n";
+			$gui::mw->deiconify;
+			$gui::mw->raise;
+			$gui::mw->focusForce;
+			$monitored_instance->update;
+		}
 		elsif ($admin_command eq 'UNSAVED') # unsaved entry was found earlier
 		{
 			print "Waiting for user to save.\n";
@@ -1271,6 +1376,8 @@ sub previous_entry
 sub clear_pet_data
 { try {
 
+	@form_entry = (); # what's typed next is another pet
+	
 	# clear entry fields
 	$gui::current_entries{'pet name'} = '';
 	$gui::current_entries{'breed'} = '';
@@ -1725,6 +1832,7 @@ try {
 			# reset original data
 			%original_selection = %gui::current_entries;
 			$original_selection_index = @{$selected_row_index}[0];
+			@form_entry = @row[0 .. $#{+DATABASE_HEADER}];
 		}
 	}
 } catch {warn "Error occurred in populate_entries: $_\n";};}
@@ -1780,6 +1888,7 @@ try {
 		for my $values (values %gui::current_entries){$values = ''};
 		
 		$original_selection_index = -1;
+		@form_entry = ();
 
 		# clear and reset date entries
 		reset_date_entries;
@@ -2174,7 +2283,8 @@ sub store_shots
 # Description:
 # 	Adds current fields to the MListBox displaying the database.
 #   If the owner first and last name and pet name are the same,
-#	the existing entry is updated.
+#	the existing entry is updated. If the user changed them in an existing
+#	entry, they choose between renaming it and adding a new one.
 #
 # Precondition:
 #	The user modifies any fields on the left portion of GUI and 
@@ -2195,7 +2305,6 @@ sub save_entry
 { try {
 	
 	my $cancel_action = 0; # used for if entry already exists and in kennel
-	find_selected_row();
 	
 	# whatever mlistbox is currently being used; default is main database one
 	my $current_mlistbox = \$gui::database_entries_listbox;
@@ -2265,45 +2374,46 @@ sub save_entry
 			# value will become true so a new one is not inserted.
 			my $pre_existing_entry = 0;
 			my $action_confirm; # shown once the entry is saved
+
+			# find the entry that's in the form, and if its names were changed,
+			# what the user wants
+			my $form_row = -1; # its number in the database MListBox
+			my $rename_row = -1; # the same if it's to be renamed
+			my $answer = '';
+			if (@form_entry)
+			{
+				$form_row = find_database_row ([@form_entry, 0]);
+				$answer = ask_rename_or_add ([@form_entry[0 .. 2]],
+					[@gui::current_entries{'last name', 'first name', 'pet name'}]);
+			}
+			if ($answer eq 'Rename')
+			{
+				$rename_row = $form_row;
+			}
+			elsif ($answer eq 'Add New')
+			{
+				$gui::current_entries{'in/out'} = ''; # the stays belong to the other entry
+			}
+			elsif ($answer eq 'Cancel')
+			{
+				$cancel_action = 1;
+			}
 			
 			# start checking the rows
-			while (my @data = $gui::database_entries_listbox->getRow($row))
+			while (not $cancel_action and my @data = $gui::database_entries_listbox->getRow($row))
 			{
 				# check if the entry already exists via last, first, and pet name
 				s/^\s+|\s+$//g for @data[0 .. 2]; # older entries may have stray spaces
-				if (lc $gui::current_entries{lc @{+DATABASE_HEADER}[0]} eq lc $data[0] and # last name
+				if ($row == $rename_row or
+					lc $gui::current_entries{lc @{+DATABASE_HEADER}[0]} eq lc $data[0] and # last name
 					lc $gui::current_entries{lc @{+DATABASE_HEADER}[1]} eq lc $data[1] and # first name
 					lc $gui::current_entries{lc @{+DATABASE_HEADER}[2]} eq lc $data[2]) # pet name
 				{
 
-					# Enforce that the user edits existing entries by selecting them.
-					# Check that either the original MListBox database selection, search entries Mlistbox
-					# selection, or admin selection match the existing entry. In which case, the user has 
-					# already selected the correct entry to edit.
-					my $selection_index = -1;
-					my $admin_in_date; # save off admin in date if applicable
-					if (defined $gui::database_entries_listbox->curselection)
+					# If the entry in the form is a second one for this pet, then go on to it.
+					if ($form_row > $row)
 					{
-						$selection_index = $original_selection_index;
-					}
-					elsif (defined $gui::search_entries_listbox->curselection)
-					{
-						$current_mlistbox = \$gui::search_entries_listbox;
-						my @search_entry_selection = $gui::search_entries_listbox->getRow($original_selection_index);
-						$selection_index = find_database_row (\@search_entry_selection);
-					}
-					elsif (defined $gui::admin_entries_listbox->curselection)
-					{
-						$current_mlistbox = \$gui::admin_entries_listbox;
-						my @admin_entry_selection = $gui::admin_entries_listbox->getRow($original_selection_index);
-						$selection_index = find_database_row (\@admin_entry_selection);
-						$admin_in_date = $admin_entry_selection[-1];
-					}
-						
-					# If the selected entry is a second one for this pet, then go on to it.
-					if ($selection_index > $row)
-					{
-						my @selected = ($gui::database_entries_listbox->getRow($selection_index))[0 .. 2];
+						my @selected = @form_entry[0 .. 2];
 						s/^\s+|\s+$//g for @selected;
 						if (lc join ("\n", @selected) eq lc join ("\n", @data[0 .. 2]))
 						{
@@ -2312,10 +2422,10 @@ sub save_entry
 						}
 					}
 					
-					# User didn't edit pre-existing entry from selection, or tried to clear
-					# the pet data and re-enter existing pet info. This prevents the user from 
-					# clearing the date history for a pre-existing entry.
-					if ($row != $selection_index or
+					# Enforce that the user edits existing entries by selecting them.
+					# This prevents the user from clearing the date history for a
+					# pre-existing entry.
+					if ($row != $form_row or
 						$data[14] ne $gui::current_entries{'in/out'})
 					{
 						$gui::status_label_text = 'Status: NOT SAVED - AWAITING CONFIRMATION';
@@ -2336,42 +2446,45 @@ sub save_entry
 					}
 					else
 					{
-						# Delete user entry from database entries and any other selected mlistbox
-						# since we will be replacing it.
-						$gui::database_entries_listbox->delete($row);
-						if ($current_mlistbox != \$gui::database_entries_listbox)
-						{
-							${$current_mlistbox}->delete($original_selection_index)
-						}
-						
 						# populate row to add
 						for my $column (0 .. $#{+DATABASE_HEADER})
 						{
 							push (@insert_row, $gui::current_entries{lc @{+DATABASE_HEADER}[$column]});
 						}
 						
-						# Insert modified current entry where old one was in database and
-						# search mlistbox. Admin listbox will be repopulated if applicable.
+						# replace the entry in the database
+						$gui::database_entries_listbox->delete($row);
 						$gui::database_entries_listbox->insert($row, \@insert_row);
 						print "Updated existing entry: @insert_row\n";
-						if ($current_mlistbox == \$gui::search_entries_listbox)
-						{
-							# add original row of database mlistbox to end
-							${$current_mlistbox}->insert($original_selection_index, [@insert_row, $row]);
-						}
 						
 						# add autocomplete data
 						add_autocomplete (\@insert_row);
 						
-						# set selection to modified entry
-						${$current_mlistbox}->selectionClear(0, 'end');
+						# Select it again in the list that's shown. If it isn't
+						# in there, then go back to the database entries.
 						populate_admin_listbox() if $admin_mode; # repopulate admin if applicable
-						${$current_mlistbox}->selectionSet($original_selection_index);
+						$current_mlistbox = \$gui::search_entries_listbox if $gui::search_entries_listbox->manager;
+						$current_mlistbox = \$gui::admin_entries_listbox if $gui::listbox_tabs->raised eq 'page2';
+						my $list_row = find_list_row (${$current_mlistbox}, $row);
+						if (not defined $list_row)
+						{
+							clear_search();
+							$gui::listbox_tabs->raise('page1');
+							$current_mlistbox = \$gui::database_entries_listbox;
+							$list_row = $row;
+						}
+						if ($current_mlistbox == \$gui::search_entries_listbox)
+						{
+							${$current_mlistbox}->delete($list_row);
+							${$current_mlistbox}->insert($list_row, [@insert_row, $row]);
+						}
+						${$current_mlistbox}->selectionClear(0, 'end');
+						${$current_mlistbox}->selectionSet($list_row);
 						
 						# Reset original data so this isn't set as unsaved
 						# data when selecting different data.
 						%original_selection = %gui::current_entries;
-						$original_selection_index = @{${$current_mlistbox}->curselection}[0];
+						$original_selection_index = $list_row;
 						
 						# show user confirmation 
 						$action_confirm = $gui::mw->Dialog(
@@ -2804,6 +2917,8 @@ sub print_entry
 	my $owner_mismatch = 0; # 1 if mismatching owners selected
 	my $changes_made = 0; # 1 if any entries were updated
 	my $no_selection = 0; # 1 if no selection was made in any MListBox
+	my $new_stays; # rows of pets that get a new stay
+	my $admin_database_row; # database row of the first selected admin entry
 	find_selected_row();
 	
 	# Create hash where insertion points for replacement
@@ -2849,7 +2964,8 @@ sub print_entry
 			
 			if (not $owner_mismatch) # don't proceed if there's a mismatch in selection
 			{
-				# start a new stay for pets that aren't boarded
+				$new_stays = choose_new_stays ($gui::database_entries_listbox) or return;
+				
 				foreach my $row_index (@{$gui::database_entries_listbox->curselection})
 				{
 					my @row_data = $gui::database_entries_listbox->getRow($row_index);
@@ -2857,8 +2973,8 @@ sub print_entry
 					# setup data for printing
 					set_sub_data (\@row_data, \%sub_data);
 					
-					# if the pet isn't boarded, then start a new stay today
-					if (not is_boarded ($row_data[14]))
+					# start a new stay today
+					if ($new_stays->{$row_index})
 					{
 						# delete user entry since we will be replacing it.
 						$gui::database_entries_listbox->delete($row_index);
@@ -2890,7 +3006,8 @@ sub print_entry
 			
 			if (not $owner_mismatch) # don't proceed if there's a mismatch in selection
 			{
-				# Start a new stay for pets that aren't boarded.
+				$new_stays = choose_new_stays ($gui::search_entries_listbox) or return;
+				
 				# For those that are edited, the main database MListBox entries
 				# will need to be updated as well.
 				foreach my $row_index (@{$gui::search_entries_listbox->curselection})
@@ -2900,8 +3017,8 @@ sub print_entry
 					# setup data for printing
 					set_sub_data (\@row_data, \%sub_data);
 					
-					# if the pet isn't boarded, then start a new stay today
-					if (not is_boarded ($row_data[14]))
+					# start a new stay today
+					if ($new_stays->{$row_index})
 					{
 						# Now get the real index of the row to change in 
 						# the main database MListBox.
@@ -2940,13 +3057,32 @@ sub print_entry
 										
 			if (not $owner_mismatch) # don't proceed if there's a mismatch in selection
 			{
-				# These pets are all boarded, so there's no new stay to add.
-				foreach my $row_index (@{$gui::admin_entries_listbox->curselection})
+				$new_stays = choose_new_stays ($gui::admin_entries_listbox) or return;
+				
+				# find their rows in the main MListBox before changing any of them
+				my @selected_rows = $gui::admin_entries_listbox->curselection;
+				my %database_rows = map {$_ => find_database_row ([$gui::admin_entries_listbox->getRow($_)])} @selected_rows;
+				$admin_database_row = $database_rows{$selected_rows[0]};
+				
+				foreach my $row_index (@selected_rows)
 				{
 					my @row_data = $gui::admin_entries_listbox->getRow($row_index);
 					
 					# setup data for printing
 					set_sub_data (\@row_data, \%sub_data);
+					
+					# start a new stay today
+					if ($new_stays->{$row_index})
+					{
+						# Change the 'real' entry in the database MListBox. The
+						# admin entries are repopulated afterwards.
+						my @new_row = @row_data[0 .. $#{+DATABASE_HEADER}];
+						$new_row[14] .= "; In: $gui::now_date";
+						$gui::database_entries_listbox->delete($database_rows{$row_index});
+						$gui::database_entries_listbox->insert($database_rows{$row_index}, \@new_row);
+
+						$changes_made = 1; # changes were made!
+					}
 				}
 			}
 		}
@@ -3035,6 +3171,12 @@ sub print_entry
 				if defined $gui::search_entries_listbox->curselection;
 				
 			populate_admin_listbox() if $admin_mode;
+			
+			if (defined $admin_database_row)
+			{
+				$gui::admin_entries_listbox->selectionSet(find_list_row ($gui::admin_entries_listbox, $admin_database_row));
+				populate_entries($gui::admin_entries_listbox);
+			}
 		}
 	}
 } catch {die "Error occurred in print_entry: $_\n";};}
@@ -3546,9 +3688,6 @@ sub admin_delete_entries
 		}
 	}
 	
-	# avoid unsaved data message when clearing later
-	%original_selection = %gui::current_entries;
-				
 	#
 	# Cycle through checking which MListBox has the selections to delete
 	#
@@ -3720,6 +3859,9 @@ sub admin_delete_entries
 	{
 		populate_admin_listbox();
 		save_database();
+		
+		# the user already agreed to lose unsaved data
+		%original_selection = %gui::current_entries;
 		clear_all_fields();
 	}
 
@@ -3791,9 +3933,6 @@ sub admin_set_out
 			}
 		}
 		
-		# avoid unsaved data message when clearing later
-		%original_selection = %gui::current_entries;
-		
 		# start status bar at 0
 		$gui::status_percent = 0;
 		$gui::status_label_text = 'Status: UPDATING OUT DATES';
@@ -3809,6 +3948,10 @@ sub admin_set_out
 		
 		# find their rows in the main MListBox before changing any of them
 		my %database_rows = map {$_ => find_database_row ([$gui::admin_entries_listbox->getRow($_)])} @selected_rows;
+		
+		# open stays that aren't selected
+		my @other_stays = map {[$gui::admin_entries_listbox->getRow($_)]}
+			grep {not exists $database_rows{$_}} (0 .. $gui::admin_entries_listbox->index('end') - 1);
 		
 		# Start processing selection of rows from end since 
 		# indices prior to deletion change as they're deleted
@@ -3839,6 +3982,23 @@ sub admin_set_out
 					-default_button => 'Ok');
 				$invalid_out_date_entry->iconimage($gui::icon);
 				$invalid_out_date_entry->Show();
+			}
+			
+			# Out dates go with the in dates in order, so an older stay of the
+			# same pet has to end first.
+			elsif (my $older_stay = first {$_->[-2] == $row_data[-2] and
+				date_key ($_->[-1]) < date_key ($row_data[-1])} @other_stays)
+			{
+				my $older_stay_dialog = $gui::mw->Dialog(
+					-title => 'Older Stay Still Open!',
+					-font => 'entries_font',
+					-text => "$row_data[2] ($row_data[1] $row_data[0]) is still checked in since " .
+							 "$older_stay->[-1]. Please set the out date of that stay first.",
+					-buttons => ['Ok'],
+					-bitmap => 'warning',
+					-default_button => 'Ok');
+				$older_stay_dialog->iconimage($gui::icon);
+				$older_stay_dialog->Show();
 			}
 			else # continue processing
 			{
@@ -3872,6 +4032,8 @@ sub admin_set_out
 		# because of multiple in dates).
 		if ($valid_out_date_set)
 		{
+			# the user already agreed to lose unsaved data
+			%original_selection = %gui::current_entries;
 			clear_all_fields();
 			populate_admin_listbox();
 			save_database();

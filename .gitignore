@@ -14,6 +14,7 @@ gdrive/customer_database.csv
 gdrive/*.instance
 backup/
 database.new
+running.lock
 log/
 temp.htm
 

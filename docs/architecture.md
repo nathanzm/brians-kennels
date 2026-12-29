@@ -12,9 +12,10 @@ One Perl/Tk process per computer. It loads all entries from a CSV file into a li
 | `gdrive/database.csv` | The records: a header and one row per pet |
 | `gdrive/config` | The hash of the admin password |
 | `gdrive/template.htm` | The slip, with placeholders for the entry's values |
-| `gdrive/running_<host>.instance` | Marker file of a running program, and the mailbox for save requests |
+| `gdrive/running_<host>.instance` | Tells the other computer that the program runs, and is the mailbox for save requests |
 | `backup/`, `log/` | Earlier copies of the records, and one log per run |
 | `database.new` | The new records while they're being written |
+| `running.lock` | Locked while the program runs, so that a second start on the same computer is noticed |
 | `Brian's Kennels.bat` | Starts the program with the installed Perl |
 | `tools/brians_kennels_installation_script.iss` | Inno Setup script for the Windows installer |
 | `tools/build_installer.bat` | Downloads and checks Perl and its modules, then builds the installer |

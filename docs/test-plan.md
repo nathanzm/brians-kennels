@@ -30,6 +30,7 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | REQ-004 | `records.t`: the selected entry is updated in place | Unit |
 | REQ-004 | `records.t`: updating from the search results and the admin list | Unit |
 | REQ-004 | `records.t`: sorting keeps the selected entry | Unit |
+| REQ-070 | `records.t`: a changed name renames the entry or adds a new one | Unit |
 | REQ-005 | `records.t`: stray spaces do not make a new pet | Unit |
 | REQ-005 | `records.t`: an existing pet is only changed from its own entry | Unit |
 | REQ-005 | `records.t`: a pet stored twice can be edited through either entry | Unit |
@@ -61,11 +62,12 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | REQ-021 | `health.t`: a boarded pet is locked | Unit |
 | REQ-022 | `printing.t`: printing checks the pet in | Unit |
 | REQ-022 | `printing.t`: a pet that left today can come back today | Unit |
-| REQ-022 | `printing.t`: a boarded pet gets no second stay | Unit |
 | REQ-022 | `printing.t`: sorting before printing keeps the pet in the form | Unit |
 | REQ-022 | `printing.t`: printing from the search results | Unit |
 | REQ-022 | `printing.t`: printing from the admin list | Unit |
 | REQ-022 | Manual 2 | Manual |
+| REQ-069 | `printing.t`: printing asks before it adds a stay to an open one | Unit |
+| REQ-069 | `printing.t`: a pet listed with two open stays is asked about once | Unit |
 | REQ-023 | `printing.t`: one slip for several pets of one owner | Unit |
 | REQ-024 | `printing.t`: pets of different owners are refused | Unit |
 | REQ-025 | `printing.t`: when printing is refused | Unit |
@@ -79,6 +81,7 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | REQ-031 | `admin.t`: the admin list follows the main list | Unit |
 | REQ-031 | `admin.t`: only the pet that was picked is changed | Unit |
 | REQ-032 | `admin.t`: checking pets out | Unit |
+| REQ-071 | `admin.t`: the oldest open stay is checked out first | Unit |
 | REQ-033 | `admin.t`: deleting needs confirmation | Unit |
 | REQ-033 | `admin.t`: the admin list follows the main list | Unit |
 | REQ-033 | `admin.t`: only the pet that was picked is changed | Unit |
@@ -91,7 +94,8 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | REQ-040 | `instances.t`: a request saves the database | Integration |
 | REQ-041 | `instances.t`: unsaved work is asked about first | Integration |
 | REQ-042 | `instances.t`: one instance per computer | Integration |
-| REQ-042 | `main.t`: a marker left by a crash | Integration |
+| REQ-042 | `instances.t`: a second start shows the running window | Integration |
+| REQ-042 | `main.t`: a second start on the same computer | Integration |
 | REQ-043 | `instances.t`: at most two computers | Integration |
 
 ### 3. Non-functional requirements
@@ -122,7 +126,7 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | REQ-055 | `storage.t`: a database damaged later is refused | Integration |
 | REQ-055 | `storage.t`: a failed save reaches the user | Integration |
 | REQ-055 | `window.t`: an error in a button or menu is shown and logged | Unit |
-| REQ-056 | `main.t`: a marker left by a crash | Integration |
+| REQ-056 | `main.t`: starting after a crash | Integration |
 | REQ-057 | `instances.t`: losing the database file offers a retry | Integration |
 | REQ-057 | `instances.t`: losing the marker file offers a retry | Integration |
 | REQ-058 | `window.t`: closing the window | Unit |

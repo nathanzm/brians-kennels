@@ -88,7 +88,7 @@ subtest 'REQ-022: a pet that left today can come back today' => sub {
     reset_app();
 };
 
-subtest 'REQ-022: a boarded pet gets no second stay' => sub {
+subtest 'REQ-069: printing asks before it adds a stay to an open one' => sub {
     my %list = (
         main   => sub { select_row( $db, 0 ) },
         search => sub {
@@ -96,16 +96,71 @@ subtest 'REQ-022: a boarded pet gets no second stay' => sub {
             $gui::search_entry_text = 'rex';
             functions::search_entries();
         },
+        admin => sub {
+            functions::admin_setup();
+            $gui::listbox_tabs->raise('page2');
+            select_row( $admin, 1 );
+        },
     );
-    for my $name ( sort keys %list ) {
-        write_db( row( @owner, 2 => 'Rex', 14 => 'In: 1/2/2024' ) );
-        functions::reload_database();
-        $list{$name}->();
-        @SYSTEM = ();
-        functions::print_entry();
-        is scalar(@SYSTEM), 1, "$name: the slip is printed";
-        is( ( read_db() )[0][14], 'In: 1/2/2024', 'and the stay stays' );
+    my $open = 'In: 1/2/2024';
+    for my $name (qw(main search admin)) {
+        for my $case (
+            [ 'Print Again', 1, $open ],
+            [ 'New Stay',    1, "$open; In: $today" ],
+            [ 'Cancel',      0, $open ],
+            [ undef,         0, $open ]
+          )
+        {
+            my ( $reply, $printed, $stays ) = @{$case};
+            $gui::listbox_tabs->raise('page1');
+            write_db(
+                row( 0 => 'Abel', 1 => 'Al', 2 => 'Bix', 14 => 'In: 1/3/24' ),
+                row( @owner, 2 => 'Rex', 14 => $open ) );
+            functions::reload_database();
+            $list{$name}->();
+            select_row( $db, 1 ) if $name eq 'main';
+            clear_shown();
+            @SYSTEM = ();
+            answer($reply);
+            functions::print_entry();
+            my $button = $reply // 'closing it';
+            is_deeply [ shown() ], ['Pet Still Checked In'],
+              "$name: the user is asked";
+            is scalar(@SYSTEM), $printed, "$button: slips printed";
+            is( ( read_db() )[1][14], $stays, 'and the stays are right' );
+            is $gui::current_entries{'pet name'}, 'Rex',
+              'the same pet stays in the form';
+        }
+        functions::clear_search();
     }
+    functions::admin_logout();
+    $gui::listbox_tabs->raise('page1');
+    write_db( row( @owner, 2 => 'Rex', 14 => "$open; In: $today" ) );
+    functions::reload_database();
+    select_row( $db, 0 );
+    clear_shown();
+    functions::print_entry();
+    is_deeply [ shown() ], [], 'nothing is asked when it was checked in today';
+    reset_app();
+};
+
+subtest 'REQ-069: a pet listed with two open stays is asked about once' => sub {
+    write_db( row( @owner, 2 => 'Rex', 14 => 'In: 1/2/2024; In: 1/9/2024' ) );
+    functions::reload_database();
+    functions::admin_setup();
+    $gui::listbox_tabs->raise('page2');
+    select_row( $admin, 0, 1 );
+    clear_shown();
+    answer( 'New Stay', 'New Stay' );
+    functions::print_entry();
+    is scalar( shown() ), 1, 'one question';
+    is(
+        ( read_db() )[0][14],
+        "In: 1/2/2024; In: 1/9/2024; In: $today",
+        'one new stay'
+    );
+    $gui::listbox_tabs->raise('page1');
+    functions::admin_logout();
     reset_app();
 };
 
@@ -206,14 +261,6 @@ subtest 'REQ-022: printing from the admin list' => sub {
     functions::reload_database();
     functions::admin_setup();
     $gui::listbox_tabs->raise('page2');
-    for my $row ( 0, 1 ) {
-        select_row( $admin, $row );
-        @SYSTEM = ();
-        my @before = read_db();
-        functions::print_entry();
-        is scalar(@SYSTEM), 1, 'the slip is printed';
-        is_deeply [ read_db() ], \@before, 'the open stay is left as it is';
-    }
     $gui::listbox_tabs->raise('page1');
     select_row( $db, 2 );
     functions::print_entry();

@@ -5,6 +5,7 @@ use warnings;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use TestApp;
+use Fcntl qw(:flock);
 use Test::More;
 
 my @start = ( row( 0 => 'Adams', 1 => 'Ann', 2 => 'Rex' ) );
@@ -275,17 +276,35 @@ subtest 'REQ-055: failures reach the user' => sub {
 
 subtest 'REQ-042: one instance per computer' => sub {
     clear_shown();
-    ok functions::check_already_running(), 'a second start is noticed';
-    is last_title(), 'Already Running!', 'and the user is told';
-    unlink $mine;
     ok !functions::check_already_running(), 'the first start is fine';
-    spew( $mine, '' );
+    ok -e $mine, 'even with a marker file from before';
+    open my $other, '>>', "$ROOT/running.lock" or die $!;
+    ok !flock( $other, LOCK_EX | LOCK_NB ), 'and it is known to be running';
+    close $other or die $!;
     my @log;
     local $SIG{__WARN__} = sub { push @log, @_ };
-    local $gui::mw;
-    functions::check_already_running();
-    ok( ( grep { /check_already_running:/ } @log ),
-        'a failed message is logged' );
+    no_file( "$ROOT/running.lock", \&functions::check_already_running );
+    ok( ( grep { /check_already_running:/ } @log ), 'a failure is logged' );
+
+    open $other, '>>', "$ROOT/running.lock" or die $!;
+    ok flock( $other, LOCK_EX | LOCK_NB ), 'another one is running';
+    my $refused;
+    @log = ();
+    no_file( $mine, sub { $refused = functions::check_already_running() } );
+    ok $refused, 'the start is refused even if it cannot be reached';
+    is last_title(), 'Already Running!', 'the user is told';
+    ok( ( grep { /Unable to write to instance file/ } @log ), 'and why' );
+    close $other or die $!;
+};
+
+subtest 'REQ-042: a second start shows the running window' => sub {
+    $gui::mw->withdraw;
+    spew( $mine, 'SHOW' );
+    functions::monitor_instance();
+    is $gui::mw->state, 'normal', 'even when it was hidden';
+    $gui::mw->withdraw;
+    functions::monitor_instance();
+    is $gui::mw->state, 'withdrawn', 'once';
 };
 
 ##

@@ -280,6 +280,33 @@ subtest 'REQ-031, REQ-033: only the pet that was picked is changed' => sub {
     reset_app();
 };
 
+subtest 'REQ-071: the oldest open stay is checked out first' => sub {
+    my $open = 'In: 12/1/2023; In: 1/20/2024';
+    for my $case (
+        [ [1],      ['Older Stay Still Open!'], $open,                    3 ],
+        [ [0],      [],                         "$open; Out: 02/15/2024", 2 ],
+        [ [ 0, 1 ], [], "$open; Out: 02/15/2024; Out: 02/15/2024",        1 ]
+      )
+    {
+        my ( $rows, $messages, $stays, $left ) = @{$case};
+        write_db(
+            row( 0 => 'Adams', 1 => 'Ann', 2 => 'Rex', 14 => $open ),
+            row( 0 => 'Baker', 1 => 'Bob', 2 => 'Ace', 14 => 'In: 11/1/23' )
+        );
+        functions::reload_database();
+        select_row( $admin, @{$rows} );
+        clear_shown();
+        $gui::admin_out_date = '02/15/2024';
+        functions::admin_set_out();
+        is_deeply [ shown() ], $messages, "rows @{$rows}: messages";
+        is( ( read_db() )[0][14], $stays, 'out dates' );
+        is scalar( rows($admin) ), $left, 'stays still open';
+    }
+    is_deeply [ map { $_->[2] } rows($admin) ], ['Ace'],
+      'another pet does not matter';
+    reset_app();
+};
+
 subtest 'REQ-030: in dates sort by date' => sub {
     write_db( map { row( 0 => $_, 14 => "In: $_" ) }
           qw(12/1/2025 01/05/2026 2/1/25) );

@@ -201,6 +201,7 @@ subtest 'REQ-003, REQ-007: a new entry is added and saved' => sub {
 
 subtest 'REQ-003: another pet of the same owner is a new entry' => sub {
     fill( 'last name' => 'Doe', 'first name' => 'Dee', 'pet name' => 'Moe' );
+    answer('Add New');
     functions::save_entry();
     is_deeply [ map { $_->[2] } read_db() ], [qw(Rex Fido Spot Max Moe)],
       'both are kept';
@@ -256,6 +257,7 @@ subtest 'REQ-004: updating from the search results and the admin list' => sub {
     is( ( rows($search) )[0][5], 'NH', 'and the result itself' );
 
     fill( 'last name' => 'Evans', 'first name' => 'Eve', 'pet name' => 'Ace' );
+    answer('Add New');
     functions::save_entry();
     is scalar( rows($db) ),     5, 'a new entry can start from a search result';
     is scalar( rows($search) ), 0, 'which leaves the search';
@@ -276,6 +278,7 @@ subtest 'REQ-004: updating from the search results and the admin list' => sub {
     is( ( rows($admin) )[1][4], 'Keene', 'and itself' );
 
     fill( 'last name' => 'Frost', 'first name' => 'Flo', 'pet name' => 'Bo' );
+    answer('Add New');
     functions::save_entry();
     is $gui::listbox_tabs->raised, 'page1',
       'a new entry from the admin list returns to the main list';
@@ -284,6 +287,7 @@ subtest 'REQ-004: updating from the search results and the admin list' => sub {
     $db->selectionClear( 0, 'end' );
     $admin->selectionSet(0);
     fill( 'last name' => 'Green', 'first name' => 'Gil', 'pet name' => 'Jo' );
+    answer('Add New');
     functions::save_entry();
     is( ( read_db() )[-1][0], 'Green', 'also when no longer logged in' );
     $admin->selectionClear( 0, 'end' );
@@ -316,6 +320,116 @@ subtest 'REQ-004: sorting keeps the selected entry' => sub {
         }, { A => 'Dover', B => '', C => '' }, 'and no other one changes';
         functions::clear_search();
     }
+    write_db(@start);
+    functions::reload_database();
+    clear_shown();
+};
+
+subtest 'REQ-070: a changed name renames the entry or adds a new one' => sub {
+    my @pets = (
+        row( 0 => 'Adams', 1 => 'Ann', 2 => 'Rex', 14 => 'In: 1/2/24' ),
+        row( 0 => 'Baker', 1 => 'Bob', 2 => 'Ace', 14 => 'In: 1/3/24' )
+    );
+    my %list = (
+        main   => sub { select_row( $db, 0 ); return $db },
+        search => sub {
+            $gui::search_selection  = 'all';
+            $gui::search_entry_text = 'a';
+            functions::search_entries();
+            select_row( $search, 0 );
+            return $search;
+        },
+        admin => sub {
+            $gui::listbox_tabs->raise('page2');
+            select_row( $admin, 0 );
+            return $admin;
+        },
+    );
+    my $start = sub {
+        my ($name) = @_;
+        $gui::listbox_tabs->raise('page1');
+        functions::clear_search();
+        write_db(@pets);
+        functions::reload_database();
+        my $list = $list{$name}->();
+        fill( 'last name' => 'Zed' );
+        clear_shown();
+        return $list;
+    };
+    functions::admin_setup();
+    for my $name (qw(main search admin)) {
+        my $list = $start->($name);
+        answer('Rename');
+        functions::save_entry();
+        is_deeply [ shown() ], [ 'Rename or Add?', 'Entry Modified!' ],
+          "$name: the user is asked";
+        is_deeply [ map { "@{$_}[ 0, 2, 14 ]" } read_db() ],
+          [ 'Zed Rex In: 1/2/24', 'Baker Ace In: 1/3/24' ],
+          'the entry is renamed and keeps its stays';
+        is $gui::current_entries{'pet name'}, 'Rex', 'the form still shows it';
+        my ($at) = @{ $list->curselection };
+        is( ( $list->getRow($at) )[0], 'Zed', 'and so does the selection' );
+
+        $start->($name);
+        answer('Add New');
+        functions::save_entry();
+        is_deeply [ sort map { "@{$_}[ 0, 2, 14 ]" } read_db() ],
+          [ 'Adams Rex In: 1/2/24', 'Baker Ace In: 1/3/24', 'Zed Rex ' ],
+          "$name: a new entry starts without the other one's stays";
+
+        for my $reply ( 'Cancel', undef ) {
+            $start->($name);
+            answer($reply);
+            functions::save_entry();
+            is_deeply [ read_db() ], \@pets, "$name: cancelling saves nothing";
+            is $gui::current_entries{'last name'}, 'Zed',
+              'and keeps what was typed';
+        }
+    }
+    $start->('main');
+    fill( 'last name' => 'baker', 'first name' => 'BOB', 'pet name' => 'ace' );
+    functions::save_entry();
+    is_deeply [ shown() ], ['Entry Already in Database!'],
+      'the name of another entry is refused';
+    for my $tab ( 'the admin tab', 'both tabs' ) {
+        $start->('main');
+        $gui::listbox_tabs->raise('page2');
+        $gui::listbox_tabs->raise('page1') if $tab eq 'both tabs';
+        answer('Rename');
+        functions::save_entry();
+        is_deeply [ map { "@{$_}[ 0, 2 ]" } read_db() ],
+          [ 'Zed Rex', 'Baker Ace' ], "renaming works after opening $tab";
+    }
+    write_db( @pets, row( 0 => 'Clark', 1 => 'Cy', 2 => 'Max' ) );
+    functions::reload_database();
+    select_row( $db, 2 );
+    $gui::listbox_tabs->raise('page2');
+    fill( city => 'Dover' );
+    functions::save_entry();
+    is( ( read_db() )[2][4], 'Dover', 'and so does any other change' );
+    is $gui::listbox_tabs->raised, 'page1',
+      'which returns to the main list for a pet the admin tab does not list';
+    $start->('main');
+    answer( 'Yes', 'Cancel' );
+    functions::admin_delete_entries();
+    answer('Rename');
+    functions::save_entry();
+    is_deeply [ map { "@{$_}[ 0, 2 ]" } read_db() ],
+      [ 'Zed Rex', 'Baker Ace' ], 'or after cancelling a deletion';
+    $start->('main');
+    fill( 'last name' => 'ADAMS' );
+    functions::save_entry();
+    is_deeply [ shown() ], ['Entry Modified!'],
+      'capital letters are changed without asking';
+    $start->('main');
+    fill( 'last name' => 'Adams' );
+    functions::clear_pet_data();
+    fill( 'pet name' => 'Max' );
+    functions::save_entry();
+    is_deeply [ shown() ], ['Entry Added!'],
+      'so is a new pet after the pet fields were cleared';
+    answer('Yes');
+    functions::admin_logout();
     write_db(@start);
     functions::reload_database();
     clear_shown();

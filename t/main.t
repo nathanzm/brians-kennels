@@ -3,6 +3,7 @@ use strict;
 use warnings;
 
 use Cwd 'abs_path';
+use Fcntl qw(:flock);
 use File::Path 'make_path';
 use File::Temp 'tempdir';
 use FindBin;
@@ -88,11 +89,40 @@ q{$gui::mw->after(1500, sub { open my $f, '>', functions::TEMP_PRINTOUT; close $
     like $log, qr/Monitoring database/, 'the run is logged';
 };
 
-subtest 'REQ-042, REQ-056: a marker left by a crash' => sub {
-    my ( $code, $home ) = run_app( sub { },
-        q{open my $f, '>', functions::INSTANCE_FILE; close $f;} );
-    is $code,                   0,     'the start is refused without an error';
-    is scalar( marker($home) ), undef, 'and the next one works';
+my $close_soon = q{$gui::mw->after(1500, sub { $gui::mw->destroy });};
+
+subtest 'REQ-056: starting after a crash' => sub {
+    my $crash = q{$gui::mw->after(1500, sub { kill 'KILL', $$ });};
+    my ( $code, $home, $log ) = run_app( sub { }, $crash );
+    my ($left) = marker($home);
+    ok $left && -e "$home/running.lock", 'and left its files behind';
+    my $same_files = sub {
+        system 'cp', $left,                "$_[0]/gdrive";
+        system 'cp', "$home/running.lock", $_[0];
+    };
+    ( $code, $home, $log ) = run_app( $same_files, $close_soon );
+    is $code, 0, 'the next start works';
+    unlike $log, qr/already running/,     'at the first try';
+    like $log,   qr/Monitoring database/, 'and loads the records';
+};
+
+subtest 'REQ-042: a second start on the same computer' => sub {
+    my $running;
+    my $setup = sub {
+        open $running, '>>', "$_[0]/running.lock" or die $!;
+        flock $running, LOCK_EX or die $!;
+        open my $slip, '>', "$_[0]/temp.htm" or die $!;
+        close $slip or die $!;
+    };
+    my ( $code, $home, $log ) = run_app( $setup, $close_soon );
+    is $code, 0, 'is refused without an error';
+    like $log,   qr/already running/,     'the user is told';
+    unlike $log, qr/Monitoring database/, 'the records are not opened';
+    my ($request) = marker($home);
+    open my $in, '<', $request or die $!;
+    is scalar(<$in>), 'SHOW', 'the running one is asked to show its window';
+    close $in or die $!;
+    ok -e "$home/temp.htm", 'and its slip stays';
 };
 
 subtest 'REQ-055: an unreadable database stops the start' => sub {
