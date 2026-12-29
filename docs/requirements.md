@@ -147,3 +147,4 @@ None. One kennel's records are small, and a progress bar shows longer steps.
 | REQ-062 | The installer SHALL contain everything the program needs. | Including Perl |
 | REQ-063 | The installer SHALL keep existing records and the admin password when it upgrades. | |
 | REQ-064 | The uninstaller SHALL keep the records and the admin password. | |
+| REQ-065 | The installer SHALL remove the previous Perl when it upgrades. | |

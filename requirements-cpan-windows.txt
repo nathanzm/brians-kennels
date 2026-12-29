@@ -1,13 +1,5 @@
-# CPAN packages Strawberry Perl doesn't have but Ubuntu does, in install order; same format as requirements-cpan.txt, which comes after it.
-32aa7271a6bdfedc3330119b3825daddd0aa4b5c936f84ad74eabb932a200a5e  S/SR/SREZIC/Tk-804.036.tar.gz
-4a68b67c5034f40fbb1344b304cd66caaa5e320eb523005201cc24f76d470c14  M/MS/MSHELOR/Digest-SHA3-1.04.tar.gz
-d3db1220161c2aea6b0b8a2225c4fef526e8dbbe56b4bffe9daabc03e2efea90  T/TO/TOBYINK/Type-Tiny-1.012000.tar.gz
-4134533716d87af8fff56e250c488ad06df0a7bff48e7cf7de63ff6bc8d9c17f  I/IL/ILMARI/bareword-filehandles-0.007.tar.gz
-71733c4c348e98fdd575b44a52042428c39888a18c25656efe59ef3d7d0d27e5  V/VP/VPIT/indirect-0.39.tar.gz
-12eb14317447bd15ab9799677db9eda20e784d8b113e44a5f6f11f529e862c5f  I/IL/ILMARI/multidimensional-0.014.tar.gz
-09d57974a6d1b2380c802870fed471108f51170da81458e2751859f2714f8d57  H/HA/HAARG/strictures-2.000006.tar.gz
-97dfa79a309a086e184a4e61047f8a10ffb3db051025e7d222a25f19130ba417  A/AR/ARODLAND/Crypt-PBKDF2-0.161520.tar.gz
-818a20f1f38f74e65253cf8bcf6fed7f94a5a8dd662f75330dcaf4b117cee8bd  D/DC/DCANTRELL/Data-Compare-1.27.tar.gz
+# CPAN packages Strawberry Perl doesn't have but Ubuntu does, in install order; same format as requirements-cpan.txt, which comes after it. tools/build_installer.bat installs Tk before both.
+53c9db3b93263c88aaa3c4072d819eaded024d7a36b38c0c37737d288d5afa8c  D/DC/DCANTRELL/Data-Compare-1.29.tar.gz
 6b50b1aab6ec6998a017f6403c2735b3bc1e1cf46187bd134d7eb6df3fc45144  N/NE/NEILB/File-Modified-0.10.tar.gz
-3c6daa671fecfbc35f92a9385b563d65f50dfc6bdc8b4805f9ef46c0d035a926  S/ST/STBEY/Bit-Vector-7.4.tar.gz
+23979226b47db204b80eb3358fa49bd27322a239dc109b51bcdebb91548e818e  S/SH/SHLOMIF/Bit-Vector-7.5.tar.gz
 7ce137b2e797b7c0901f3adf1a05a19343356cd1f04676aa1c56a9f624f859ad  S/ST/STBEY/Date-Calc-6.4.tar.gz

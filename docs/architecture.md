@@ -41,7 +41,7 @@ One Perl/Tk process per computer. It loads all entries from a CSV file into a li
 - **The list widget holds the records:** there's no second copy that could differ from what's on screen.
 - **Files instead of a network protocol:** the shared folder already exists for backups, and the program needs no network access.
 - **Perl comes with the installer:** the target computer needs nothing else, and an update of a system-wide Perl can't break the program.
-- **The installer build downloads Perl and compiles the modules:** nothing third-party is stored in the repo, and every download is pinned by SHA-256. The modules come from MetaCPAN's archive, which keeps versions that their authors remove from CPAN.
+- **The installer build downloads Perl and compiles the modules:** nothing third-party is stored in the repo, and every download is pinned by SHA-256. The modules come from MetaCPAN's archive, which keeps versions that their authors remove from CPAN. Tk comes from the Strawberry Perl project, because the release on CPAN doesn't compile with current Strawberry Perl and cuts off 64-bit pointers.
 - **`gui.pm` corrects two CPAN widgets while loading**, `Tk::MListbox` and `Tk::ChooseDate`, so the program works with their public releases.
 - **The installer creates the records and the password file only when they're missing**, and leaves them on uninstall (REQ-063, REQ-064). It starts a new uninstall list on every upgrade, because the one written by 1.0 names both files.
 
@@ -54,12 +54,12 @@ One Perl/Tk process per computer. It loads all entries from a CSV file into a li
 | Tk::ChooseDate, Tk::JBrowseEntry, Tk::MatchEntry | Date picker, drop-down lists, suggestions while typing | Perl |
 | Tk::MListbox | Lists with several columns | None stated; public on CPAN |
 | Text::CSV | Reads and writes the records | Perl |
-| Crypt::PBKDF2, with Digest::SHA3, Type::Tiny, strictures and the three modules it uses | Hashes the admin password | Perl |
+| Crypt::PBKDF2 | Hashes the admin password | Perl |
 | File::Modified, Data::Compare | Notices changes on disk and in the form | Perl |
 | Date::Calc, Bit::Vector | Needed by Tk::ChooseDate | Perl; Bit::Vector's C library is LGPL |
 | List::MoreUtils | List helpers | Perl or Apache-2.0 |
 | Try::Tiny | Error handling | MIT |
 | Switch | Needed by Tk::StayOnTop | Perl |
-| Strawberry Perl 5.32 (installer only) | Perl and all of the above for Windows | Perl; its `licenses` folder has the bundled libraries' terms |
-| Inno Setup 6 (build only) | Builds the installer | Inno Setup License |
+| Strawberry Perl 5.42 (installer only) | Perl and all of the above for Windows | Perl; its `licenses` folder has the bundled libraries' terms |
+| Inno Setup 7 (build only) | Builds the installer | Inno Setup License |
 | Devel::Cover, Perl::Critic, Perl::Tidy (tests only) | Coverage, lint, formatting | Perl; Perl::Tidy is GPL |

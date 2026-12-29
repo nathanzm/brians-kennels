@@ -17,7 +17,7 @@ log/
 temp.htm
 
 # Installer build: the downloaded Windows Perl, and the result.
-strawberry-perl-5.32.0.1-64bit-portable/
+strawberry-perl*/
 tools/*.exe
 
 # Coverage results.

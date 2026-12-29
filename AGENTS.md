@@ -46,11 +46,11 @@ cover -report text
 - Code style: new files follow perltidy's defaults and use spaces. The files in `src/` start with a marker that makes perltidy skip them; keep their tabs and layout. Every sub has a header comment. Text files use LF line endings.
 
 ## Build the installer
-On 64-bit Windows 10 or later, in a folder whose path has no spaces, with [Inno Setup 6](https://jrsoftware.org/isinfo.php) installed:
+On 64-bit Windows 10 or later, in a folder whose path has no spaces, with the 64-bit [Inno Setup 7](https://jrsoftware.org/isinfo.php) installed:
 
 1. Set `MyAppVersion` in `tools/brians_kennels_installation_script.iss`.
-2. Delete `strawberry-perl-5.32.0.1-64bit-portable` if it's there.
-3. Run `tools\build_installer.bat`. It downloads Strawberry Perl and the CPAN modules in `requirements-cpan-windows.txt` and `requirements-cpan.txt`, checks each against its SHA-256, compiles the modules, checks that the program loads, and writes `tools/Setup Brian's Kennels.exe`.
+2. Delete `strawberry-perl` if it's there.
+3. Run `tools\build_installer.bat`. It downloads Strawberry Perl, its project's patched Tk and the CPAN modules in `requirements-cpan-windows.txt` and `requirements-cpan.txt`, checks each against its SHA-256, compiles the modules, checks that the program loads, and writes `tools/Setup Brian's Kennels.exe`.
 4. Do the manual checks in the [test plan](docs/test-plan.md).
 5. Attach the setup program to a GitHub release tagged `v<version>`. Never commit it.
 

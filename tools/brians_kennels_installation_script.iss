@@ -36,6 +36,10 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
+[InstallDelete]
+; Perl from an earlier version, whose files would otherwise stay or mix with the new ones.
+Type: filesandordirs; Name: "{app}\strawberry-perl*"
+
 [Files]
 ; Only the files actually needed to run the app are listed explicitly here
 ; (rather than a "\*" wildcard) so the installer doesn't pull in repo
@@ -45,7 +49,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 ; accidentally ends up bundled into the installer.
 Source: "{#SourcePath}\..\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourcePath}\..\src\*"; DestDir: "{app}\src"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#SourcePath}\..\strawberry-perl-5.32.0.1-64bit-portable\*"; DestDir: "{app}\strawberry-perl-5.32.0.1-64bit-portable"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#SourcePath}\..\strawberry-perl\*"; DestDir: "{app}\strawberry-perl"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#SourcePath}\..\media\*"; DestDir: "{app}\media"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; The customer database and the admin password live in these two files, so
 ; they're only created when missing and stay in place on uninstall.

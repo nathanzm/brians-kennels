@@ -64,6 +64,17 @@ subtest 'REQ-062: everything the app needs is installed, and nothing else' =>
     );
   };
 
+subtest 'REQ-065: an upgrade removes the previous Perl' => sub {
+    my ($perl) = map { /set PATH=%~dp0([^\\]+)/ } lines(q{Brian's Kennels.bat});
+    ok(
+        (
+            grep { $_ eq qq{Type: filesandordirs; Name: "{app}\\$perl*"\n} }
+              @script
+        ),
+        'every version of its folder is deleted before the new one is copied'
+    );
+};
+
 subtest 'REQ-062: the build puts everything the app needs in that Perl' => sub {
     my $build  = join '', lines('tools/build_installer.bat');
     my ($perl) = $build =~ /^set PERL_FOLDER=(.*)$/m;

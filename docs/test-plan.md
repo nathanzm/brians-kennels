@@ -12,7 +12,7 @@ Use made-up entries, never real customer data.
 
 - [ ] **Manual 1, start:** install on a computer without Perl and start the program from the Start menu.
 - [ ] **Manual 2, print:** add an entry and print it. The slip opens in the browser with the entry's values.
-- [ ] **Manual 3, upgrade:** install the previous release, add an entry and change the password. Install the new release over it. The entry and the password still work.
+- [ ] **Manual 3, upgrade:** install the previous release, add an entry and change the password. Install the new release over it. The entry and the password still work, and `strawberry-perl` is the only Perl folder left.
 - [ ] **Manual 4, uninstall:** uninstall. `gdrive\database.csv` and `gdrive\config` are still there. Install again: the entry is back.
 
 ## Test cases
@@ -123,3 +123,5 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | REQ-063 | Manual 3 | Manual |
 | REQ-064 | `installer.t`: customer data survives upgrades and uninstalls | Unit |
 | REQ-064 | Manual 4 | Manual |
+| REQ-065 | `installer.t`: an upgrade removes the previous Perl | Unit |
+| REQ-065 | Manual 3 | Manual |
