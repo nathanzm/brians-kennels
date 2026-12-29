@@ -88,6 +88,39 @@ subtest 'REQ-022: a pet that left today can come back today' => sub {
     reset_app();
 };
 
+subtest 'REQ-022: a boarded pet gets no second stay' => sub {
+    my %list = (
+        main   => sub { select_row( $db, 0 ) },
+        search => sub {
+            $gui::search_selection  = 'pet_name';
+            $gui::search_entry_text = 'rex';
+            functions::search_entries();
+        },
+    );
+    for my $name ( sort keys %list ) {
+        write_db( row( @owner, 2 => 'Rex', 14 => 'In: 1/2/2024' ) );
+        functions::reload_database();
+        $list{$name}->();
+        @SYSTEM = ();
+        functions::print_entry();
+        is scalar(@SYSTEM), 1, "$name: the slip is printed";
+        is( ( read_db() )[0][14], 'In: 1/2/2024', 'and the stay stays' );
+    }
+    reset_app();
+};
+
+subtest 'REQ-022: sorting before printing keeps the pet in the form' => sub {
+    select_row( $db, 0 );
+    my $pet = $gui::current_entries{'pet name'};
+    $db->sort( 1, 2 );
+    isnt( ( $db->getRow(0) )[2], $pet, 'the row moved' );
+    functions::print_entry();
+    is $gui::current_entries{'pet name'}, $pet, 'the same pet is shown';
+    is_deeply [ sort map { $_->[2] } grep { $_->[14] ne '' } read_db() ],
+      [ 'Ace', $pet ], 'and only that pet is checked in';
+    reset_app();
+};
+
 subtest 'REQ-023: one slip for several pets of one owner' => sub {
     select_row( $db, 0 );
     $db->selectionSet(1);
@@ -169,36 +202,24 @@ subtest 'REQ-022: printing from the search results' => sub {
 
 subtest 'REQ-022: printing from the admin list' => sub {
     write_db( row( @owner, 2 => 'Rex', 14 => 'In: 1/2/24' ),
-        $start[1],
-        row( 0 => 'Baker', 1 => 'Bob', 2 => 'Zed', 14 => 'In: 1/2/24' ) );
+        $start[1], row( 0 => 'Baker', 1 => 'Bob', 2 => 'Zed' ) );
     functions::reload_database();
     functions::admin_setup();
     $gui::listbox_tabs->raise('page2');
-    select_row( $admin, 1 );
-    functions::print_entry();
-    is( ( read_db() )[1][14],
-        "In: $today", 'a pet already in today stays as it is' );
-    select_row( $admin, 0 );
-    functions::print_entry();
-    like( ( read_db() )[0][14], qr/1\/2\/24; In: \Q$today\E/,
-        'today is added' );
-    write_db(
-        row( @owner, 2 => 'Rex', 14 => "In: 1/2/24; In: 1/3/24; Out: $today" ),
-        @{ [ rows($db) ] }[ 1, 2 ]
-    );
-    functions::reload_database();
-    select_row( $admin, 0 );
-    functions::print_entry();
-    like(
-        ( read_db() )[0][14],
-        qr/; In: \Q$today\E$/,
-        'also when another stay ended today'
-    );
+    for my $row ( 0, 1 ) {
+        select_row( $admin, $row );
+        @SYSTEM = ();
+        my @before = read_db();
+        functions::print_entry();
+        is scalar(@SYSTEM), 1, 'the slip is printed';
+        is_deeply [ read_db() ], \@before, 'the open stay is left as it is';
+    }
     $gui::listbox_tabs->raise('page1');
     select_row( $db, 2 );
     functions::print_entry();
     is $gui::current_entries{'pet name'}, 'Zed',
       'printing from the main list keeps that pet in the form';
+    is( ( rows($admin) )[-1][2], 'Zed', 'and adds it to the admin list' );
     $db->selectionClear( 0, 'end' );
     select_row( $admin, 0, $admin->index('end') - 1 );
     clear_shown();

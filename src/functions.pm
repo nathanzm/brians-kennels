@@ -173,6 +173,29 @@ sub date_key
 	return sprintf "%04d%02d%02d", full_year($y), $m, $d;
 }
 
+# Helper function used when printing. Takes an in/out dates cell
+# and returns 1 if its last stay has no out date yet.
+sub is_boarded
+{
+	my $in_count = () = $_[0] =~ /In:[; ]+\d+\/\d+\/\d+/g;
+	my $out_count = () = $_[0] =~ /Out:[; ]+\d+\/\d+\/\d+/g;
+	return $in_count > $out_count;
+}
+
+# Helper function used before saving and printing. Sorting a list
+# moves the selected row, so this looks up where it is now.
+sub find_selected_row
+{
+	foreach my $listbox (@gui::mlistboxes)
+	{
+		my $selected = ${$listbox}->curselection;
+		if ($original_selection_index != -1 and defined $selected and scalar @{$selected} == 1)
+		{
+			$original_selection_index = @{$selected}[0];
+		}
+	}
+}
+
 # Helper function used when opening the admin entries. Returns 1 if
 # any of them no longer matches the database row it refers to.
 sub admin_entries_moved
@@ -2143,6 +2166,7 @@ sub save_entry
 { try {
 	
 	my $cancel_action = 0; # used for if entry already exists and in kennel
+	find_selected_row();
 	
 	# whatever mlistbox is currently being used; default is main database one
 	my $current_mlistbox = \$gui::database_entries_listbox;
@@ -2757,6 +2781,7 @@ sub print_entry
 	my $owner_mismatch = 0; # 1 if mismatching owners selected
 	my $changes_made = 0; # 1 if any entries were updated
 	my $no_selection = 0; # 1 if no selection was made in any MListBox
+	find_selected_row();
 	
 	# Create hash where insertion points for replacement
 	# that are in the template are the keys, where the values
@@ -2801,7 +2826,7 @@ sub print_entry
 			
 			if (not $owner_mismatch) # don't proceed if there's a mismatch in selection
 			{
-				# check if the date cell already has today's date
+				# start a new stay for pets that aren't boarded
 				foreach my $row_index (@{$gui::database_entries_listbox->curselection})
 				{
 					my @row_data = $gui::database_entries_listbox->getRow($row_index);
@@ -2809,8 +2834,8 @@ sub print_entry
 					# setup data for printing
 					set_sub_data (\@row_data, \%sub_data);
 					
-					# if today's in date isn't there, then add it
-					if (index ($row_data[14], "In: $gui::now_date") == -1)
+					# if the pet isn't boarded, then start a new stay today
+					if (not is_boarded ($row_data[14]))
 					{
 						# delete user entry since we will be replacing it.
 						$gui::database_entries_listbox->delete($row_index);
@@ -2842,7 +2867,7 @@ sub print_entry
 			
 			if (not $owner_mismatch) # don't proceed if there's a mismatch in selection
 			{
-				# Check if the date cell already has today's date and insert if not.
+				# Start a new stay for pets that aren't boarded.
 				# For those that are edited, the main database MListBox entries
 				# will need to be updated as well.
 				foreach my $row_index (@{$gui::search_entries_listbox->curselection})
@@ -2852,8 +2877,8 @@ sub print_entry
 					# setup data for printing
 					set_sub_data (\@row_data, \%sub_data);
 					
-					# if today's in date isn't there, then add it
-					if (index ($row_data[14], "In: $gui::now_date") == -1)
+					# if the pet isn't boarded, then start a new stay today
+					if (not is_boarded ($row_data[14]))
 					{
 						# delete user entry since we will be replacing it.
 						$gui::search_entries_listbox->delete($row_index);
@@ -2892,40 +2917,13 @@ sub print_entry
 										
 			if (not $owner_mismatch) # don't proceed if there's a mismatch in selection
 			{
-				# Check if the date cell already has today's date and insert if not.
-				# For those that are edited, the main database MListBox entries
-				# will need to be updated as well.
+				# These pets are all boarded, so there's no new stay to add.
 				foreach my $row_index (@{$gui::admin_entries_listbox->curselection})
 				{
 					my @row_data = $gui::admin_entries_listbox->getRow($row_index);
 					
 					# setup data for printing
 					set_sub_data (\@row_data, \%sub_data);
-					
-					# if today's in date isn't there, then add it
-					if (index ($row_data[14], "In: $gui::now_date") == -1)
-					{
-						$changes_made = 1;
-						
-						# insert today's date into new row
-						$row_data[14] .= "; In: $gui::now_date";
-						
-						# Don't bother adding newly printed entry since we should just
-						# repopulate the admin section at this point.
-						
-						# Now get the real index of the row to change in 
-						# the main database MListBox.
-						my $main_database_entry_index = $row_data[-2];
-						
-						pop @row_data; # remove extra in date field at end before inseriton
-						pop @row_data; # remove extra index reference at end before inseriton
-						
-						# now delete and reinsert the 'real' entry in the database MListBox
-						$gui::database_entries_listbox->delete($main_database_entry_index);
-						$gui::database_entries_listbox->insert($main_database_entry_index, \@row_data);
-
-						$changes_made = 1; # changes were made!
-					}
 				}
 			}
 		}
@@ -3014,13 +3012,6 @@ sub print_entry
 				if defined $gui::search_entries_listbox->curselection;
 				
 			populate_admin_listbox() if $admin_mode;
-			
-			# if admin tab is open
-			if ($gui::listbox_tabs->raised eq 'page2')
-			{
-				$gui::admin_entries_listbox->selectionSet($original_selection_index);
-				populate_entries($gui::admin_entries_listbox)
-			}
 		}
 	}
 } catch {die "Error occurred in print_entry: $_\n";};}

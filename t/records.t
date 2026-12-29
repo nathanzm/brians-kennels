@@ -292,6 +292,35 @@ subtest 'REQ-004: updating from the search results and the admin list' => sub {
     functions::reload_database();
 };
 
+subtest 'REQ-004: sorting keeps the selected entry' => sub {
+    my %list = (
+        main   => sub { select_row( $db, 0 ); return $db },
+        search => sub {
+            $gui::search_selection  = 'all';
+            $gui::search_entry_text = 'e';
+            functions::search_entries();
+            select_row( $search, 0 );
+            return $search;
+        },
+    );
+    for my $name ( sort keys %list ) {
+        write_db( map { row( 0 => $_, 1 => 'Eve', 2 => "Pet $_" ) } qw(A B C) );
+        functions::reload_database();
+        my $list = $list{$name}->();
+        $list->sort( 1, 2 );
+        fill( city => 'Dover' );
+        functions::save_entry();
+        is last_title(), 'Entry Modified!', "$name: the entry is saved";
+        is_deeply {
+            map { @{$_}[ 0, 4 ] } read_db()
+        }, { A => 'Dover', B => '', C => '' }, 'and no other one changes';
+        functions::clear_search();
+    }
+    write_db(@start);
+    functions::reload_database();
+    clear_shown();
+};
+
 subtest 'a failed save is reported' => sub {
     fill( 'last name' => 'Doe', 'first name' => 'Dee', 'pet name' => 'Max' );
     no warnings 'redefine';

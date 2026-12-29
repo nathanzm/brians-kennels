@@ -29,6 +29,7 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | REQ-003 | `records.t`: another pet of the same owner is a new entry | Unit |
 | REQ-004 | `records.t`: the selected entry is updated in place | Unit |
 | REQ-004 | `records.t`: updating from the search results and the admin list | Unit |
+| REQ-004 | `records.t`: sorting keeps the selected entry | Unit |
 | REQ-005 | `records.t`: stray spaces do not make a new pet | Unit |
 | REQ-005 | `records.t`: an existing pet is only changed from its own entry | Unit |
 | REQ-005 | `records.t`: a pet stored twice can be edited through either entry | Unit |
@@ -59,6 +60,8 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | REQ-021 | `health.t`: a boarded pet is locked | Unit |
 | REQ-022 | `printing.t`: printing checks the pet in | Unit |
 | REQ-022 | `printing.t`: a pet that left today can come back today | Unit |
+| REQ-022 | `printing.t`: a boarded pet gets no second stay | Unit |
+| REQ-022 | `printing.t`: sorting before printing keeps the pet in the form | Unit |
 | REQ-022 | `printing.t`: printing from the search results | Unit |
 | REQ-022 | `printing.t`: printing from the admin list | Unit |
 | REQ-022 | Manual 2 | Manual |
