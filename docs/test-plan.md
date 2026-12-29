@@ -35,6 +35,7 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | REQ-005 | `records.t`: a pet stored twice can be edited through either entry | Unit |
 | REQ-006 | `records.t`: nothing changed | Unit |
 | REQ-007 | `records.t`: a new entry is added and saved | Unit |
+| REQ-007 | `records.t`: the user is told only after the entry is saved | Unit |
 | REQ-008 | `records.t`: new pet for the same owner | Unit |
 | REQ-009 | `records.t`: known values are suggested | Unit |
 | REQ-010 | `records.t`: next and previous | Unit |
@@ -76,9 +77,11 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | REQ-030 | `admin.t`: in dates sort by date | Unit |
 | REQ-031 | `admin.t`: checking pets out | Unit |
 | REQ-031 | `admin.t`: the admin list follows the main list | Unit |
+| REQ-031 | `admin.t`: only the pet that was picked is changed | Unit |
 | REQ-032 | `admin.t`: checking pets out | Unit |
 | REQ-033 | `admin.t`: deleting needs confirmation | Unit |
 | REQ-033 | `admin.t`: the admin list follows the main list | Unit |
+| REQ-033 | `admin.t`: only the pet that was picked is changed | Unit |
 | REQ-034 | `admin.t`: changing the password | Unit |
 | REQ-035 | `admin.t`: changing the password | Unit |
 | REQ-036 | `admin.t`: logging out | Unit |
@@ -126,6 +129,10 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | REQ-059 | `window.t`: closing the window | Unit |
 | REQ-066 | `storage.t`: a failed save reaches the user | Integration |
 | REQ-066 | `storage.t`: the records on disk are complete throughout a save | Integration |
+| REQ-066 | `storage.t`: a failed reload keeps the entries | Integration |
+| REQ-067 | `storage.t`: empty rows are left out | Integration |
+| REQ-068 | `storage.t`: nothing else happens during a save or a sort | Integration |
+| REQ-068 | `instances.t`: changes wait until an open message is closed | Integration |
 | REQ-060 | Manual 1 | Manual |
 | REQ-061 | The whole suite, which runs on Ubuntu | Integration |
 | REQ-062 | `installer.t`: everything the app needs is installed, and nothing else | Unit |

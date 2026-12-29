@@ -161,6 +161,14 @@ subtest 'REQ-012: opening the admin list ends the search' => sub {
     $gui::listbox_tabs->pageconfigure( 'page2', -state => 'normal' );
     $gui::listbox_tabs->raise($_) for qw(page1 page2);
     is scalar( rows($results) ), 0, 'no results are left';
+    $gui::listbox_tabs->raise('page1');
+    {
+        no warnings qw(once redefine);
+        local *Tk::ProgressBar::update =
+          sub { $gui::listbox_tabs->raise('page2') if ( $_[1] // '' ) eq '' };
+        find( last_name => 'ba' );
+    }
+    is scalar( rows($results) ), 0, 'nor when it was still running';
     $gui::listbox_tabs->raise($_) for qw(page1 page2);
 };
 

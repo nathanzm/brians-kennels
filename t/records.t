@@ -321,6 +321,30 @@ subtest 'REQ-004: sorting keeps the selected entry' => sub {
     clear_shown();
 };
 
+subtest 'REQ-007: the user is told only after the entry is saved' => sub {
+    for my $city (qw(Salem Dover)) {
+        functions::clear_all_fields() if $city eq 'Salem';
+        fill(
+            'last name'  => 'Evans',
+            'first name' => 'Ed',
+            'pet name'   => 'Kit',
+            city         => $city
+        );
+        my $saved;
+        answer(
+            sub {
+                ($saved) = grep { $_->[2] eq 'Kit' } read_db();
+                'Ok';
+            }
+        );
+        functions::save_entry();
+        is $saved->[4], $city, last_title();
+    }
+    write_db(@start);
+    functions::reload_database();
+    clear_shown();
+};
+
 subtest 'a failed save is reported' => sub {
     fill( 'last name' => 'Doe', 'first name' => 'Dee', 'pet name' => 'Max' );
     no warnings 'redefine';

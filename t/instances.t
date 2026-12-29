@@ -67,6 +67,23 @@ subtest 'REQ-037: changes from another computer are loaded' => sub {
     clear_shown();
 };
 
+subtest 'REQ-068: changes wait until an open message is closed' => sub {
+    my $before = rows($gui::database_entries_listbox);
+    write_db( $other[0] );
+    {
+        no warnings 'once';
+        local *Tk::MainWindow::grabCurrent = sub { return $gui::mw };
+        functions::monitor_database();
+    }
+    is scalar( rows($gui::database_entries_listbox) ), $before,
+      'nothing is loaded behind it';
+    functions::monitor_database();
+    is scalar( rows($gui::database_entries_listbox) ), 1, 'then it is';
+    write_db(@other);
+    functions::monitor_database();
+    clear_shown();
+};
+
 subtest 'REQ-038: the admin decides' => sub {
     functions::admin_setup();
     for my $reply ( undef, 'No' ) {

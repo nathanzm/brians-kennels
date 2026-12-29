@@ -234,6 +234,52 @@ subtest 'REQ-031, REQ-032: checking pets out' => sub {
     reset_app();
 };
 
+subtest 'REQ-031, REQ-033: only the pet that was picked is changed' => sub {
+    my @three = (
+        row( 0 => 'Adams', 1 => 'Ann', 2 => 'Rex', 14 => 'In: 1/2/24' ),
+        row( 0 => 'Baker', 1 => 'Bob', 2 => 'Ace', 14 => 'In: 1/3/24' ),
+        row( 0 => 'Clark', 1 => 'Cat', 2 => 'Max' )
+    );
+    my %action = (
+        'checking out' => sub {
+            $gui::admin_out_date = '02/15/2024';
+            functions::admin_set_out();
+        },
+        'deleting' => sub {
+            answer('Yes');
+            functions::admin_delete_entries();
+        },
+    );
+    for my $name ( sort keys %action ) {
+        write_db(@three);
+        functions::reload_database();
+        $gui::listbox_tabs->raise('page2');
+        $db->delete(0);
+        select_row( $admin, 0 );
+        like caught( $action{$name} ), qr/changed since it was listed/,
+          "$name a pet that is gone is refused";
+        is_deeply [ read_db() ], \@three, 'and nothing is saved';
+        clear_shown();
+    }
+
+    write_db(@three);
+    functions::reload_database();
+    $gui::listbox_tabs->raise('page2');
+    functions::clear_all_fields();
+    fill( 'last name' => 'Davis', 'first name' => 'Di', 'pet name' => 'Fay' );
+    functions::save_entry();
+    is $gui::listbox_tabs->raised, 'page1',
+      'adding a pet returns to the main list, where it is selected';
+    $gui::listbox_tabs->raise('page2');
+    select_row( $admin, 1 );
+    answer('Yes');
+    functions::admin_delete_entries();
+    is_deeply [ map { $_->[2] } read_db() ], [qw(Rex Max Fay)],
+      'so deleting from the admin list takes the pet picked there';
+    $gui::listbox_tabs->raise('page1');
+    reset_app();
+};
+
 subtest 'REQ-030: in dates sort by date' => sub {
     write_db( map { row( 0 => $_, 14 => "In: $_" ) }
           qw(12/1/2025 01/05/2026 2/1/25) );

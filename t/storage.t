@@ -100,6 +100,54 @@ subtest 'REQ-052, REQ-053: saving keeps recent backups' => sub {
     ok !-e "$folder/01", 'the oldest goes first';
 };
 
+subtest 'REQ-067: empty rows are left out' => sub {
+    my $pet   = row( 0 => 'Adams', 1 => 'Ann', 2 => 'Rex' );
+    my $named = row( 0 => 'Baker' );
+    write_db(
+        row(), $pet,
+        row( 14 => '; Out: 1/2/2024' ),
+        row( 2  => ' ' ), $named
+    );
+    spew( $database, slurp($database) . "\n\n" );
+    functions::reload_database();
+    is_deeply [ rows($gui::database_entries_listbox) ], [ $pet, $named ],
+      'after a spreadsheet program added some';
+    functions::save_database();
+    is_deeply [ read_db() ], [ $pet, $named ], 'and the next save drops them';
+};
+
+subtest 'REQ-066: a failed reload keeps the entries' => sub {
+    my @before = rows($gui::database_entries_listbox);
+    my $good   = slurp($database);
+    spew( $database, $good . qq{"cut off} );
+    like caught( \&functions::reload_database ), qr/read_database/,
+      'a damaged file is refused';
+    is_deeply [ rows($gui::database_entries_listbox) ], \@before,
+      'and nothing is lost from the list';
+    spew( $database, $good );
+    functions::reload_database();
+};
+
+subtest 'REQ-068: nothing else happens during a save or a sort' => sub {
+    my $db = $gui::database_entries_listbox;
+    $gui::mw->deiconify;
+    $gui::mw->update;
+    for my $case (
+        [ 'saving' => \&functions::save_database ],
+        [ 'listing the boarded pets', \&functions::populate_admin_listbox ],
+        [ 'sorting' => sub { $db->sort( 0, 2 ) } ]
+      )
+    {
+        my ( $name, $code ) = @{$case};
+        my $clicked = 0;
+        $gui::mw->after( 0, sub { $clicked++ } );
+        $code->();
+        is $clicked, 0, "a click while $name waits";
+        $gui::mw->update;
+        is $clicked, 1, 'until it is done';
+    }
+};
+
 subtest 'REQ-066: the records on disk are complete throughout a save' => sub {
     write_db( map { row( 0 => "Owner $_", 1 => 'Al', 2 => 'Rex' ) } 1 .. 5 );
     functions::reload_database();

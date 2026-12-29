@@ -200,6 +200,22 @@ sub find_selected_row
 	}
 }
 
+# Helper function used before changing the database entry that a search
+# or admin entry refers to. Takes a reference to that row and returns the
+# number of its database row, which may have moved since it was listed.
+sub find_database_row
+{
+	my @entry = @{$_[0]};
+	my $index_column = scalar @{+DATABASE_HEADER};
+	my $wanted = join ("\n", @entry[0 .. $index_column - 1]);
+	
+	foreach my $row ($entry[$index_column], 0 .. $gui::database_entries_listbox->index('end') - 1)
+	{
+		return $row if join ("\n", $gui::database_entries_listbox->getRow($row)) eq $wanted;
+	}
+	die "This entry has changed since it was listed. Please search or open the admin entries again.\n";
+}
+
 # Helper function used when opening the admin entries. Returns 1 if
 # any of them no longer matches the database row it refers to.
 sub admin_entries_moved
@@ -376,6 +392,79 @@ sub start_logging
 
 };} # end start_logging
 
+# read_database
+#
+# Description:
+#	This function reads and checks the whole database file. Nothing
+#	is changed in the program if that fails.
+#
+# Caveats:
+#	Rows with nothing but commas, or only in/out dates, are left out.
+#	A spreadsheet program adds the former when it saves the file.
+#
+# Precondition:
+#	Database CSV file exists at path defined by constant.
+#
+# Postcondition:
+#	The version that was read is the one being monitored for changes.
+#
+# Inputs: 
+#	None.
+#
+# Outputs:
+#	List of array references, one for each entry.
+#
+sub read_database
+{
+	my $line_number = 1; # used for error reporting
+	my @rows;
+	
+try {
+	
+	my $csv = Text::CSV->new(
+		{binary => 1,
+		auto_diag => 2, # die on any parse errors
+		sep_char => ','});
+
+	open (my $fh, '<', DATABASE_FILE) or die "Unable to open " . DATABASE_FILE . ": $!\n" .
+		"Please check if this file is being used by another program.\n";
+	
+	my $version = File::Modified->new (files=>[DATABASE_FILE]);
+	
+	# Ensure header is valid
+	my @csv_header = $csv->header($fh, {munge_column_names => 'none'}); # keep case sensitive
+	for my $column (0 .. $#csv_header)
+	{
+		if (not defined @{+DATABASE_HEADER}[$column] or
+			$csv_header[$column] ne @{+DATABASE_HEADER}[$column])
+		{
+			die "Invalid header column detected: '$csv_header[$column]' " .
+				"while parsing column $column of " . DATABASE_FILE . "\n";
+		}
+	}
+	die "Invalid header columns: some are missing from " . DATABASE_FILE . "\n"
+		if @csv_header < @{+DATABASE_HEADER};
+
+	while (my $row = $csv->getline($fh))
+	{
+		$line_number++;
+		if (grep { defined $_ and /\S/ } @{$row}[0 .. 13, 15 .. 17])
+		{
+			push (@rows, $row);
+		}
+		else
+		{
+			print "Leaving out empty row $line_number.\n";
+		}
+	}
+	close $fh;
+	
+	$monitored_database = $version;
+	
+} catch {die "Error occurred in read_database while parsing line: $line_number\n$_";};
+	return @rows;
+} # end read_database
+
 # initialize_database
 #
 # Description:
@@ -397,34 +486,9 @@ sub start_logging
 #
 sub initialize_database
 {
-	my $line_number = 1; # used for error reporting
-	
 try {
 	
-	my $csv = Text::CSV->new(
-		{binary => 1,
-		auto_diag => 2, # die on any parse errors
-		sep_char => ','});
-
-	open (my $fh, '<', DATABASE_FILE) or die "Unable to open " . DATABASE_FILE . ": $!\n" .
-		"Please check if this file is being used by another program.\n";
-	
-	# set the monitored database
-	$monitored_database = File::Modified->new (files=>[DATABASE_FILE]);
-	
-	# Ensure header is valid
-	my @csv_header = $csv->header($fh, {munge_column_names => 'none'}); # keep case sensitive
-	for my $column (0 .. $#csv_header)
-	{
-		if (not defined @{+DATABASE_HEADER}[$column] or
-			$csv_header[$column] ne @{+DATABASE_HEADER}[$column])
-		{
-			die "Invalid header column detected: '$csv_header[$column]' " .
-				"while parsing column $column of " . DATABASE_FILE . "\n";
-		}
-	}
-	die "Invalid header columns: some are missing from " . DATABASE_FILE . "\n"
-		if @csv_header < @{+DATABASE_HEADER};
+	my @rows = read_database();
 
 	# Populate header for all MListBoxes
 	foreach my $column_name (@{+DATABASE_HEADER})
@@ -474,22 +538,13 @@ try {
 	$gui::admin_entries_listbox->columnHide(3, scalar @{+DATABASE_HEADER});
 
 	# start populating listbox row by row from csv
-	my $row_index = 0;
-	while (my $row = $csv->getline($fh))
+	foreach my $row (@rows)
 	{
-		$line_number++;
-		
-		# remove any potentially harmful unprintable characters
-		#$_ =~ s/[^[:print:]]//g for @$row;
-
 		$gui::database_entries_listbox->insert('end', \@{$row});
 		
 		# add autocomplete data
 		add_autocomplete ($row);
-		
-		$row_index++;
 	}
-	close $fh;
 	
 	# resize columns in in/out table; this for some reason doesn't
 	# format correctly if done in GUI package
@@ -510,8 +565,8 @@ try {
 			$original_selection_index = -1;
 			$gui::database_entries_listbox->selectionClear(0, 'end');
 			
-			# if any search results, then clear.
-			clear_search() if $gui::search_entries_listbox->getRow(0);
+			# clear any search results, and cancel a search that's still running
+			clear_search();
 			
 			# Sorting or adding to the database list moves its rows, which
 			# the admin entries refer to by number.
@@ -526,11 +581,9 @@ try {
 	
 } catch { # print and re-raise die
 
-	print "Error occurred in initialize_database " .
-		  "while parsing line: $line_number\n$_";
+	print "Error occurred in initialize_database: $_";
 		  
-	die "Error occurred in initialize_database " .
-		"while parsing line: $line_number\n$_";
+	die "Error occurred in initialize_database: $_";
 		
 };} # end initialize_database
 
@@ -556,11 +609,12 @@ try {
 #
 sub reload_database
 {
-	my $line_number = 1; # used for error reporting
-	
 try {
 	
 	print "Reloading database.\n";
+	
+	# read everything first, so that the entries stay if that fails
+	my @rows = read_database();
 	
 	# Override any unsaved data prompts
 	$gui::notes_entry->Contents(''); # notes text box entry
@@ -581,46 +635,17 @@ try {
 	# it takes significantly longer.
 	$gui::status_percent = 0;
 	$gui::status_label_text = 'Status: RELOADING';
-	$gui::status_bar->update();
+	$gui::status_bar->idletasks();
 	
 	# clear main database listbox
 	$gui::database_entries_listbox->delete(0, 'end');
 	
-	my $csv = Text::CSV->new(
-		{binary => 1,
-		auto_diag => 2, # die on any parse errors
-		sep_char => ','});
-
-	open (my $fh, '<', DATABASE_FILE) or die "Unable to open " . DATABASE_FILE . ": $!\n" .
-		"Please check if this file is being used by another program.\n";
-	
-	# Ensure header is valid
-	my @csv_header = $csv->header($fh, {munge_column_names => 'none'}); # keep case sensitive
-	for my $column (0 .. $#csv_header)
+	foreach my $row (@rows)
 	{
-		if (not defined @{+DATABASE_HEADER}[$column] or
-			$csv_header[$column] ne @{+DATABASE_HEADER}[$column])
-		{
-			die "Invalid header column detected: '$csv_header[$column]' " .
-				"while parsing column $column of " . DATABASE_FILE . "\n";
-		}
-	}
-	die "Invalid header columns: some are missing from " . DATABASE_FILE . "\n"
-		if @csv_header < @{+DATABASE_HEADER};
-
-	my $row_index = 0;
-	while (my $row = $csv->getline($fh))
-	{
-		$line_number++;
 		$gui::database_entries_listbox->insert('end', \@{$row});
 		
 		add_autocomplete ($row); # add autocomplete data
-		
-		$row_index++;
 	}
-	close $fh;
-	
-	$monitored_database->update(); # update monitoring to this version
 	
 	# repopulate admin section if active
 	populate_admin_listbox() if $admin_mode;
@@ -633,11 +658,9 @@ try {
 	
 } catch { # print and re-raise die
 
-	print "Error occurred in reload_database " .
-		  "while parsing line: $line_number\n$_";
+	print "Error occurred in reload_database: $_";
 		  
-	die "Error occurred in reload_database " .
-		"while parsing line: $line_number\n$_";
+	die "Error occurred in reload_database: $_";
 		
 };} # end reload_database
 
@@ -673,7 +696,9 @@ sub monitor_database
 
 try {
 	
-	if (not $currently_saving and $monitored_database->changed)
+	# An open message has the grab. What it's about may still use the current
+	# entries, so wait until it's closed.
+	if (not $currently_saving and not $gui::mw->grabCurrent and $monitored_database->changed)
 	{
 		print "Database change detected.\n";
 		if ($admin_mode)
@@ -1826,7 +1851,7 @@ try{
 			# start status bar at 0
 			$gui::status_percent = 0;
 			$gui::status_label_text = 'Status: SEARCHING';
-			$gui::status_bar->update();
+			$gui::status_bar->idletasks();
 			
 			# increment status bar by 100 / number of rows
 			my $row_count = $gui::database_entries_listbox->index('end');
@@ -1948,7 +1973,7 @@ try{
 				
 				# increment status bar
 				$gui::status_percent = $gui::status_percent + $status_increment;
-				$gui::status_bar->update();
+				$gui::status_bar->update(); # also lets the user cancel
 				
 				$row++; # search next row
 			}
@@ -1962,7 +1987,7 @@ try{
 			# Done searching; set status bar accordingly
 			$gui::status_label_text = 'Status: READY';
 			$gui::status_percent = 100; # done; resolves any fraction leftover
-			$gui::status_bar->update();
+			$gui::status_bar->idletasks();
 			
 			# Check if no search entry found and display message
 			if (not $cancel_search and $gui::search_entries_listbox->getRow(0))
@@ -2020,7 +2045,7 @@ sub clear_search
 
 	# reset status bar; this buttom may have been used to cancel ongoing search
 	$gui::status_label_text = 'Status: READY';
-	$gui::status_bar->update();
+	$gui::status_bar->idletasks();
 	
 	$gui::search_entries_listbox->packForget(); # Hide search MListBox
 	$gui::search_entries_listbox->delete(0, 'end');	# Clear any previous search results
@@ -2221,7 +2246,7 @@ sub save_entry
 			# start status bar at 0
 			$gui::status_percent = 0;
 			$gui::status_label_text = 'Status: ADDING ENTRY';
-			$gui::status_bar->update();
+			$gui::status_bar->idletasks();
 			
 			# increment status bar by 100 / number of rows
 			my $row_count = $gui::database_entries_listbox->index('end');
@@ -2239,6 +2264,7 @@ sub save_entry
 			# if a pre-existing entry is found, it will be modified and this
 			# value will become true so a new one is not inserted.
 			my $pre_existing_entry = 0;
+			my $action_confirm; # shown once the entry is saved
 			
 			# start checking the rows
 			while (my @data = $gui::database_entries_listbox->getRow($row))
@@ -2264,13 +2290,13 @@ sub save_entry
 					{
 						$current_mlistbox = \$gui::search_entries_listbox;
 						my @search_entry_selection = $gui::search_entries_listbox->getRow($original_selection_index);
-						$selection_index = $search_entry_selection[-1];
+						$selection_index = find_database_row (\@search_entry_selection);
 					}
 					elsif (defined $gui::admin_entries_listbox->curselection)
 					{
 						$current_mlistbox = \$gui::admin_entries_listbox;
 						my @admin_entry_selection = $gui::admin_entries_listbox->getRow($original_selection_index);
-						$selection_index = $admin_entry_selection[-2];
+						$selection_index = find_database_row (\@admin_entry_selection);
 						$admin_in_date = $admin_entry_selection[-1];
 					}
 						
@@ -2348,7 +2374,7 @@ sub save_entry
 						$original_selection_index = @{${$current_mlistbox}->curselection}[0];
 						
 						# show user confirmation 
-						my $action_confirm = $gui::mw->Dialog(
+						$action_confirm = $gui::mw->Dialog(
 							-font => 'entries_font',
 							-title => 'Entry Modified!',
 							-text => "Your entry was pre-existing and was modified.",
@@ -2357,7 +2383,6 @@ sub save_entry
 							-default_button => 'Ok');
 
 						$action_confirm->iconimage($gui::icon);
-						$action_confirm->Show();# just alert user and return
 						
 						$pre_existing_entry = 1;
 						last; # stop searching for more
@@ -2366,7 +2391,7 @@ sub save_entry
 							
 				# increment status bar
 				$gui::status_percent = $gui::status_percent + $status_increment;
-				$gui::status_bar->update();
+				$gui::status_bar->idletasks();
 				
 				$row++; # check next row
 			}
@@ -2395,17 +2420,13 @@ sub save_entry
 				# Force the user back to main database page if current in search
 				# or admin because any entries within search won't be updated
 				# with the new entry.
-				if (defined $gui::search_entries_listbox->curselection)
+				clear_search() if $gui::search_entries_listbox->manager; # it's shown
+				if ($gui::listbox_tabs->raised eq 'page2')
 				{
-					clear_search();
-					$current_mlistbox = \$gui::database_entries_listbox;
-				}
-				elsif (defined $gui::admin_entries_listbox->curselection)
-				{
-					populate_admin_listbox() if $admin_mode; # re-populate the admin section if applicable.
+					populate_admin_listbox(); # re-populate the admin section
 					$gui::listbox_tabs->raise('page1'); # force back to database entries 
-					$current_mlistbox = \$gui::database_entries_listbox;
 				}
+				$current_mlistbox = \$gui::database_entries_listbox;
 		
 				# set selection to newly added/modified entry
 				$gui::database_entries_listbox->selectionClear(0, 'end');
@@ -2416,8 +2437,7 @@ sub save_entry
 				$gui::status_label_text = 'Status: SORTING NEW ENTRY';
 				$gui::database_entries_listbox->sort();
 
-				$gui::status_label_text = 'Status: AWAITING CONFIRMATION';
-				my $action_confirm = $gui::mw->Dialog(
+				$action_confirm = $gui::mw->Dialog(
 					-title => 'Entry Added!',
 					-font => 'entries_font',
 					-text => "Your entry is new and was added.",
@@ -2425,7 +2445,6 @@ sub save_entry
 					-bitmap => 'info',
 					-default_button => 'Ok');
 				$action_confirm->iconimage($gui::icon);
-				$action_confirm->Show();
 			}
 
 			if (not $cancel_action) # an entry was modified or saved as new
@@ -2435,12 +2454,13 @@ sub save_entry
 				# Done checking and adding; now save to database automatically.
 				# This will also update the status bar accordingly.
 				save_database();
+				$action_confirm->Show(); # just alert user and return
 			}
 			else # action cancelled; just set status to ready.
 			{
 				$gui::status_label_text = 'Status: READY';
 				$gui::status_percent = 100;
-				$gui::status_bar->update();
+				$gui::status_bar->idletasks();
 			}
 		} # new/modified entry is valid
 
@@ -2545,7 +2565,7 @@ try
 		# start status bar at 0
 		$gui::status_percent = 0;
 		$gui::status_label_text = 'Status: SAVING DATABASE';
-		$gui::status_bar->update();
+		$gui::status_bar->idletasks();
 		
 		# increment status bar by 100 / number of rows
 		my $row_count = $gui::database_entries_listbox->index('end');
@@ -2563,7 +2583,7 @@ try
 			
 			# increment status bar
 			$gui::status_percent = $gui::status_percent + $status_increment;
-			$gui::status_bar->update();
+			$gui::status_bar->idletasks();
 			
 			$row++;
 		}
@@ -2583,7 +2603,7 @@ try
 		# Done checking and adding; set status bar to done
 		$gui::status_label_text = 'Status: READY';
 		$gui::status_percent = 100; # done; resolves any fraction leftover
-		$gui::status_bar->update();
+		$gui::status_bar->idletasks();
 		print "Done saving database!\n";
 	}
 }
@@ -2883,6 +2903,10 @@ sub print_entry
 					# if the pet isn't boarded, then start a new stay today
 					if (not is_boarded ($row_data[14]))
 					{
+						# Now get the real index of the row to change in 
+						# the main database MListBox.
+						my $main_database_entry_index = find_database_row (\@row_data);
+						
 						# delete user entry since we will be replacing it.
 						$gui::search_entries_listbox->delete($row_index);
 						
@@ -2891,10 +2915,6 @@ sub print_entry
 						
 						# insert modified current entry where old one was
 						$gui::search_entries_listbox->insert($row_index, \@row_data);
-						
-						# Now get the real index of the row to change in 
-						# the main database MListBox.
-						my $main_database_entry_index = $row_data[-1];
 						
 						pop @row_data; # remove index reference at end before inseriton
 						
@@ -3050,7 +3070,7 @@ sub populate_admin_listbox
 	# start status bar at 0
 	$gui::status_percent = 0;
 	$gui::status_label_text = 'Status: GETTING ADMIN ENTRIES';
-	$gui::status_bar->update();
+	$gui::status_bar->idletasks();
 	
 	# increment status bar by 100 / number of rows
 	my $row_count = $gui::database_entries_listbox->index('end');
@@ -3129,7 +3149,7 @@ sub populate_admin_listbox
 			
 			# increment status bar
 			$gui::status_percent = $gui::status_percent + $status_increment;
-			$gui::status_bar->update();
+			$gui::status_bar->idletasks();
 			
 		} # blank in/out dates cell
 		
@@ -3150,7 +3170,7 @@ sub populate_admin_listbox
 	# Done retrieving present entries; set status bar accordingly
 	$gui::status_label_text = 'Status: READY';
 	$gui::status_percent = 100; # done; resolves any fraction leftover
-	$gui::status_bar->update();
+	$gui::status_bar->idletasks();
 
 } catch {die "Error occurred in populate_admin_listbox: $_\n";};}
 
@@ -3542,7 +3562,7 @@ sub admin_delete_entries
 			# start status bar at 0
 			$gui::status_percent = 0;
 			$gui::status_label_text = 'Status: DELETING';
-			$gui::status_bar->update();
+			$gui::status_bar->idletasks();
 				
 			# increment status bar by 100 / number of selected rows
 			my $status_increment = 100 / scalar @{$gui::database_entries_listbox->curselection};
@@ -3559,7 +3579,7 @@ sub admin_delete_entries
 				
 				# update status
 				$gui::status_percent = $gui::status_percent + $status_increment;
-				$gui::status_bar->update();
+				$gui::status_bar->idletasks();
 			}
 		}
 	}
@@ -3572,7 +3592,7 @@ sub admin_delete_entries
 			# start status bar at 0
 			$gui::status_percent = 0;
 			$gui::status_label_text = 'Status: DELETING';
-			$gui::status_bar->update();
+			$gui::status_bar->idletasks();
 				
 			# Increment status bar by 100 / (number of selected rows * 2)
 			# * 2 for the rows in the original database listbox as well.
@@ -3592,7 +3612,7 @@ sub admin_delete_entries
 				# First we get the real index of the row to delete in 
 				# the main database MListBox and store it for later.
 				my @search_row = $gui::search_entries_listbox->getRow($row);
-				push (@database_indices_to_delete, $search_row[-1]);
+				push (@database_indices_to_delete, find_database_row (\@search_row));
 				
 				# delete from search MListBox as well so user can see updating
 				$gui::search_entries_listbox->delete($row);
@@ -3600,7 +3620,7 @@ sub admin_delete_entries
 				
 				# update status
 				$gui::status_percent = $gui::status_percent + $status_increment;
-				$gui::status_bar->update();
+				$gui::status_bar->idletasks();
 			}
 			
 			# sort the indexes in the main database MListBox for deletion
@@ -3614,7 +3634,7 @@ sub admin_delete_entries
 				
 				# update status
 				$gui::status_percent = $gui::status_percent + $status_increment;
-				$gui::status_bar->update();
+				$gui::status_bar->idletasks();
 			}
 			
 			# Force the user back to main database page
@@ -3632,7 +3652,7 @@ sub admin_delete_entries
 			# start status bar at 0
 			$gui::status_percent = 0;
 			$gui::status_label_text = 'Status: DELETING';
-			$gui::status_bar->update();
+			$gui::status_bar->idletasks();
 				
 			# Increment status bar by 100 / (number of selected rows * 2)
 			# * 2 for the rows in the original database listbox as well.
@@ -3652,14 +3672,14 @@ sub admin_delete_entries
 				# First we get the real index of the row to delete in 
 				# the main database MListBox and store it for later.
 				my @search_row = $gui::admin_entries_listbox->getRow($row);
-				push (@database_indices_to_delete, $search_row[-2]);
+				push (@database_indices_to_delete, find_database_row (\@search_row));
 				
 				# delete admin MListBox so user can see updating
 				$gui::admin_entries_listbox->delete($row);
 				
 				# update status
 				$gui::status_percent = $gui::status_percent + $status_increment;
-				$gui::status_bar->update();
+				$gui::status_bar->idletasks();
 			}
 			
 			# Remove duplicates since there can be duplicate entries in the admin
@@ -3675,7 +3695,7 @@ sub admin_delete_entries
 				
 				# update status
 				$gui::status_percent = $gui::status_percent + $status_increment;
-				$gui::status_bar->update();
+				$gui::status_bar->idletasks();
 			}
 		}
 	} # admin entries deletion
@@ -3777,7 +3797,7 @@ sub admin_set_out
 		# start status bar at 0
 		$gui::status_percent = 0;
 		$gui::status_label_text = 'Status: UPDATING OUT DATES';
-		$gui::status_bar->update();
+		$gui::status_bar->idletasks();
 		
 		my $valid_out_date_set = 0; # 1 if valid entry out date set
 			
@@ -3786,6 +3806,9 @@ sub admin_set_out
 		
 		# store the row indices that are selected
 		my @selected_rows = $gui::admin_entries_listbox->curselection;
+		
+		# find their rows in the main MListBox before changing any of them
+		my %database_rows = map {$_ => find_database_row ([$gui::admin_entries_listbox->getRow($_)])} @selected_rows;
 		
 		# Start processing selection of rows from end since 
 		# indices prior to deletion change as they're deleted
@@ -3820,9 +3843,8 @@ sub admin_set_out
 			else # continue processing
 			{
 				# First we add the outdate to the real row from the main MListBox 
-				# that contains the database. Use the reference at the
-				# 2nd to last column of the row to do so.
-				my $index_reference = $row_data[-2];
+				# that contains the database.
+				my $index_reference = $database_rows{$row};
 				my @new_row = $gui::database_entries_listbox->getRow($index_reference);
 				
 				# append out date to appropriate cell of original row
@@ -3840,7 +3862,7 @@ sub admin_set_out
 				
 			# update status
 			$gui::status_percent = $gui::status_percent + $status_increment;
-			$gui::status_bar->update();
+			$gui::status_bar->idletasks();
 			
 		} # processing selected rows
 		
