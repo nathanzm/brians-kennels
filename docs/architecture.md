@@ -40,7 +40,7 @@ One Perl/Tk process per computer. It loads all entries from a CSV file into a li
 - **A CSV file instead of a database:** it's readable without the program, easy to back up, and enough for one kennel.
 - **The list widget holds the records:** there's no second copy that could differ from what's on screen.
 - **Files instead of a network protocol:** the shared folder already exists for backups, and the program needs no network access.
-- **Perl comes with the installer:** the target computer needs nothing else, and an update of a system-wide Perl can't break the program.
+- **Perl comes with the installer:** the target computer needs nothing else, and an update of a system-wide Perl can't break the program. Its C compiler stays out, except for the DLLs that modules use.
 - **The installer build downloads Perl and compiles the modules:** nothing third-party is stored in the repo, and every download is pinned by SHA-256. The modules come from MetaCPAN's archive, which keeps versions that their authors remove from CPAN. Tk comes from the Strawberry Perl project, because the release on CPAN doesn't compile with current Strawberry Perl and cuts off 64-bit pointers.
 - **`gui.pm` corrects two CPAN widgets while loading**, `Tk::MListbox` and `Tk::ChooseDate`, so the program works with their public releases.
 - **The installer creates the records and the password file only when they're missing**, and leaves them on uninstall (REQ-063, REQ-064). It starts a new uninstall list on every upgrade, because the one written by 1.0 names both files.

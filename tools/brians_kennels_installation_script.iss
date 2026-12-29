@@ -49,7 +49,10 @@ Type: filesandordirs; Name: "{app}\strawberry-perl*"
 ; accidentally ends up bundled into the installer.
 Source: "{#SourcePath}\..\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourcePath}\..\src\*"; DestDir: "{app}\src"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#SourcePath}\..\strawberry-perl\*"; DestDir: "{app}\strawberry-perl"; Flags: ignoreversion recursesubdirs createallsubdirs
+; Perl without its C compiler, which only the build needs. Perl modules use the
+; DLLs next to the compiler.
+Source: "{#SourcePath}\..\strawberry-perl\*"; DestDir: "{app}\strawberry-perl"; Excludes: "\c\*"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#SourcePath}\..\strawberry-perl\c\bin\*.dll"; DestDir: "{app}\strawberry-perl\c\bin"; Flags: ignoreversion
 Source: "{#SourcePath}\..\media\*"; DestDir: "{app}\media"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; The customer database and the admin password live in these two files, so
 ; they're only created when missing and stay in place on uninstall.

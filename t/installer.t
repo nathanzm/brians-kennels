@@ -52,7 +52,7 @@ subtest 'REQ-062: everything the app needs is installed, and nothing else' =>
         sort '{#MyAppExeName}', 'gdrive\config',
         'gdrive\database.csv',  'gdrive\template.htm',
         'media\*',              'src\*',
-        "$perl\\*"
+        "$perl\\*",             "$perl\\c\\bin\\*.dll"
       ],
       'the app, its data files and the Perl the launcher uses';
     ok(
