@@ -100,4 +100,41 @@ qr/ PERL_SHA% .*? rmdir [ ]\/s[ ]\/q[ ]%PERL_FOLDER% .*? mkdir[ ]%PERL_FOLDER% /
     is_deeply \@bad, [], 'which give a SHA-256 for every module';
 };
 
+subtest 'REQ-073: every change has to build a working installer' => sub {
+    my $ci = join '', lines('.github/workflows/ci.yml');
+    like $ci, qr/^  pull_request:$/m, 'on every pull request';
+    like $ci,
+      qr/installer:.*build[.]yml.*windows.*run: tools\\ci_installer[.]bat/s,
+      'the installer is built on Windows';
+    my $check = join '', lines('tools/ci_installer.bat');
+    my $at    = -1;
+    for my $step (
+        'call tools\build_installer.bat || exit /b 1',
+        q{start "" /wait "tools\Setup Brian's Kennels.exe"},
+        q{call "Brian's Kennels.bat"},
+        'taskkill',
+        'start "" /wait "%APP%\unins000.exe"',
+        'The installer works'
+      )
+    {
+        my $next = index $check, $step;
+        cmp_ok $next, '>', $at, $step;
+        $at = $next;
+    }
+};
+
+subtest 'REQ-074, REQ-075, REQ-076: a version tag makes a draft release' =>
+  sub {
+    my $release = join '', lines('.github/workflows/release.yml');
+    like $release, qr/push:\s+tags: \["v[*]"\]/, 'on a version tag';
+    like $release, qr/run: tools\\ci_installer[.]bat/,
+      'with an installer that is built and checked like any change';
+    like $release,
+qr/needs: installer.*release[.]yml.*version: \$\{\{ needs[.]installer[.]outputs[.]version/s,
+      'only if that works, and only for its version';
+    like join( '', lines('tools/ci_installer.bat') ),
+      qr/MyAppVersion.*GITHUB_OUTPUT%" echo version=/,
+      'which comes from the installer script';
+  };
+
 done_testing;

@@ -4,7 +4,7 @@
 - **Unit**: each requirement's behavior, including error paths, at 100% statement and branch coverage, enforced by CI.
 - **Integration**: the tests run the real program with real Tk widgets on a virtual display, and real CSV, marker, log and backup files in a temporary folder. `main.t` starts the program as its own process. Only the answers to dialogs come from the test.
 - **Fuzz**: `fuzz.t` does random user actions on made-up entries, with clicks in the middle of them, and checks the records on disk after each one. It runs with the other tests, in a few short sessions with new random seeds. A failure shows the seed that repeats it. Long runs are done locally.
-- **Installer**: `installer.t` checks the installer script's rules. Building and running the installer needs Windows, so that's manual. The build itself stops if a download's hash is wrong or the program doesn't load.
+- **Installer**: `installer.t` checks the installer script's rules. On every pull request, `ci_installer.bat` builds the installer on Windows, installs it, starts and closes the program, and uninstalls it. The build itself stops if a download's hash is wrong or the program doesn't load.
 - **Manual**: the steps below, on 64-bit Windows, before every release.
 - Tests are written against the requirements, not the implementation. Every `REQ-` ID has at least one test.
 
@@ -153,16 +153,24 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | [REQ-064](requirements.md#req-064) | `storage.t`: nothing else happens during a save or a sort | Integration |
 | [REQ-064](requirements.md#req-064) | `instances.t`: changes wait until an open message is closed | Integration |
 | [REQ-064](requirements.md#req-064) | `fuzz.t`: random actions never damage the records | Fuzz |
+| [REQ-065](requirements.md#req-065) | `ci_installer.bat`: the program starts and closes | Integration |
 | [REQ-065](requirements.md#req-065) | Manual 1 | Manual |
 | [REQ-066](requirements.md#req-066) | The whole suite, which runs on Ubuntu | Integration |
 | [REQ-067](requirements.md#req-067) | `main.t`: a normal run | Integration |
 | [REQ-068](requirements.md#req-068) | `installer.t`: everything the app needs is installed, and nothing else | Unit |
 | [REQ-068](requirements.md#req-068) | `installer.t`: the build puts everything the app needs in that Perl | Unit |
+| [REQ-068](requirements.md#req-068) | `ci_installer.bat`: the program starts and closes | Integration |
 | [REQ-068](requirements.md#req-068) | Manual 1 | Manual |
 | [REQ-069](requirements.md#req-069) | `installer.t`: customer data survives upgrades and uninstalls | Unit |
 | [REQ-069](requirements.md#req-069) | Manual 3 | Manual |
 | [REQ-070](requirements.md#req-070) | `installer.t`: customer data survives upgrades and uninstalls | Unit |
+| [REQ-070](requirements.md#req-070) | `ci_installer.bat`: uninstalling keeps the records and the password file | Integration |
 | [REQ-070](requirements.md#req-070) | Manual 4 | Manual |
 | [REQ-071](requirements.md#req-071) | `installer.t`: an upgrade removes the previous Perl | Unit |
 | [REQ-071](requirements.md#req-071) | Manual 3 | Manual |
 | [REQ-072](requirements.md#req-072) | `installer.t`: a newer version is not replaced | Unit |
+| [REQ-073](requirements.md#req-073) | `installer.t`: every change has to build a working installer | Unit |
+| [REQ-073](requirements.md#req-073) | `ci_installer.bat`: the installer installs, starts the program and uninstalls | Integration |
+| [REQ-074](requirements.md#req-074) | `installer.t`: a version tag makes a draft release | Unit |
+| [REQ-075](requirements.md#req-075) | `installer.t`: a version tag makes a draft release | Unit |
+| [REQ-076](requirements.md#req-076) | `installer.t`: a version tag makes a draft release | Unit |

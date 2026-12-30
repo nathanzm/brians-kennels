@@ -19,6 +19,8 @@ One Perl/Tk process per computer. It loads all entries from a CSV file into a li
 | `Brian's Kennels.bat` | Starts the program with the installed Perl |
 | `tools/brians_kennels_installation_script.iss` | Inno Setup script for the Windows installer |
 | `tools/build_installer.bat` | Downloads and checks Perl and its modules, then builds the installer |
+| `tools/ci_installer.bat` | On GitHub's Windows runners: installs Inno Setup, builds the installer, and checks that it installs, starts the program and uninstalls |
+| `.github/workflows/` | `ci.yml` checks every pull request and `release.yml` turns a version tag into a draft release, both through the shared workflows in `nathanzm/.github` |
 | `t/` | Tests; `t/lib/TestApp.pm` runs the program in a temporary folder and answers its dialogs |
 
 ## Data flow
@@ -46,6 +48,7 @@ One Perl/Tk process per computer. It loads all entries from a CSV file into a li
 - **The installer build downloads Perl and compiles the modules:** nothing third-party is stored in the repo, and every download is pinned by SHA-256. The modules come from MetaCPAN's archive, which keeps versions that their authors remove from CPAN. Tk comes from the Strawberry Perl project, because the release on CPAN doesn't compile with current Strawberry Perl and cuts off 64-bit pointers.
 - **`gui.pm` corrects two CPAN widgets while loading**, `Tk::MListbox` and `Tk::ChooseDate`, so the program works with their public releases.
 - **The installer creates the records and the password file only when they're missing**, and leaves them on uninstall (REQ-069, REQ-070). It starts a new uninstall list on every upgrade, because the one written by 1.0 names both files.
+- **The release's installer is built on GitHub, from the tag:** it comes from a clean computer and exactly the released code, by the same script that every pull request has to pass. A person checks and publishes it, because printing and the look of the program can't be checked there.
 
 ## Dependencies
 "Perl" means the same terms as Perl itself: Artistic License or GPL, at the user's choice.

@@ -1,0 +1,26 @@
+# Release: a version tag makes a draft release with the installer. The Windows
+# build is the one that ci.yml checks; build.yml and release.yml are in
+# nathanzm/.github, at @main.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  installer:
+    uses: nathanzm/.github/.github/workflows/build.yml@main
+    with:
+      runs-on: windows-2025
+      run: tools\ci_installer.bat
+      files: tools/Setup*.exe
+  release:
+    needs: installer
+    permissions:
+      contents: write # creates the draft
+    uses: nathanzm/.github/.github/workflows/release.yml@main
+    with:
+      version: ${{ needs.installer.outputs.version }}

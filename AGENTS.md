@@ -46,16 +46,18 @@ cover -report text
 - **Coverage is 100% statement and branch.** Exclude a line only with Devel::Cover's inline `# uncoverable` comment and a reason. Never lower the floor. Put code that branches in named subs: the coverage tool can't see branches in anonymous subs at a module's top level.
 - Code style: new files follow perltidy's defaults and use spaces. The files in `src/` start with a marker that makes perltidy skip them; keep their tabs and layout. Every sub has a header comment, and every import a short comment that says what it's for. Text files use LF line endings.
 
-## Build the installer
-On 64-bit Windows 10 or later, in a folder whose path has no spaces, with the 64-bit [Inno Setup 7](https://jrsoftware.org/isinfo.php) installed:
+## Release
+1. Set `MyAppVersion` in `tools/brians_kennels_installation_script.iss` and merge it.
+2. Tag that commit on `main` with `v<version>` and push the tag. `release.yml` builds the installer and makes a draft release with it. It refuses a tag that isn't merged or doesn't match `MyAppVersion`.
+3. Do the manual checks in the [test plan](docs/test-plan.md) with the draft's installer.
+4. Write the release notes, with the known issues, and publish the draft.
 
-1. Set `MyAppVersion` in `tools/brians_kennels_installation_script.iss`.
-2. Run `tools\build_installer.bat`. It downloads Strawberry Perl, its project's patched Tk and the CPAN modules in `requirements-cpan-windows.txt` and `requirements-cpan.txt`, checks each against its SHA-256, replaces the `strawberry-perl` folder of an earlier build, compiles the modules, checks that the program loads, and writes `tools/Setup Brian's Kennels.exe`.
-3. Do the manual checks in the [test plan](docs/test-plan.md).
-4. Attach the setup program to a GitHub release tagged `v<version>`. Never commit it.
+`tools\build_installer.bat` builds the same `tools/Setup Brian's Kennels.exe` on your own computer. It needs 64-bit Windows 10 or later, a folder whose path has no spaces, and the 64-bit [Inno Setup 7](https://jrsoftware.org/isinfo.php). It downloads Strawberry Perl, its project's patched Tk and the CPAN modules in `requirements-cpan-windows.txt` and `requirements-cpan.txt`, checks each against its SHA-256, replaces the `strawberry-perl` folder of an earlier build, compiles the modules, checks that the program loads, and runs Inno Setup. Never commit the result.
 
 ## CI (required to merge)
-`.github/workflows/ci.yml` calls `standards.yml` in `nathanzm/.github` at `@main`, so this repo pins no actions. It detects the languages here and runs a gitleaks secret scan, the vendor-file ban, actionlint, and the Perl checks above. Code in a language with no gate fails CI until `nathanzm/.github` gets one. `standards / result` is the only required check. `.gitleaks.toml` skips only the third-party Perl in the first commit.
+`.github/workflows/ci.yml` calls two workflows in `nathanzm/.github` at `@main`, so this repo pins no actions. Its required checks:
+- **`standards / result`** detects the languages here and runs a gitleaks secret scan, the vendor-file ban, actionlint, and the Perl checks above. Code in a language with no gate fails CI until `nathanzm/.github` gets one. `.gitleaks.toml` skips only the third-party Perl in the first commit.
+- **`installer / build`** runs `tools/ci_installer.bat` on Windows: it installs Inno Setup, runs `build_installer.bat`, and checks that the installer installs, starts the program and uninstalls. The installer can be downloaded from the run.
 
 ## Contributing
 - Branch from `main` and open a PR. PRs are squash-merged, and the branch is deleted on merge. Releases are tags on `main`.

@@ -155,3 +155,7 @@ None. One kennel's records are small, and a progress bar shows longer steps.
 | <a name="req-070"></a>REQ-070 | The uninstaller SHALL keep the records and the admin password. | |
 | <a name="req-071"></a>REQ-071 | The installer SHALL remove the previous Perl when it upgrades. | |
 | <a name="req-072"></a>REQ-072 | The installer SHALL refuse to replace a newer version of the program. | The same version can be installed again, to repair it |
+| <a name="req-073"></a>REQ-073 | The project SHALL accept a change only when a working installer can be built from it. | Checked on Windows for every pull request. Working means that the file is a Windows program, installs, starts the program and uninstalls. The installer can be downloaded from the check |
+| <a name="req-074"></a>REQ-074 | A release tag SHALL create an unpublished release with the installer built from that tag. | For example, `v1.1`. A person does the manual checks with that installer and then publishes the release |
+| <a name="req-075"></a>REQ-075 | A release tag SHALL be refused when it differs from the installer's version. | |
+| <a name="req-076"></a>REQ-076 | A release tag SHALL be refused when its code isn't merged. | So that nothing is released without passing the checks |
