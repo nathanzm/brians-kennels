@@ -115,6 +115,7 @@ my $lock; # handle of the lock file; closing it would unlock it
 my %monitored_requestees; # monitoring of each instance file whose answer is awaited
 
 my $cancel_search = 0; # cancel search if clear button is pressed
+my $latest_search = 0; # number of the last search started; it replaces one that's still running
 
 our $currently_saving = 0; # 1 if in the process of saving
 our $cancel_admin_request = 0;  # for cancelling admin save requests
@@ -1958,6 +1959,7 @@ try{
 		if (clear_all_fields == 1) # otherwise don't do anything
 		{
 			$cancel_search = 0; # reset to start search
+			my $this_search = ++$latest_search;
 			
 			# start status bar at 0
 			$gui::status_percent = 0;
@@ -1987,6 +1989,7 @@ try{
 			while (my @data = $gui::database_entries_listbox->getRow($row))
 			{
 				last if $cancel_search; # if user presses clear button while searching, should cancel
+				return if $this_search != $latest_search; # a new search has listed its own results
 				given ($gui::search_selection)
 				{
 					when ('last_name')

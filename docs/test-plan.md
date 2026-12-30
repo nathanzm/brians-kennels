@@ -48,6 +48,7 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | REQ-012 | `search.t`: search text is taken literally | Unit |
 | REQ-012 | `search.t`: the first match is shown | Unit |
 | REQ-012 | `search.t`: a row picked while searching stays selected | Unit |
+| REQ-012 | `search.t`: a new search replaces a running one | Unit |
 | REQ-012 | `search.t`: opening the admin list ends the search | Unit |
 | REQ-012 | `search.t`: other fields match anywhere | Unit |
 | REQ-012 | `search.t`: an entry is listed once, however often it matches | Unit |

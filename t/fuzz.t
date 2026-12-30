@@ -214,8 +214,10 @@ my %actions = (
             @SYSTEM or return;
             my %stays = map { $_->[$ID] => $_->[$STAYS] } read_db();
             for my $id (@ids) {
+                my $in  = () = $stays{$id} =~ /In:/g;
+                my $out = () = $stays{$id} =~ /Out:/g;
                 die "$id is not boarded: $stays{$id}\n"
-                  if $stays{$id} !~ m{In: [\d/]+$};
+                  if $in <= $out && $stays{$id} !~ m{In: [\d/]+$};
             }
             die "the form has another pet than the slip\n"
               if !grep { $_ eq $form->{zip} } '', @ids;

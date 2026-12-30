@@ -146,6 +146,21 @@ subtest 'REQ-015: a search can be cancelled' => sub {
     is $gui::search_entry_text, '', 'and the search text is cleared';
 };
 
+subtest 'REQ-012: a new search replaces a running one' => sub {
+    no warnings 'redefine';
+    for my $text (qw(ba nobody)) {
+        my $calls = 0;
+        clear_shown();
+        local *Tk::ProgressBar::update =
+          sub { find( last_name => $text ) if ++$calls == 2 };
+        find( all => 'a' );
+        my @expected = $text eq 'ba' ? qw(Baker Barnes) : ();
+        is_deeply [ map { $_->[0] } rows($results) ], \@expected,
+          "$text: only the new results are listed";
+        is scalar( shown() ), @expected ? 0 : 1, 'and reported once';
+    }
+};
+
 subtest 'REQ-011: unsaved changes stop a search' => sub {
     functions::clear_search();
     functions::clear_all_fields();
