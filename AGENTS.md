@@ -6,7 +6,7 @@ Guidance for anyone, human or AI, working in this repository. It's the only AI g
 - [README.md](README.md): what it is and how users run it.
 - [docs/requirements.md](docs/requirements.md): what it must do, as SHALL/SHOULD/MAY requirements with permanent `REQ-` IDs, one per row, grouped by section.
 - [docs/architecture.md](docs/architecture.md): how it's built, trust boundaries, threat model.
-- [docs/test-plan.md](docs/test-plan.md): how each requirement is tested.
+- [docs/test-plan.md](docs/test-plan.md): how each requirement is tested. Each ID links to its row in the requirements, which has an anchor.
 
 Keep these current in the same change as the code. Write them in the present tense, short, with no history narration. Keep their fixed sections; leave one out only when it has nothing to say.
 
