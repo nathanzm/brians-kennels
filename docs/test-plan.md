@@ -137,28 +137,32 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | REQ-056 | `storage.t`: a database damaged later is refused | Integration |
 | REQ-056 | `storage.t`: a failed save reaches the user | Integration |
 | REQ-056 | `window.t`: an error in a button or menu is shown and logged | Unit |
-| REQ-057 | `main.t`: starting after a crash | Integration |
-| REQ-058 | `instances.t`: losing the database file offers a retry | Integration |
-| REQ-058 | `instances.t`: losing the marker file offers a retry | Integration |
-| REQ-059 | `window.t`: closing the window | Unit |
+| REQ-057 | `main.t`: an unreadable database stops the start | Integration |
+| REQ-057 | `storage.t`: a damaged database is refused | Integration |
+| REQ-057 | `storage.t`: a database damaged later is refused | Integration |
+| REQ-057 | `storage.t`: a failed save reaches the user | Integration |
+| REQ-058 | `main.t`: starting after a crash | Integration |
+| REQ-059 | `instances.t`: losing the database file offers a retry | Integration |
+| REQ-059 | `instances.t`: losing the marker file offers a retry | Integration |
 | REQ-060 | `window.t`: closing the window | Unit |
-| REQ-061 | `storage.t`: a failed save reaches the user | Integration |
-| REQ-061 | `storage.t`: the records on disk are complete throughout a save | Integration |
-| REQ-061 | `storage.t`: a failed reload keeps the entries | Integration |
-| REQ-062 | `storage.t`: empty rows are left out | Integration |
-| REQ-063 | `storage.t`: nothing else happens during a save or a sort | Integration |
-| REQ-063 | `instances.t`: changes wait until an open message is closed | Integration |
-| REQ-063 | `fuzz.t`: random actions never damage the records | Fuzz |
-| REQ-064 | Manual 1 | Manual |
-| REQ-065 | The whole suite, which runs on Ubuntu | Integration |
-| REQ-066 | `main.t`: a normal run | Integration |
-| REQ-067 | `installer.t`: everything the app needs is installed, and nothing else | Unit |
-| REQ-067 | `installer.t`: the build puts everything the app needs in that Perl | Unit |
-| REQ-067 | Manual 1 | Manual |
-| REQ-068 | `installer.t`: customer data survives upgrades and uninstalls | Unit |
-| REQ-068 | Manual 3 | Manual |
+| REQ-061 | `window.t`: closing the window | Unit |
+| REQ-062 | `storage.t`: a failed save reaches the user | Integration |
+| REQ-062 | `storage.t`: the records on disk are complete throughout a save | Integration |
+| REQ-062 | `storage.t`: a failed reload keeps the entries | Integration |
+| REQ-063 | `storage.t`: empty rows are left out | Integration |
+| REQ-064 | `storage.t`: nothing else happens during a save or a sort | Integration |
+| REQ-064 | `instances.t`: changes wait until an open message is closed | Integration |
+| REQ-064 | `fuzz.t`: random actions never damage the records | Fuzz |
+| REQ-065 | Manual 1 | Manual |
+| REQ-066 | The whole suite, which runs on Ubuntu | Integration |
+| REQ-067 | `main.t`: a normal run | Integration |
+| REQ-068 | `installer.t`: everything the app needs is installed, and nothing else | Unit |
+| REQ-068 | `installer.t`: the build puts everything the app needs in that Perl | Unit |
+| REQ-068 | Manual 1 | Manual |
 | REQ-069 | `installer.t`: customer data survives upgrades and uninstalls | Unit |
-| REQ-069 | Manual 4 | Manual |
-| REQ-070 | `installer.t`: an upgrade removes the previous Perl | Unit |
-| REQ-070 | Manual 3 | Manual |
-| REQ-071 | `installer.t`: a newer version is not replaced | Unit |
+| REQ-069 | Manual 3 | Manual |
+| REQ-070 | `installer.t`: customer data survives upgrades and uninstalls | Unit |
+| REQ-070 | Manual 4 | Manual |
+| REQ-071 | `installer.t`: an upgrade removes the previous Perl | Unit |
+| REQ-071 | Manual 3 | Manual |
+| REQ-072 | `installer.t`: a newer version is not replaced | Unit |

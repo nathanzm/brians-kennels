@@ -22,7 +22,7 @@ my $close = sub { $mw->protocol('WM_DELETE_WINDOW')->Call };
 #                                   Closing                                    #
 ################################################################################
 
-subtest 'REQ-059, REQ-060: closing the window' => sub {
+subtest 'REQ-060, REQ-061: closing the window' => sub {
     {
         local $functions::currently_saving = 1;
         local $SIG{__WARN__} = sub { };

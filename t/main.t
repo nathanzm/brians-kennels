@@ -78,7 +78,7 @@ PERL
 ##
 sub marker { my ($home) = @_; return glob "$home/gdrive/*.instance" }
 
-subtest 'REQ-049, REQ-066: a normal run' => sub {
+subtest 'REQ-049, REQ-067: a normal run' => sub {
     my ( $code, $home, $log ) = run_app(
         sub { },
 q{$gui::mw->after(1500, sub { open my $f, '>', functions::TEMP_PRINTOUT; close $f; $gui::mw->destroy });}
@@ -91,7 +91,7 @@ q{$gui::mw->after(1500, sub { open my $f, '>', functions::TEMP_PRINTOUT; close $
 
 my $close_soon = q{$gui::mw->after(1500, sub { $gui::mw->destroy });};
 
-subtest 'REQ-057: starting after a crash' => sub {
+subtest 'REQ-058: starting after a crash' => sub {
     my $crash = q{$gui::mw->after(1500, sub { kill 'KILL', $$ });};
     my ( $code, $home, $log ) = run_app( sub { }, $crash );
     my ($left) = marker($home);
@@ -125,7 +125,8 @@ subtest 'REQ-044: a second start on the same computer' => sub {
     ok -e "$home/temp.htm", 'and its slip stays';
 };
 
-subtest 'REQ-050, REQ-056: an unreadable database stops the start' => sub {
+subtest 'REQ-050, REQ-056, REQ-057: an unreadable database stops the start' =>
+  sub {
     my $broken = sub { unlink "$_[0]/gdrive/database.csv" };
     my ( $code, $home, $log ) = run_app( $broken, '' );
     isnt $code, 0, 'with an error';
@@ -134,7 +135,7 @@ subtest 'REQ-050, REQ-056: an unreadable database stops the start' => sub {
       run_app( $broken, q{$gui::splash_screen->Destroy;} );
     isnt $code, 0, 'also once the splash screen is gone';
     like $log, qr/Displaying to user/, 'that the user sees';
-};
+  };
 
 subtest 'REQ-049, REQ-050: no run without a log' => sub {
     my ($code) =

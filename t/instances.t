@@ -69,7 +69,7 @@ subtest 'REQ-039: changes from another computer are loaded' => sub {
     clear_shown();
 };
 
-subtest 'REQ-063: changes wait until an open message is closed' => sub {
+subtest 'REQ-064: changes wait until an open message is closed' => sub {
     my $before = rows($gui::database_entries_listbox);
     write_db( $other[0] );
     {
@@ -106,7 +106,7 @@ subtest 'REQ-040: the admin decides' => sub {
     clear_shown();
 };
 
-subtest 'REQ-058: losing the database file offers a retry' => sub {
+subtest 'REQ-059: losing the database file offers a retry' => sub {
     no warnings 'redefine';
     local *File::Modified::changed = sub { die "gone\n" };
     for my $reply ( undef, 'Retry' ) {
@@ -207,7 +207,7 @@ subtest 'an unknown request is ignored' => sub {
     like "@log", qr/Unrecognized command/, 'and it is logged';
 };
 
-subtest 'REQ-058: losing the marker file offers a retry' => sub {
+subtest 'REQ-059: losing the marker file offers a retry' => sub {
     clear_shown();
     answer('Retry');
     like no_file(

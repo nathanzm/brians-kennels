@@ -45,7 +45,7 @@ One Perl/Tk process per computer. It loads all entries from a CSV file into a li
 - **Perl comes with the installer:** the target computer needs nothing else, and an update of a system-wide Perl can't break the program. Its C compiler stays out, except for the DLLs that modules use.
 - **The installer build downloads Perl and compiles the modules:** nothing third-party is stored in the repo, and every download is pinned by SHA-256. The modules come from MetaCPAN's archive, which keeps versions that their authors remove from CPAN. Tk comes from the Strawberry Perl project, because the release on CPAN doesn't compile with current Strawberry Perl and cuts off 64-bit pointers.
 - **`gui.pm` corrects two CPAN widgets while loading**, `Tk::MListbox` and `Tk::ChooseDate`, so the program works with their public releases.
-- **The installer creates the records and the password file only when they're missing**, and leaves them on uninstall (REQ-068, REQ-069). It starts a new uninstall list on every upgrade, because the one written by 1.0 names both files.
+- **The installer creates the records and the password file only when they're missing**, and leaves them on uninstall (REQ-069, REQ-070). It starts a new uninstall list on every upgrade, because the one written by 1.0 names both files.
 
 ## Dependencies
 "Perl" means the same terms as Perl itself: Artistic License or GPL, at the user's choice.

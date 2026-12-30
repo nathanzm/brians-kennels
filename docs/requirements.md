@@ -28,7 +28,7 @@ Each row holds one requirement with one keyword, so it can be tested on its own.
 | REQ-004 | The system SHALL update the selected entry in place when it's changed and saved. | |
 | REQ-005 | The system SHALL ask whether to rename the selected entry or add a new one when its owner's or pet's name was changed. | A renamed entry keeps its stays; a new one starts without any. Not asked after the pet's fields were cleared (REQ-009), or when only capital letters change |
 | REQ-006 | The system SHALL refuse to save over an existing pet that isn't the selected entry. | Same owner and pet name, ignoring case and spaces around them. Happens when a stored pet is typed in again instead of selected, or another pet is renamed to it. Saving would overwrite its entry and lose its stays, or store it twice |
-| REQ-007 | The system SHOULD tell the user when there's nothing to save. | |
+| REQ-007 | The system SHOULD tell the user when there's nothing to save. | For example, when someone presses Add/Save without having changed anything |
 | REQ-008 | The system SHALL write the records to disk as soon as an entry is saved. | |
 | REQ-009 | The system SHALL let the user clear the pet's fields but keep the owner's, to add another pet of the same owner. | The "New Pet Entry" button. Works for a boarded pet too |
 | REQ-010 | The system SHOULD suggest values already in the records while the user types. | |
@@ -39,7 +39,7 @@ Each row holds one requirement with one keyword, so it can be tested on its own.
 
 | ID | Requirement | Notes |
 |---|---|---|
-| REQ-012 | The system SHALL let the user search one chosen field, or all fields at once. | Choices: last, first and pet name, address, phone, in date, out date. Names match from their start and sort the results; the rest matches anywhere. Ignores case, takes the text literally, and lists an entry once |
+| REQ-012 | The system SHALL let the user search one chosen field, or all fields at once. | Choices: last, first and pet name, address, phone, in date, out date. Other fields, such as city, breed, vet and notes, are only searched together with all the rest. Names match from their start and sort the results; the rest matches anywhere. Ignores case, takes the text literally, and lists an entry once |
 | REQ-013 | The system SHALL refuse an empty search. | |
 | REQ-014 | The system SHALL tell the user when nothing matches. | |
 | REQ-015 | The system SHALL let the user cancel a running search. | |
@@ -61,7 +61,7 @@ Each row holds one requirement with one keyword, so it can be tested on its own.
 | ID | Requirement | Notes |
 |---|---|---|
 | REQ-021 | The system SHALL record a new stay, starting from when the slip is printed for a pet that isn't already boarded. | Also when its history has out dates without an in date |
-| REQ-022 | The system SHALL ask whether to start a new stay when a slip is printed for a pet that's already boarded. | Nobody may have set its out date. A new stay is the default; the other choice prints the slip again. Not asked if the pet was checked in today |
+| REQ-022 | The system SHALL ask whether to start a new stay when a slip is printed for a pet that's already boarded. | The admin may not have set its out date yet. A new stay is the default; the other choice prints the slip again. Not asked if the pet was checked in today |
 | REQ-023 | The system SHALL print one slip for several selected pets of the same owner. | |
 | REQ-024 | The system SHALL ask for confirmation before it prints one slip for several pets. | Names the pets, and which of them start a new stay |
 | REQ-025 | The system SHALL refuse to print one slip for pets of different owners. | |
@@ -128,13 +128,14 @@ The records and logs hold customers' names, addresses and phone numbers. They're
 | REQ-054 | The system SHALL keep only the most recent copies. | 21 |
 | REQ-055 | The system SHALL work with a database with no entries. | A new installation |
 | REQ-056 | The system SHOULD report an error to the user when it happens. | Minor ones, such as a shot's date that can't be read, are only logged |
-| REQ-057 | The system SHALL start when the user opens it after a crash, without manual cleanup. | At the first try |
-| REQ-058 | The system SHALL let the user retry or quit when it can't read the files in its data folder while running. | The database, and the marker file that tells other computers it's running. Another program may have one locked |
-| REQ-059 | The system SHALL ask the user whether to quit anyway or cancel when they close it with unsaved changes. | |
-| REQ-060 | The system SHALL NOT close while it's saving. | |
-| REQ-061 | The system SHALL keep the previous records until the new ones are completely written. | A crash or a full disk during a save loses only the change being saved |
-| REQ-062 | The system SHALL leave out empty rows when it loads the records. | Only commas, or only in and out dates. Spreadsheet programs add the former |
-| REQ-063 | The system SHALL finish an action before it handles the next click or loads changes from another computer. | A running search can still be cancelled |
+| REQ-057 | The system SHALL tell the user when reading or saving the database fails. | |
+| REQ-058 | The system SHALL start when the user opens it after a crash, without manual cleanup. | At the first try |
+| REQ-059 | The system SHALL let the user retry or quit when it can't read the files in its data folder while running. | The database, and the marker file that tells other computers it's running. Both are checked every 2 seconds. For example, Google Drive may have one locked while it syncs, or Excel while the database is open in it |
+| REQ-060 | The system SHALL ask the user whether to quit anyway or cancel when they close it with unsaved changes. | |
+| REQ-061 | The system SHALL NOT close while it's saving. | |
+| REQ-062 | The system SHALL keep the previous records until the new ones are completely written. | A crash or a full disk during a save loses only the change being saved |
+| REQ-063 | The system SHALL leave out empty rows when it loads the records. | Only commas, or only in and out dates. Spreadsheet programs add the former |
+| REQ-064 | The system SHALL finish an action before it handles the next click or loads changes from another computer. | A running search can still be cancelled |
 
 ### 3.5 Performance
 None. One kennel's records are small, and a progress bar shows longer steps.
@@ -142,15 +143,15 @@ None. One kennel's records are small, and a progress bar shows longer steps.
 ### 3.6 Compatibility
 | ID | Requirement | Notes |
 |---|---|---|
-| REQ-064 | The system SHALL run on 64-bit Windows. | |
-| REQ-065 | The system MAY run on Linux, for development and testing. | Ubuntu 24.04; opening the slip works only on Windows |
+| REQ-065 | The system SHALL run on 64-bit Windows. | |
+| REQ-066 | The system MAY run on Linux, for development and testing. | Ubuntu 24.04; opening the slip works only on Windows |
 
 ### 3.7 Operations
 | ID | Requirement | Notes |
 |---|---|---|
-| REQ-066 | The system SHALL delete the last slip from disk when it closes. | |
-| REQ-067 | The installer SHALL contain everything the program needs. | Including Perl |
-| REQ-068 | The installer SHALL keep existing records and the admin password when it upgrades. | |
-| REQ-069 | The uninstaller SHALL keep the records and the admin password. | |
-| REQ-070 | The installer SHALL remove the previous Perl when it upgrades. | |
-| REQ-071 | The installer SHALL refuse to replace a newer version of the program. | The same version can be installed again, to repair it |
+| REQ-067 | The system SHALL delete the last slip from disk when it closes. | |
+| REQ-068 | The installer SHALL contain everything the program needs. | Including Perl |
+| REQ-069 | The installer SHALL keep existing records and the admin password when it upgrades. | |
+| REQ-070 | The uninstaller SHALL keep the records and the admin password. | |
+| REQ-071 | The installer SHALL remove the previous Perl when it upgrades. | |
+| REQ-072 | The installer SHALL refuse to replace a newer version of the program. | The same version can be installed again, to repair it |

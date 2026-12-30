@@ -32,7 +32,7 @@ sub fill_folder {
 #                                   Loading                                    #
 ################################################################################
 
-subtest 'REQ-047, REQ-056: a damaged database is refused' => sub {
+subtest 'REQ-047, REQ-056, REQ-057: a damaged database is refused' => sub {
     like caught( \&functions::initialize_database ), qr/Unable to open/,
       'missing';
     for my $header (
@@ -63,7 +63,8 @@ subtest 'REQ-055: a new installation starts empty' => sub {
     is scalar( read_db() ), 1, 'the first entry can be saved';
 };
 
-subtest 'REQ-047, REQ-056: a database damaged later is refused' => sub {
+subtest 'REQ-047, REQ-056, REQ-057: a database damaged later is refused' =>
+  sub {
     my $good = slurp($database);
     unlink $database;
     like caught( \&functions::reload_database ), qr/Unable to open/, 'missing';
@@ -79,7 +80,7 @@ subtest 'REQ-047, REQ-056: a database damaged later is refused' => sub {
     }
     spew( $database, $good );
     functions::reload_database();
-};
+  };
 
 ################################################################################
 #                                    Saving                                    #
@@ -100,7 +101,7 @@ subtest 'REQ-053, REQ-054: saving keeps recent backups' => sub {
     ok !-e "$folder/01", 'the oldest goes first';
 };
 
-subtest 'REQ-062: empty rows are left out' => sub {
+subtest 'REQ-063: empty rows are left out' => sub {
     my $pet   = row( 0 => 'Adams', 1 => 'Ann', 2 => 'Rex' );
     my $named = row( 0 => 'Baker' );
     write_db(
@@ -116,7 +117,7 @@ subtest 'REQ-062: empty rows are left out' => sub {
     is_deeply [ read_db() ], [ $pet, $named ], 'and the next save drops them';
 };
 
-subtest 'REQ-061: a failed reload keeps the entries' => sub {
+subtest 'REQ-062: a failed reload keeps the entries' => sub {
     my @before = rows($gui::database_entries_listbox);
     my $good   = slurp($database);
     spew( $database, $good . qq{"cut off} );
@@ -128,7 +129,7 @@ subtest 'REQ-061: a failed reload keeps the entries' => sub {
     functions::reload_database();
 };
 
-subtest 'REQ-063: nothing else happens during a save or a sort' => sub {
+subtest 'REQ-064: nothing else happens during a save or a sort' => sub {
     my $db = $gui::database_entries_listbox;
     $gui::mw->deiconify;
     $gui::mw->update;
@@ -148,7 +149,7 @@ subtest 'REQ-063: nothing else happens during a save or a sort' => sub {
     }
 };
 
-subtest 'REQ-061: the records on disk are complete throughout a save' => sub {
+subtest 'REQ-062: the records on disk are complete throughout a save' => sub {
     write_db( map { row( 0 => "Owner $_", 1 => 'Al', 2 => 'Rex' ) } 1 .. 5 );
     functions::reload_database();
     functions::save_database();
@@ -174,7 +175,7 @@ subtest 'a save during a save is refused' => sub {
     is last_title(), 'Save Already In Process', 'with a message';
 };
 
-subtest 'REQ-056, REQ-061: a failed save reaches the user' => sub {
+subtest 'REQ-056, REQ-057, REQ-062: a failed save reaches the user' => sub {
     my $folder = "$ROOT/backup";
     my $good   = slurp($database);
     unlink glob "$folder/*";
