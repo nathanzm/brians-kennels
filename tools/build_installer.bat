@@ -17,14 +17,16 @@ set PERL_CPANM_HOME=%DOWNLOAD%\cpanm
 
 cd /d "%~dp0.." || exit /b 1
 if not "%CD%" == "%CD: =%" (echo Move this folder to a path without spaces first. & exit /b 1)
-if exist %PERL_FOLDER% (echo Delete the %PERL_FOLDER% folder first, so the build starts clean. & exit /b 1)
 if not exist "%ISCC%" (echo Install the 64-bit Inno Setup 7 first: https://jrsoftware.org/isinfo.php & exit /b 1)
 if not exist "%DOWNLOAD%" mkdir "%DOWNLOAD%"
 
 echo Getting Perl
 %SYS%\curl.exe -fsSLo "%DOWNLOAD%\perl.zip" %PERL_URL% || exit /b 1
 %SYS%\certutil.exe -hashfile "%DOWNLOAD%\perl.zip" SHA256 | %SYS%\findstr.exe /i %PERL_SHA% >nul || (echo Wrong SHA-256: Perl & exit /b 1)
-mkdir %PERL_FOLDER%
+rem Replace the Perl from an earlier build, so nothing old mixes with the new one.
+if exist %PERL_FOLDER% rmdir /s /q %PERL_FOLDER%
+if exist %PERL_FOLDER% (echo Close every program that uses the %PERL_FOLDER% folder first. & exit /b 1)
+mkdir %PERL_FOLDER% || exit /b 1
 %SYS%\tar.exe -xf "%DOWNLOAD%\perl.zip" -C %PERL_FOLDER% || exit /b 1
 
 rem Only this Perl and its compiler. The mirror doesn't exist, so a module

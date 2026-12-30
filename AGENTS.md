@@ -50,10 +50,9 @@ cover -report text
 On 64-bit Windows 10 or later, in a folder whose path has no spaces, with the 64-bit [Inno Setup 7](https://jrsoftware.org/isinfo.php) installed:
 
 1. Set `MyAppVersion` in `tools/brians_kennels_installation_script.iss`.
-2. Delete `strawberry-perl` if it's there.
-3. Run `tools\build_installer.bat`. It downloads Strawberry Perl, its project's patched Tk and the CPAN modules in `requirements-cpan-windows.txt` and `requirements-cpan.txt`, checks each against its SHA-256, compiles the modules, checks that the program loads, and writes `tools/Setup Brian's Kennels.exe`.
-4. Do the manual checks in the [test plan](docs/test-plan.md).
-5. Attach the setup program to a GitHub release tagged `v<version>`. Never commit it.
+2. Run `tools\build_installer.bat`. It downloads Strawberry Perl, its project's patched Tk and the CPAN modules in `requirements-cpan-windows.txt` and `requirements-cpan.txt`, checks each against its SHA-256, replaces the `strawberry-perl` folder of an earlier build, compiles the modules, checks that the program loads, and writes `tools/Setup Brian's Kennels.exe`.
+3. Do the manual checks in the [test plan](docs/test-plan.md).
+4. Attach the setup program to a GitHub release tagged `v<version>`. Never commit it.
 
 ## CI (required to merge)
 `.github/workflows/ci.yml` calls `standards.yml` in `nathanzm/.github` at `@main`, so this repo pins no actions. It detects the languages here and runs a gitleaks secret scan, the vendor-file ban, actionlint, and the Perl checks above. Code in a language with no gate fails CI until `nathanzm/.github` gets one. `standards / result` is the only required check. `.gitleaks.toml` skips only the third-party Perl in the first commit.

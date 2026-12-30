@@ -90,6 +90,9 @@ subtest 'REQ-068: the build puts everything the app needs in that Perl' => sub {
     my $build  = join '', lines('tools/build_installer.bat');
     my ($perl) = $build =~ /^set PERL_FOLDER=(.*)$/m;
     ok $flags{"$perl\\*"}, 'it fills the folder that is installed';
+    like $build,
+qr/ PERL_SHA% .*? rmdir [ ]\/s[ ]\/q[ ]%PERL_FOLDER% .*? mkdir[ ]%PERL_FOLDER% /sx,
+      'which it empties first, once the new Perl is downloaded and checked';
     my @lists = qw(requirements-cpan-windows.txt requirements-cpan.txt);
     like $build, qr/in \(@lists\) do/, 'from both lists';
     my @bad =
