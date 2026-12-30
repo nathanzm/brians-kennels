@@ -71,7 +71,10 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | REQ-022 | Manual 2 | Manual |
 | REQ-069 | `printing.t`: printing asks before it adds a stay to an open one | Unit |
 | REQ-069 | `printing.t`: a pet listed with two open stays is asked about once | Unit |
+| REQ-022 | `printing.t`: a missing in date does not hide a new stay | Unit |
+| REQ-022 | `fuzz.t`: random actions never damage the records | Fuzz |
 | REQ-023 | `printing.t`: one slip for several pets of one owner | Unit |
+| REQ-072 | `printing.t`: a slip for several pets is confirmed | Unit |
 | REQ-024 | `printing.t`: pets of different owners are refused | Unit |
 | REQ-025 | `printing.t`: when printing is refused | Unit |
 | REQ-026 | `printing.t`: when printing is refused | Unit |

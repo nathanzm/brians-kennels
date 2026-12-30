@@ -204,8 +204,23 @@ my %actions = (
     clear    => [ 2, \&functions::clear_all_fields ],
     next     => [ 2, \&functions::next_entry ],
     previous => [ 2, \&functions::previous_entry ],
-    print    =>
-      [ 7, sub { @meant{ selected_ids() } = (); functions::print_entry() } ],
+    print    => [
+        7,
+        sub {
+            my ( undef, @ids ) = selected_ids();
+            @meant{ selected_ids() } = ();
+            @SYSTEM = ();
+            functions::print_entry();
+            @SYSTEM or return;
+            my %stays = map { $_->[$ID] => $_->[$STAYS] } read_db();
+            for my $id (@ids) {
+                die "$id is not boarded: $stays{$id}\n"
+                  if $stays{$id} !~ m{In: [\d/]+$};
+            }
+            die "the form has another pet than the slip\n"
+              if !grep { $_ eq $form->{zip} } '', @ids;
+        }
+    ],
     search => [
         4,
         sub {
@@ -344,7 +359,7 @@ sub session {
                 $ID    => $_,
                 7      => "617-$_",
                 8      => "617-9$_",
-                $STAYS => pick( '', "In: 1/$_/2024" ),
+                $STAYS => pick( '', "In: 1/$_/2024", "Out: 1/$_/2024" ),
                 15     => 'rabies-1/2/2030'
             )
         } 11 .. 16
@@ -382,7 +397,8 @@ sub session {
 #                                     Runs                                     #
 ################################################################################
 
-subtest 'REQ-001, REQ-068: random actions never damage the records' => sub {
+subtest 'REQ-001, REQ-022, REQ-068: random actions never damage the records' =>
+  sub {
     no warnings 'redefine';
 
     # The monitors are called after every action instead of every two seconds.
@@ -399,6 +415,6 @@ subtest 'REQ-001, REQ-068: random actions never damage the records' => sub {
         ok !@failure, "seed $seed" or diag join "\n", @failure;
         last if @failure;
     }
-};
+  };
 
 done_testing;

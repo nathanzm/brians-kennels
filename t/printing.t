@@ -160,7 +160,7 @@ subtest 'REQ-069: a pet listed with two open stays is asked about once' => sub {
     clear_shown();
     answer( 'New Stay', 'New Stay' );
     functions::print_entry();
-    is scalar( shown() ), 1, 'one question';
+    is scalar( shown() ), 1, 'one question, as for one pet';
     is(
         ( read_db() )[0][14],
         "In: 1/2/2024; In: 1/9/2024; In: $today",
@@ -183,12 +183,111 @@ subtest 'REQ-022: sorting before printing keeps the pet in the form' => sub {
     reset_app();
 };
 
+subtest 'REQ-022: a missing in date does not hide a new stay' => sub {
+    for my $stays ( 'Out: 1/9/24', 'In: 1/1/24; Out: 1/2/24 Out: 1/4/24' ) {
+        write_db( row( @owner, 2 => 'Rex', 14 => $stays ) );
+        functions::reload_database();
+        select_row( $db, 0 );
+        functions::print_entry() for 1 .. 2;
+        is(
+            ( read_db() )[0][14],
+            "$stays; In: $today",
+            "$stays: checked in once"
+        );
+        is $gui::city_entry->cget('-state'), 'disabled', 'the pet is locked';
+        is_deeply [ ( rows($gui::in_out_table) )[-1] ], [ [ $today, '' ] ],
+          'the open stay is shown';
+        functions::admin_setup();
+        is_deeply [ map { $_->[-1] } rows($admin) ], [$today],
+          'and the admin can check it out';
+        functions::admin_logout();
+    }
+    write_db(
+        map { row( @owner, 2 => $_->[0], 14 => $_->[1] ) }
+          [ 'Ace', 'In: 12/30/19; Out: 1/2/19' ],
+        [ 'Bo', 'Out: 1/9/24; In: 1/8/24' ]
+    );
+    functions::reload_database();
+    functions::admin_setup();
+    is_deeply [ rows($admin) ], [], 'old stays with a wrong date stay closed';
+    functions::admin_logout();
+    reset_app();
+};
+
 subtest 'REQ-023: one slip for several pets of one owner' => sub {
+    my %list = (
+        main   => sub { return $db },
+        search => sub {
+            $gui::search_selection  = 'last_name';
+            $gui::search_entry_text = 'adams';
+            functions::search_entries();
+            return $search;
+        },
+    );
+    for my $name ( sort keys %list ) {
+        write_db( map { row( @owner, 2 => $_ ) } qw(Ace Bo Cy Dot) );
+        functions::reload_database();
+        my $list = $list{$name}->();
+        select_row( $list, 1 );
+        $list->selectionSet( 2, 3 );
+        $list->sort( 1, 2 );
+        answer('Print');
+        functions::print_entry();
+        like slurp("$ROOT/temp.htm"), qr/DOT, CY, BO/, "$name: all are named";
+        my %stays = map { $_->[2] => $_->[14] } read_db();
+        my $new   = "; In: $today";
+        is_deeply \%stays, { Ace => '', Bo => $new, Cy => $new, Dot => $new },
+          'all are checked in, and no other';
+        is $gui::current_entries{'pet name'}, 'Bo',
+          'the form keeps its pet, even after sorting';
+        is $gui::city_entry->cget('-state'), 'disabled', 'which is locked';
+        functions::clear_search();
+    }
+
+    select_row( $db, 1 );
+    $db->selectionSet( 0, 2 );
+    $db->selectionClear(1);
+    answer('Print');
+    functions::print_entry();
+    isnt $gui::current_entries{'pet name'}, 'Cy',
+      'a pet that is not selected any more leaves the form';
+    reset_app();
+};
+
+subtest 'REQ-072: a slip for several pets is confirmed' => sub {
+    my $text;
+    for my $reply ( undef, 'Cancel', 'Print' ) {
+        reset_app();
+        select_row( $db, 0 );
+        $db->selectionSet(1);
+        answer( sub { $text = $_[0]->cget('-text'); return $reply } );
+        functions::print_entry();
+        my $printed = ( $reply // '' ) eq 'Print';
+        is_deeply [ shown() ], ['Print One Slip for Several Pets?'],
+          'the user is asked';
+        is scalar(@SYSTEM), $printed ? 1 : 0, 'only yes prints';
+        is(
+            ( read_db() )[0][14],
+            $printed ? "; In: $today" : '',
+            'and checks in'
+        );
+    }
+    like $text, qr/^Rex: new stay/m,           'who is checked in';
+    like $text, qr/^Ace: already checked in/m, 'and who already was';
+
+    write_db(
+        row( @owner, 2 => 'Rex', 14 => 'In: 1/2/24' ),
+        row( @owner, 2 => 'Ace', 14 => 'In: 1/2/24' )
+    );
+    functions::reload_database();
+    clear_shown();
     select_row( $db, 0 );
     $db->selectionSet(1);
+    answer( 'New Stay', 'Print Again',
+        sub { $text = $_[0]->cget('-text'); return 'Print' } );
     functions::print_entry();
-    my $slip = slurp("$ROOT/temp.htm");
-    like $slip, qr/REX, ACE/, 'both are named';
+    like $text, qr/^Ace: already.*^Rex: new stay/ms,
+      'after the questions about open stays';
     reset_app();
 };
 

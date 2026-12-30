@@ -62,9 +62,10 @@ Each row holds one requirement with one keyword, so it can be tested on its own.
 
 | ID | Requirement | Notes |
 |---|---|---|
-| REQ-022 | The system SHALL record a new stay, starting today, when a slip is printed for a pet that isn't boarded. | |
+| REQ-022 | The system SHALL record a new stay, starting today, when a slip is printed for a pet that isn't boarded. | Also when its history has out dates without an in date |
 | REQ-069 | The system SHALL ask whether to start a new stay when a slip is printed for a pet that's boarded since another day. | Nobody may have set its out date. A new stay is the default; the other choice prints the slip again |
 | REQ-023 | The system SHALL print one slip for several selected pets of the same owner. | |
+| REQ-072 | The system SHALL ask for confirmation before it prints one slip for several pets. | Names the pets, and which of them start a new stay |
 | REQ-024 | The system SHALL refuse to print one slip for pets of different owners. | |
 | REQ-025 | The system SHALL refuse to print while there are unsaved changes. | |
 | REQ-026 | The system SHALL refuse to print when no entry is selected. | |

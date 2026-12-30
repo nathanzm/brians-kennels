@@ -186,19 +186,49 @@ sub date_key
 	return sprintf "%04d%02d%02d", full_year($y), $m, $d;
 }
 
+# Helper function that takes an in/out dates cell and returns its stays from
+# old to new, each as a reference to an array with the in and the out date.
+# A missing date is an empty string.
+sub get_stays
+{
+	my (@in_dates, @out_dates, $last_word, $open_stay);
+	while ($_[0] =~ /(In|Out):[; ]+(\d+\/\d+\/\d+)/g)
+	{
+		$last_word = $1;
+		if ($1 eq 'In') {push (@in_dates, $2)} else {push (@out_dates, $2)}
+	}
+	
+	# Sort the dates; priority is year, month, day
+	@in_dates = sort {date_key($a) <=> date_key($b)} @in_dates;
+	@out_dates = sort {date_key($a) <=> date_key($b)} @out_dates;
+	
+	# Some in dates are missing from old entries. A stay that was added after
+	# all out dates is open, however many of those there are.
+	if (@in_dates and @in_dates <= @out_dates and $last_word eq 'In' and
+		date_key($in_dates[-1]) >= date_key($out_dates[-1]))
+	{
+		$open_stay = [pop @in_dates, ''];
+	}
+	
+	my $last = $#in_dates < $#out_dates ? $#out_dates : $#in_dates;
+	my @stays = map {[$in_dates[$_] // '', $out_dates[$_] // '']} 0 .. $last;
+	push (@stays, $open_stay) if $open_stay;
+	return @stays;
+}
+
 # Helper function used when printing. Takes an in/out dates cell
 # and returns 1 if its last stay has no out date yet.
 sub is_boarded
 {
-	my $in_count = () = $_[0] =~ /In:[; ]+\d+\/\d+\/\d+/g;
-	my $out_count = () = $_[0] =~ /Out:[; ]+\d+\/\d+\/\d+/g;
-	return $in_count > $out_count;
+	my @stays = get_stays ($_[0]);
+	return (@stays and $stays[-1][1] eq '');
 }
 
 # Helper function used when printing. Returns a reference to a hash with the
 # selected rows of the given MListBox that get a new stay today, or undef if
 # the user cancels. The user decides for pets that are still checked in from
-# another day, since nobody may have set their out date.
+# another day, since nobody may have set their out date, and confirms a slip
+# for several pets.
 sub choose_new_stays
 {
 	my $listbox = $_[0];
@@ -228,6 +258,28 @@ sub choose_new_stays
 			return if $answer eq 'Cancel';
 			$new_stays{$row} = 1 if $answer eq 'New Stay';
 		}
+	}
+	
+	# say what happens to each pet if there are several
+	my %plan;
+	foreach my $row (@{$listbox->curselection})
+	{
+		my $pet = ($listbox->getRow($row))[2];
+		$plan{$pet} = 'new stay from today' if $new_stays{$row};
+		$plan{$pet} //= 'already checked in';
+	}
+	if (keys %plan > 1)
+	{
+		my $several_dialog = $gui::mw->Dialog(
+			-title => 'Print One Slip for Several Pets?',
+			-font => 'entries_font',
+			-text => join ("\n", "One slip will be printed for these pets:", '',
+				map {"$_: $plan{$_}"} sort keys %plan),
+			-buttons => ['Print', 'Cancel'],
+			-bitmap => 'question',
+			-default_button => 'Print');
+		$several_dialog->iconimage($gui::icon);
+		return if ($several_dialog->Show() // 'Cancel') ne 'Print';
 	}
 	return \%new_stays;
 }
@@ -274,16 +326,19 @@ sub ask_rename_or_add
 	return $rename_dialog->Show() // 'Cancel';
 }
 
-# Helper function used before printing. Sorting a list
-# moves the selected row, so this looks up where it is now.
+# Helper function used before printing. Sorting a list moves the selected
+# row, so this looks up where it is now. If several are selected, then it's
+# the one in the form, or the first one if that isn't selected any more.
 sub find_selected_row
 {
 	foreach my $listbox (@gui::mlistboxes)
 	{
 		my $selected = ${$listbox}->curselection;
-		if ($original_selection_index != -1 and defined $selected and scalar @{$selected} == 1)
+		if ($original_selection_index != -1 and defined $selected)
 		{
-			$original_selection_index = @{$selected}[0];
+			$original_selection_index = first {join ("\n", (${$listbox}->getRow($_))[0 .. $#{+DATABASE_HEADER}]) eq
+				join ("\n", @form_entry)} @{$selected};
+			$original_selection_index //= @{$selected}[0];
 		}
 	}
 }
@@ -1123,66 +1178,20 @@ try {
 	# clear any previous results in in/out table
 	$gui::in_out_table->delete(0, 'end');
 	
-	if ($cell ne '') # make sure cell isn't empty
+	my @stays = get_stays ($cell);
+	if (@stays) # make sure there are dates
 	{
-		
-		my @parse_dates = split /[; ]/, $cell; # split on space and ;
-		@parse_dates = grep { $_ ne '' } @parse_dates; # get rid of empty elements
-		my @in_dates = ();
-		my @out_dates = ();
-
-		# add in and out dates to appropriate arrays
-		for my $i (0 .. $#parse_dates)
+		# start inserting dates into MListBox
+		foreach my $stay (@stays)
 		{
-			if ($parse_dates[$i] =~ 'In:')
-			{
-				# the next index should be a date
-				if ($parse_dates[$i+1] =~ m/(^\d+\/\d+\/\d+)/)
-				{
-					push(@in_dates, $1);
-				}
-			}
-			if ($parse_dates[$i] =~ 'Out:')
-			{
-				if ($parse_dates[$i+1] =~ m/(^\d+\/\d+\/\d+)/)
-				{
-					push(@out_dates, $1);
-				}
-			}
-		}
-		
-		# Sort the dates; priority is year, month, day
-		if (@in_dates) # make sure not empty
-		{
-			@in_dates =  map  {$_->[0]}
-						 sort {$a->[1] <=> $b->[1]}
-						 map  {[$_, date_key($_)]}
-						 (@in_dates);
-		}
-		
-		if (@out_dates)
-		{
-			@out_dates =  map  {$_->[0]}
-						 sort {$a->[1] <=> $b->[1]}
-						 map  {[$_, date_key($_)]}
-						 (@out_dates);
-		}
-		
-		# now combine the dates in a tuples format [(in_date:out_date), ...]
-		my @in_out_dates = map {($in_dates[$_]//"").":".($out_dates[$_]//"")}
-						   ($#in_dates < $#out_dates ? (0 .. $#out_dates) : (0 .. $#in_dates));
-		
-		# start inserting dates into MListBox, splitting on :
-		foreach my $dates (@in_out_dates)
-		{
-			$gui::in_out_table->insert('end', [split ':', $dates]);
+			$gui::in_out_table->insert('end', $stay);
 		}
 		
 		# scroll to bottom of dates by default
 		$gui::in_out_table->yview(moveto => 1.0);
 		
 		# now determine if dog is still in kennel!
-		if ($#in_dates > $#out_dates) # dog is still in kennel
+		if (is_boarded ($cell)) # dog is still in kennel
 		{
 			enable_disable_entries(0); # disable
 		}
@@ -3251,63 +3260,17 @@ sub populate_admin_listbox
 		
 		if ($in_out_dates ne '') # make sure not empty
 		{
-			
-			my @parse_dates = split /[; ]/, $in_out_dates; # split on space and ;
-			@parse_dates = grep { $_ ne '' } @parse_dates; # get rid of empty elements
-			my @in_dates = ();
-			my @out_dates = ();
-
-			# add in and out dates to appropriate arrays
-			for my $i (0 .. $#parse_dates)
-			{
-				if ($parse_dates[$i] =~ 'In:')
-				{
-					# the next index should be a date
-					if ($parse_dates[$i+1] =~ m/(^\d+\/\d+\/\d+)/)
-					{
-						push(@in_dates, $1);
-					}
-				}
-				if ($parse_dates[$i] =~ 'Out:')
-				{
-					if ($parse_dates[$i+1] =~ m/(^\d+\/\d+\/\d+)/)
-					{
-						push(@out_dates, $1);
-					}
-				}
-			}
-			
-			# Sort the dates; priority is year, month, day
-			if (@in_dates) # make sure not empty
-			{
-				@in_dates =  map  {$_->[0]}
-							 sort {$a->[1] <=> $b->[1]}
-							 map  {[$_, date_key($_)]}
-							 (@in_dates);
-			}
-			
-			if (@out_dates)
-			{
-				@out_dates =  map  {$_->[0]}
-							 sort {$a->[1] <=> $b->[1]}
-							 map  {[$_, date_key($_)]}
-							 (@out_dates);
-			}
-			
 			# Now determine if the dog is still in the kennel. It's
 			# possible that the dog was admitted multiple different
 			# times (on different days) without having been checked out
 			# yet, so for every out date where there isn't an in date,
 			# create an entry in the admin panel.
-			if ($#in_dates > $#out_dates) # dog is still in kennel
+			for my $stay (get_stays ($in_out_dates))
 			{
-				for my $date (0 .. $#in_dates)
+				if ($stay->[1] eq '')
 				{
-					if (not defined $out_dates[$date])
-					{
-						# Create entry in admin panel with in date at end.
-						$gui::admin_entries_listbox->insert('end', [@data, $row, $in_dates[$date]]);
-					}
+					# Create entry in admin panel with in date at end.
+					$gui::admin_entries_listbox->insert('end', [@data, $row, $stay->[0]]);
 				}
 			}
 			
