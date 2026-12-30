@@ -1,4 +1,0 @@
-#!/usr/bin/perl -w
-use lib "lib";
-use Foo;
-Foo::foo();
