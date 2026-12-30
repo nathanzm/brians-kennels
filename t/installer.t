@@ -93,7 +93,7 @@ subtest 'REQ-068: the build puts everything the app needs in that Perl' => sub {
     like $build,
 qr/ PERL_SHA% .*? rmdir [ ]\/s[ ]\/q[ ]%PERL_FOLDER% .*? mkdir[ ]%PERL_FOLDER% /sx,
       'which it empties first, once the new Perl is downloaded and checked';
-    my @lists = qw(requirements-cpan-windows.txt requirements-cpan.txt);
+    my @lists = qw(packages-cpan-windows.txt packages-cpan.txt);
     like $build, qr/in \(@lists\) do/, 'from both lists';
     my @bad =
       grep { !/^(?:#|[0-9a-f]{64}  \S+\.tar\.gz$)/ } map { lines($_) } @lists;

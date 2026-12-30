@@ -22,8 +22,8 @@ On Ubuntu 24.04, set up as root. This installs what CI installs, from the same l
 
 ```sh
 apt-get install --no-install-recommends build-essential cpanminus curl libdevel-cover-perl \
-    libperl-critic-perl perltidy $(grep -v '^#' requirements-apt.txt)
-grep -v '^#' requirements-cpan.txt | while read -r sha path; do
+    libperl-critic-perl perltidy $(grep -v '^#' packages-apt.txt)
+grep -v '^#' packages-cpan.txt | while read -r sha path; do
     file="$(mktemp -d)/${path##*/}"
     curl -fsSLo "$file" "https://www.cpan.org/authors/id/$path"
     echo "$sha  $file" | sha256sum -c - && cpanm --notest "$file" </dev/null
@@ -52,7 +52,7 @@ cover -report text
 3. Do the manual checks in the [test plan](docs/test-plan.md) with the draft's installer.
 4. Write the release notes, with the known issues, and publish the draft.
 
-`tools\build_installer.bat` builds the same `tools/Setup Brian's Kennels.exe` on your own computer. It needs 64-bit Windows 10 or later, a folder whose path has no spaces, and the 64-bit [Inno Setup 7](https://jrsoftware.org/isinfo.php). It downloads Strawberry Perl, its project's patched Tk and the CPAN modules in `requirements-cpan-windows.txt` and `requirements-cpan.txt`, checks each against its SHA-256, replaces the `strawberry-perl` folder of an earlier build, compiles the modules, checks that the program loads, and runs Inno Setup. Never commit the result.
+`tools\build_installer.bat` builds the same `tools/Setup Brian's Kennels.exe` on your own computer. It needs 64-bit Windows 10 or later, a folder whose path has no spaces, and the 64-bit [Inno Setup 7](https://jrsoftware.org/isinfo.php). It downloads Strawberry Perl, its project's patched Tk and the CPAN modules in `packages-cpan-windows.txt` and `packages-cpan.txt`, checks each against its SHA-256, replaces the `strawberry-perl` folder of an earlier build, compiles the modules, checks that the program loads, and runs Inno Setup. Never commit the result.
 
 ## CI (required to merge)
 `.github/workflows/ci.yml` calls two workflows in `nathanzm/.github` at `@main`, so this repo pins no actions. Its required checks:
@@ -62,5 +62,5 @@ cover -report text
 ## Contributing
 - Branch from `main` and open a PR. PRs are squash-merged, and the branch is deleted on merge. Releases are tags on `main`.
 - Commits are signed. Never force-push `main` or rewrite published history.
-- Before and after a change, check for dependencies that nothing uses, in the code and in the `requirements-*.txt` lists, and remove them.
-- Add a dependency only when Perl's core modules can't reasonably do the job. List it, and everything it needs, for both systems: in `requirements-cpan.txt` with its hash, or, if Ubuntu has a package, in `requirements-apt.txt` and, unless Strawberry Perl contains it, `requirements-cpan-windows.txt`. Check its license first: permissive licenses (MIT, BSD, Apache-2.0, ISC) and Perl's own terms are fine; anything copyleft-only (GPL, AGPL, LGPL) needs the maintainer's approval.
+- Before and after a change, check for dependencies that nothing uses, in the code and in the `packages-*.txt` lists, and remove them.
+- Add a dependency only when Perl's core modules can't reasonably do the job. List it, and everything it needs, for both systems: in `packages-cpan.txt` with its hash, or, if Ubuntu has a package, in `packages-apt.txt` and, unless Strawberry Perl contains it, `packages-cpan-windows.txt`. Check its license first: permissive licenses (MIT, BSD, Apache-2.0, ISC) and Perl's own terms are fine; anything copyleft-only (GPL, AGPL, LGPL) needs the maintainer's approval.

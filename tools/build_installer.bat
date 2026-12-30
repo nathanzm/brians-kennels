@@ -33,7 +33,7 @@ rem Only this Perl and its compiler. The mirror doesn't exist, so a module
 rem missing from the lists fails here instead of being downloaded unchecked.
 set PATH=%CD%\%PERL_FOLDER%\perl\site\bin;%CD%\%PERL_FOLDER%\perl\bin;%CD%\%PERL_FOLDER%\c\bin;%SYS%
 call :install %TK_SHA% %TK_URL% || exit /b 1
-for /f "eol=# tokens=1,2" %%a in (requirements-cpan-windows.txt requirements-cpan.txt) do (
+for /f "eol=# tokens=1,2" %%a in (packages-cpan-windows.txt packages-cpan.txt) do (
     call :install %%a https://cpan.metacpan.org/authors/id/%%b || exit /b 1
 )
 
