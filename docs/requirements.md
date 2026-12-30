@@ -30,7 +30,7 @@ Each row holds one requirement with one keyword, so it can be tested on its own.
 | REQ-005 | The system SHALL refuse to save over an existing pet that isn't the selected entry. | Same owner and pet name, ignoring case and spaces around them |
 | REQ-006 | The system SHALL tell the user when there's nothing to save. | |
 | REQ-007 | The system SHALL write the records to disk as soon as an entry is saved. | |
-| REQ-008 | The system SHALL offer to start a new pet for the owner shown. | Clears only the pet's fields |
+| REQ-008 | The system SHALL offer to start a new pet for the owner shown. | Clears only the pet's fields. Also when the pet shown is boarded |
 | REQ-009 | The system SHOULD suggest values already in the records while the user types. | |
 | REQ-010 | The system SHALL let the user step to the next and previous entry. | |
 | REQ-011 | The system SHALL ask before it drops unsaved changes. | |

@@ -569,6 +569,28 @@ subtest 'REQ-008: new pet for the same owner' => sub {
     functions::reload_database();
 };
 
+subtest 'REQ-008: new pet for the owner of a boarded one' => sub {
+    my $boarded =
+      row( 0 => 'Adams', 1 => 'Ann', 2 => 'Rex', 14 => 'In: 1/9/24' );
+    write_db($boarded);
+    functions::reload_database();
+    select_row( $db, 0 );
+    is $gui::city_entry->cget('-state'), 'disabled',
+      'the boarded pet is locked';
+    $gui::clear_pet_data_button->invoke;
+    is $gui::current_entries{'last name'}, 'Adams', 'the owner stays';
+    is $gui::city_entry->cget('-state'), 'normal',  'the new pet is not locked';
+    fill( 'pet name' => 'Zed' );
+    functions::save_entry();
+    my ( $old, $new ) = sort { $a->[2] cmp $b->[2] } read_db();
+    is_deeply $old, $boarded, 'the boarded pet is unchanged';
+    is_deeply [ @{$new}[ 0 .. 2, 14 ] ], [ 'Adams', 'Ann', 'Zed', '' ],
+      'the new one is added without stays';
+    write_db();
+    functions::reload_database();
+    clear_shown();
+};
+
 subtest 'REQ-009: known values are suggested' => sub {
     my %known = (
         Boston   => [ $gui::city_entry,  \@gui::autocomplete_city ],
@@ -596,8 +618,11 @@ subtest 'REQ-055: failures in form helpers are logged, not fatal' => sub {
     my $broken = sub { die "broken\n" };
     functions::add_autocomplete('text');
     functions::repopulate(undef);
-    { local $gui::clear_pet_data_button; functions::enable_disable_entries(1) }
-    { local $gui::in_out_table;          functions::parse_in_out_field('') }
+    {
+        local @gui::enable_disable_entries = ( \undef );
+        functions::enable_disable_entries(1);
+    }
+    { local $gui::in_out_table; functions::parse_in_out_field('') }
     {
         local $gui::database_entries_listbox;
         functions::next_entry();

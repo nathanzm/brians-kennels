@@ -1073,16 +1073,6 @@ sub enable_disable_entries
 	
 try {
 	
-	# enable/disable the clear pet data button
-	if ($enable)
-	{
-		$gui::clear_pet_data_button->configure(-state => 'normal')
-	}
-	else
-	{
-		$gui::clear_pet_data_button->configure(-state => 'disable')
-	}
-	
 	foreach my $entry_widget (@gui::enable_disable_entries)
 	{
 		if ($enable)
@@ -1366,7 +1356,7 @@ sub previous_entry
 #	User presses clear pet data button.
 #
 # Postcondition:
-#	All pet data entries are cleared including history.
+#	All pet data entries are cleared including history, and can be changed.
 #
 # Inputs: 
 #	None.
@@ -1397,6 +1387,8 @@ sub clear_pet_data
 	# clear shot entries
 	reset_date_entries();
 	$gui::current_entries{'shots'} = '';
+	
+	enable_disable_entries(1); # the new pet isn't boarded
 	
 } catch {warn "Error occurred in clear_pet_data: $_\n";};}
 

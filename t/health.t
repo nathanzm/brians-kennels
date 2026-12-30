@@ -133,8 +133,8 @@ subtest 'REQ-021: a boarded pet is locked' => sub {
     functions::parse_in_out_field('In: 1/9/24');
     is $gui::city_entry->cget('-state'), 'disabled',
       'owner and pet fields cannot change';
-    is $gui::clear_pet_data_button->cget('-state'), 'disabled',
-      'nor can a new pet be started';
+    is $gui::clear_pet_data_button->cget('-state'), 'normal',
+      'but a new pet can be started';
     functions::enable_disable_entries(1);
     is $gui::city_entry->cget('-state'), 'normal',
       'until another entry is chosen';

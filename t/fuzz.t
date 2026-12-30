@@ -195,7 +195,6 @@ my %actions = (
     'add pet' => [
         3,
         sub {
-            return if is_locked();
             functions::clear_pet_data();
             my $id = new_id();
             fill( 'pet name' => "P$id", zip => $id );

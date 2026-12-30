@@ -40,6 +40,7 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | REQ-007 | `records.t`: a new entry is added and saved | Unit |
 | REQ-007 | `records.t`: the user is told only after the entry is saved | Unit |
 | REQ-008 | `records.t`: new pet for the same owner | Unit |
+| REQ-008 | `records.t`: new pet for the owner of a boarded one | Unit |
 | REQ-009 | `records.t`: known values are suggested | Unit |
 | REQ-010 | `records.t`: next and previous | Unit |
 | REQ-011 | `records.t`: unsaved changes are never dropped silently | Unit |
