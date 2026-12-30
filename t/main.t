@@ -78,7 +78,7 @@ PERL
 ##
 sub marker { my ($home) = @_; return glob "$home/gdrive/*.instance" }
 
-subtest 'REQ-048, REQ-049: a normal run' => sub {
+subtest 'REQ-049, REQ-066: a normal run' => sub {
     my ( $code, $home, $log ) = run_app(
         sub { },
 q{$gui::mw->after(1500, sub { open my $f, '>', functions::TEMP_PRINTOUT; close $f; $gui::mw->destroy });}
@@ -91,7 +91,7 @@ q{$gui::mw->after(1500, sub { open my $f, '>', functions::TEMP_PRINTOUT; close $
 
 my $close_soon = q{$gui::mw->after(1500, sub { $gui::mw->destroy });};
 
-subtest 'REQ-056: starting after a crash' => sub {
+subtest 'REQ-057: starting after a crash' => sub {
     my $crash = q{$gui::mw->after(1500, sub { kill 'KILL', $$ });};
     my ( $code, $home, $log ) = run_app( sub { }, $crash );
     my ($left) = marker($home);
@@ -106,7 +106,7 @@ subtest 'REQ-056: starting after a crash' => sub {
     like $log,   qr/Monitoring database/, 'and loads the records';
 };
 
-subtest 'REQ-042: a second start on the same computer' => sub {
+subtest 'REQ-044: a second start on the same computer' => sub {
     my $running;
     my $setup = sub {
         open $running, '>>', "$_[0]/running.lock" or die $!;
@@ -125,7 +125,7 @@ subtest 'REQ-042: a second start on the same computer' => sub {
     ok -e "$home/temp.htm", 'and its slip stays';
 };
 
-subtest 'REQ-055: an unreadable database stops the start' => sub {
+subtest 'REQ-050, REQ-056: an unreadable database stops the start' => sub {
     my $broken = sub { unlink "$_[0]/gdrive/database.csv" };
     my ( $code, $home, $log ) = run_app( $broken, '' );
     isnt $code, 0, 'with an error';
@@ -136,13 +136,13 @@ subtest 'REQ-055: an unreadable database stops the start' => sub {
     like $log, qr/Displaying to user/, 'that the user sees';
 };
 
-subtest 'REQ-049: no run without a log' => sub {
+subtest 'REQ-049, REQ-050: no run without a log' => sub {
     my ($code) =
       run_app( sub { }, 'no warnings; *functions::start_logging = sub { 0 };' );
     isnt $code, 0, 'the start stops with an error';
 };
 
-subtest 'REQ-055: cleaning up can fail' => sub {
+subtest 'REQ-050: cleaning up can fail' => sub {
     my ( $code, $home, $log ) = run_app(
         sub { },
 q{$gui::mw->after(1500, sub { mkdir functions::TEMP_PRINTOUT; unlink functions::INSTANCE_FILE; mkdir functions::INSTANCE_FILE; $gui::mw->destroy });}

@@ -22,7 +22,7 @@ my $close = sub { $mw->protocol('WM_DELETE_WINDOW')->Call };
 #                                   Closing                                    #
 ################################################################################
 
-subtest 'REQ-058, REQ-059: closing the window' => sub {
+subtest 'REQ-059, REQ-060: closing the window' => sub {
     {
         local $functions::currently_saving = 1;
         local $SIG{__WARN__} = sub { };
@@ -89,7 +89,8 @@ subtest 'choosing a row fills the form' => sub {
     is $gui::current_entries{'last name'}, 'Name 13', 'with that entry';
 };
 
-subtest 'REQ-055: an error in a button or menu is shown and logged' => sub {
+subtest 'REQ-050, REQ-056: an error in a button or menu is shown and logged' =>
+  sub {
     my $logged = '';
     open my $out, '>&', \*STDOUT or die $!;
     close STDOUT or die $!;
@@ -101,6 +102,6 @@ subtest 'REQ-055: an error in a button or menu is shown and logged' => sub {
     open STDOUT, '>&', $out or die $!;
     is scalar( shown() ), 1, 'in a window';
     like $logged, qr/broken/, 'and in the log';
-};
+  };
 
 done_testing;

@@ -45,7 +45,7 @@ sub repeats {
     return $scheduled == 1;
 }
 
-subtest 'REQ-055: a marker file that cannot be made' => sub {
+subtest 'REQ-056: a marker file that cannot be made' => sub {
     answer('Retry');
     no_file( $mine, \&functions::monitor_instance );
     is last_title(), 'Program Instance Monitoring Error!', 'the user is told';
@@ -56,7 +56,7 @@ subtest 'REQ-055: a marker file that cannot be made' => sub {
 #                               Shared database                                #
 ################################################################################
 
-subtest 'REQ-037: changes from another computer are loaded' => sub {
+subtest 'REQ-039: changes from another computer are loaded' => sub {
     ok repeats( \&functions::monitor_database ),
       'the file is checked regularly';
     is scalar( shown() ), 0, 'without a message when nothing changed';
@@ -69,7 +69,7 @@ subtest 'REQ-037: changes from another computer are loaded' => sub {
     clear_shown();
 };
 
-subtest 'REQ-068: changes wait until an open message is closed' => sub {
+subtest 'REQ-063: changes wait until an open message is closed' => sub {
     my $before = rows($gui::database_entries_listbox);
     write_db( $other[0] );
     {
@@ -86,7 +86,7 @@ subtest 'REQ-068: changes wait until an open message is closed' => sub {
     clear_shown();
 };
 
-subtest 'REQ-038: the admin decides' => sub {
+subtest 'REQ-040: the admin decides' => sub {
     functions::admin_setup();
     for my $reply ( undef, 'No' ) {
         clear_shown();
@@ -106,7 +106,7 @@ subtest 'REQ-038: the admin decides' => sub {
     clear_shown();
 };
 
-subtest 'REQ-057: losing the database file offers a retry' => sub {
+subtest 'REQ-058: losing the database file offers a retry' => sub {
     no warnings 'redefine';
     local *File::Modified::changed = sub { die "gone\n" };
     for my $reply ( undef, 'Retry' ) {
@@ -123,7 +123,7 @@ subtest 'REQ-057: losing the database file offers a retry' => sub {
 #                           Answering save requests                            #
 ################################################################################
 
-subtest 'REQ-040: a request saves the database' => sub {
+subtest 'REQ-042: a request saves the database' => sub {
     ok repeats( \&functions::monitor_instance ),
       'requests are checked regularly';
     ok -e $mine, 'through a marker file';
@@ -140,7 +140,7 @@ subtest 'REQ-040: a request saves the database' => sub {
       'until they close the note';
 };
 
-subtest 'REQ-040: a request never saves over newer records' => sub {
+subtest 'REQ-042: a request never saves over newer records' => sub {
     write_db(@other);
     spew( $mine, 'SAVE_REQUEST' );
     ok repeats( \&functions::monitor_instance ), 'checking goes on';
@@ -165,7 +165,7 @@ subtest 'REQ-040: a request never saves over newer records' => sub {
     is slurp($mine), 'SAVED', 'and then gets the answer';
 };
 
-subtest 'REQ-040: a request only writes records that differ' => sub {
+subtest 'REQ-042: a request only writes records that differ' => sub {
     write_db( reverse @other );
     functions::monitor_database();
     my $before = slurp("$ROOT/gdrive/database.csv");
@@ -183,7 +183,7 @@ subtest 'REQ-040: a request only writes records that differ' => sub {
     clear_shown();
 };
 
-subtest 'REQ-041: unsaved work is asked about first' => sub {
+subtest 'REQ-043: unsaved work is asked about first' => sub {
     clear_shown();
     fill( 'last name' => 'New' );
     spew( $mine, 'SAVE_REQUEST' );
@@ -207,7 +207,7 @@ subtest 'an unknown request is ignored' => sub {
     like "@log", qr/Unrecognized command/, 'and it is logged';
 };
 
-subtest 'REQ-057: losing the marker file offers a retry' => sub {
+subtest 'REQ-058: losing the marker file offers a retry' => sub {
     clear_shown();
     answer('Retry');
     like no_file(
@@ -254,7 +254,7 @@ subtest 'REQ-057: losing the marker file offers a retry' => sub {
 #                            Asking for a save                                 #
 ################################################################################
 
-subtest 'REQ-039: the admin asks another computer to save' => sub {
+subtest 'REQ-041: the admin asks another computer to save' => sub {
     for my $reply ( undef, 'Cancel' ) {
         answer($reply);
         functions::admin_request_save();
@@ -292,7 +292,7 @@ subtest 'REQ-039: the admin asks another computer to save' => sub {
       'the admin can also stop waiting';
 };
 
-subtest 'REQ-039: the admin asks all other computers' => sub {
+subtest 'REQ-041: the admin asks all other computers' => sub {
     spew( $third, '' );
     clear_shown();
     ok repeats( \&functions::admin_request_save ), 'the answers are awaited';
@@ -318,7 +318,7 @@ subtest 'REQ-039: the admin asks all other computers' => sub {
       'a computer from a cancelled request is not waited for';
 };
 
-subtest 'REQ-055: failures reach the user' => sub {
+subtest 'REQ-056: failures reach the user' => sub {
     functions::admin_request_save();
     {
         no warnings 'redefine';
@@ -338,7 +338,7 @@ subtest 'REQ-055: failures reach the user' => sub {
 #                               Single instance                                #
 ################################################################################
 
-subtest 'REQ-042: one instance per computer' => sub {
+subtest 'REQ-044: one instance per computer' => sub {
     clear_shown();
     ok !functions::check_already_running(), 'the first start is fine';
     ok -e $mine, 'even with a marker file from before';
@@ -361,7 +361,7 @@ subtest 'REQ-042: one instance per computer' => sub {
     close $other or die $!;
 };
 
-subtest 'REQ-042: a second start shows the running window' => sub {
+subtest 'REQ-044: a second start shows the running window' => sub {
     $gui::mw->withdraw;
     spew( $mine, 'SHOW' );
     functions::monitor_instance();

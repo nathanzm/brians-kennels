@@ -32,7 +32,7 @@ my %flags =
       : ()
   } @script;
 
-subtest 'REQ-063, REQ-064: customer data survives upgrades and uninstalls' =>
+subtest 'REQ-068, REQ-069: customer data survives upgrades and uninstalls' =>
   sub {
     for my $file ( 'gdrive\config', 'gdrive\database.csv' ) {
         is $flags{$file}, 'onlyifdoesntexist uninsneveruninstall',
@@ -44,7 +44,7 @@ subtest 'REQ-063, REQ-064: customer data survives upgrades and uninstalls' =>
     );
   };
 
-subtest 'REQ-062: everything the app needs is installed, and nothing else' =>
+subtest 'REQ-067: everything the app needs is installed, and nothing else' =>
   sub {
     my ($perl) = map { /set PATH=%~dp0([^\\]+)/ } lines(q{Brian's Kennels.bat});
     is_deeply [ sort keys %flags ],
@@ -64,7 +64,7 @@ subtest 'REQ-062: everything the app needs is installed, and nothing else' =>
     );
   };
 
-subtest 'REQ-065: an upgrade removes the previous Perl' => sub {
+subtest 'REQ-070: an upgrade removes the previous Perl' => sub {
     my ($perl) = map { /set PATH=%~dp0([^\\]+)/ } lines(q{Brian's Kennels.bat});
     ok(
         (
@@ -75,7 +75,18 @@ subtest 'REQ-065: an upgrade removes the previous Perl' => sub {
     );
 };
 
-subtest 'REQ-062: the build puts everything the app needs in that Perl' => sub {
+subtest 'REQ-071: a newer version is not replaced' => sub {
+    my $script  = join '', @script;
+    my ($id)    = $script =~ /^AppId=\{(\{.*\})$/m;
+    my ($check) = $script =~ /^function InitializeSetup: Boolean;(.*?^end;)/ms;
+    like $check, qr/Uninstall\\\Q$id\E_is1', 'DisplayVersion'/,
+      'the installed version is looked up';
+    like $check,
+qr/ComparePackedVersion\(NewVersion, InstalledVersion\) < 0.*Result := False/s,
+      'and stops an older installer';
+};
+
+subtest 'REQ-067: the build puts everything the app needs in that Perl' => sub {
     my $build  = join '', lines('tools/build_installer.bat');
     my ($perl) = $build =~ /^set PERL_FOLDER=(.*)$/m;
     ok $flags{"$perl\\*"}, 'it fills the folder that is installed';

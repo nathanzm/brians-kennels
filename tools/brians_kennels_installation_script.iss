@@ -70,3 +70,22 @@ Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChang
 
 [Dirs]
 Name: "{app}"; Permissions: users-full
+
+[Code]
+// An older version must not replace a newer one, whose records it may not be
+// able to read. Installing the same version again repairs it.
+function InitializeSetup: Boolean;
+var
+  Installed: String;
+  InstalledVersion, NewVersion: Int64;
+begin
+  Result := True;
+  if RegQueryStringValue(HKA, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{601009C6-A7C7-4537-A35A-56C1BF44600D}_is1', 'DisplayVersion', Installed)
+    and StrToVersion(Installed, InstalledVersion)
+    and StrToVersion('{#MyAppVersion}', NewVersion)
+    and (ComparePackedVersion(NewVersion, InstalledVersion) < 0) then
+  begin
+    SuppressibleMsgBox('Version ' + Installed + ' is already installed. It is newer than this one, {#MyAppVersion}, so nothing was changed.', mbError, MB_OK, IDOK);
+    Result := False;
+  end;
+end;

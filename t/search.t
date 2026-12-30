@@ -62,7 +62,7 @@ subtest 'REQ-012: names match from their start, sorted' => sub {
     is_deeply [ find( last_name  => 'aker' ) ], [], 'not in the middle';
 };
 
-subtest 'REQ-013: other fields match anywhere' => sub {
+subtest 'REQ-012: other fields match anywhere' => sub {
     is_deeply [ find( address => 'elm' ) ], [qw(Baker Barnes)], 'address';
     is_deeply [ find( phone => '603' ) ], [qw(Baker Adams Barnes)],
       'any phone number';
@@ -73,7 +73,7 @@ subtest 'REQ-013: other fields match anywhere' => sub {
     is_deeply [ find( all      => 'blue' ) ],   ['Barnes'], 'any field';
 };
 
-subtest 'REQ-012, REQ-013: search text is taken literally' => sub {
+subtest 'REQ-012: search text is taken literally' => sub {
     write_db(
         row( 0 => 'Lee (Smith)', 1 => 'A.J.', 2 => 'C*', 7 => '(603) 1' ),
         row( 0 => 'Lee', 1 => 'AbJ', 2 => 'Cc' ),
@@ -86,7 +86,7 @@ subtest 'REQ-012, REQ-013: search text is taken literally' => sub {
     is $gui::status_label_text, 'Status: READY', 'the search finishes';
 };
 
-subtest 'REQ-013: an entry is listed once, however often it matches' => sub {
+subtest 'REQ-012: an entry is listed once, however often it matches' => sub {
     my @two = (
         row(
             0  => 'Adams',
@@ -126,17 +126,17 @@ subtest 'REQ-012: a row picked while searching stays selected' => sub {
     is $results->curselection->[0], 1, 'the pick is kept';
 };
 
-subtest 'REQ-014: an empty search is refused' => sub {
+subtest 'REQ-013: an empty search is refused' => sub {
     find( last_name => '  ' );
     is last_title(), 'Empty Search Entered', 'with a message';
 };
 
-subtest 'REQ-015: no match' => sub {
+subtest 'REQ-014: no match' => sub {
     is_deeply [ find( last_name => 'nobody' ) ], [], 'nothing is listed';
     is last_title(), 'Not Found', 'with a message';
 };
 
-subtest 'REQ-016: a search can be cancelled' => sub {
+subtest 'REQ-015: a search can be cancelled' => sub {
     no warnings 'redefine';
     my $calls = 0;
     local *Tk::ProgressBar::update =

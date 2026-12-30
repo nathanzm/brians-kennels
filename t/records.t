@@ -66,7 +66,7 @@ subtest 'REQ-001: every field of an entry is kept' => sub {
 #                                    Saving                                    #
 ################################################################################
 
-subtest 'REQ-006: nothing changed' => sub {
+subtest 'REQ-007: nothing changed' => sub {
     functions::save_entry();
     is last_title(), 'No Data Changed!', 'the user is told';
     clear_shown();
@@ -87,7 +87,7 @@ subtest 'REQ-002: required names' => sub {
     is scalar( rows($db) ), 3, 'nothing was added';
 };
 
-subtest 'REQ-005: stray spaces do not make a new pet' => sub {
+subtest 'REQ-006: stray spaces do not make a new pet' => sub {
     functions::clear_all_fields();
     fill(
         'last name'  => ' Adams',
@@ -110,7 +110,7 @@ subtest 'REQ-005: stray spaces do not make a new pet' => sub {
     clear_shown();
 };
 
-subtest 'REQ-005: a pet stored twice can be edited through either entry' =>
+subtest 'REQ-006: a pet stored twice can be edited through either entry' =>
   sub {
     write_db(
         row( 0 => 'Adams', 1 => 'Ann', 2 => 'Rex' ),
@@ -178,7 +178,7 @@ subtest 'REQ-001: shots the form cannot show are kept' => sub {
     clear_shown();
 };
 
-subtest 'REQ-003, REQ-007: a new entry is added and saved' => sub {
+subtest 'REQ-003, REQ-008: a new entry is added and saved' => sub {
     fill(
         'last name'  => 'Doe',
         'first name' => 'Dee',
@@ -222,7 +222,7 @@ subtest 'REQ-004: the selected entry is updated in place' => sub {
     clear_shown();
 };
 
-subtest 'REQ-005: an existing pet is only changed from its own entry' => sub {
+subtest 'REQ-006: an existing pet is only changed from its own entry' => sub {
     functions::clear_all_fields();
     fill(
         'last name'  => 'ADAMS',
@@ -325,7 +325,7 @@ subtest 'REQ-004: sorting keeps the selected entry' => sub {
     clear_shown();
 };
 
-subtest 'REQ-070: a changed name renames the entry or adds a new one' => sub {
+subtest 'REQ-005: a changed name renames the entry or adds a new one' => sub {
     my @pets = (
         row( 0 => 'Adams', 1 => 'Ann', 2 => 'Rex', 14 => 'In: 1/2/24' ),
         row( 0 => 'Baker', 1 => 'Bob', 2 => 'Ace', 14 => 'In: 1/3/24' )
@@ -435,7 +435,7 @@ subtest 'REQ-070: a changed name renames the entry or adds a new one' => sub {
     clear_shown();
 };
 
-subtest 'REQ-007: the user is told only after the entry is saved' => sub {
+subtest 'REQ-008: the user is told only after the entry is saved' => sub {
     for my $city (qw(Salem Dover)) {
         functions::clear_all_fields() if $city eq 'Salem';
         fill(
@@ -479,7 +479,7 @@ subtest 'shots that cannot be read are reported' => sub {
 #                            Moving through the list                           #
 ################################################################################
 
-subtest 'REQ-010: next and previous' => sub {
+subtest 'next and previous' => sub {
     $db->selectionClear( 0, 'end' );
     functions::next_entry();
     functions::previous_entry();
@@ -560,7 +560,7 @@ subtest 'REQ-011: unsaved changes are never dropped silently' => sub {
     clear_shown();
 };
 
-subtest 'REQ-008: new pet for the same owner' => sub {
+subtest 'REQ-009: new pet for the same owner' => sub {
     select_row( $db, 0 );
     functions::clear_pet_data();
     is $gui::current_entries{'last name'}, 'Adams', 'the owner stays';
@@ -569,7 +569,7 @@ subtest 'REQ-008: new pet for the same owner' => sub {
     functions::reload_database();
 };
 
-subtest 'REQ-008: new pet for the owner of a boarded one' => sub {
+subtest 'REQ-009: new pet for the owner of a boarded one' => sub {
     my $boarded =
       row( 0 => 'Adams', 1 => 'Ann', 2 => 'Rex', 14 => 'In: 1/9/24' );
     write_db($boarded);
@@ -591,7 +591,26 @@ subtest 'REQ-008: new pet for the owner of a boarded one' => sub {
     clear_shown();
 };
 
-subtest 'REQ-009: known values are suggested' => sub {
+subtest "REQ-020: a boarded pet's shots, birth date and notes can change" =>
+  sub {
+    write_db( row( 0 => 'Adams', 1 => 'Ann', 2 => 'Rex', 14 => 'In: 1/9/24' ) );
+    functions::reload_database();
+    select_row( $db, 0 );
+    is $gui::city_entry->cget('-state'), 'disabled', 'other fields are locked';
+    is $_->cget('-state'), 'normal', 'these are not'
+      for $gui::rabies_entry, $gui::dob_entry,
+      $gui::notes_entry->Subwidget('scrolled');
+    fill( rabies => '1/2/2030', dob => '3/4/2020', notes => 'Shy' );
+    functions::save_entry();
+    is_deeply [ @{ ( read_db() )[0] }[ 10, 13, 14, 15 ] ],
+      [ '3/4/2020', 'Shy', 'In: 1/9/24', ' rabies-1/2/2030' ],
+      'and are saved';
+    write_db();
+    functions::reload_database();
+    clear_shown();
+  };
+
+subtest 'REQ-010: known values are suggested' => sub {
     my %known = (
         Boston   => [ $gui::city_entry,  \@gui::autocomplete_city ],
         Pug      => [ $gui::breed_entry, \@gui::autocomplete_breed ],
@@ -611,7 +630,7 @@ subtest 'REQ-009: known values are suggested' => sub {
 #                               Handled failures                               #
 ################################################################################
 
-subtest 'REQ-055: failures in form helpers are logged, not fatal' => sub {
+subtest 'REQ-050: failures in form helpers are logged, not fatal' => sub {
     my @log;
     local $SIG{__WARN__} = sub { push @log, @_ };
     no warnings 'redefine';

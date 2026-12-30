@@ -72,7 +72,7 @@ sub reset_app {
 #                                   Password                                   #
 ################################################################################
 
-subtest 'REQ-029: admin mode needs the password' => sub {
+subtest 'REQ-030: admin mode needs the password' => sub {
     for my $reply ( undef, 'Cancel' ) {
         answer($reply);
         functions::admin_login();
@@ -97,7 +97,7 @@ subtest 'REQ-029: admin mode needs the password' => sub {
     is $gui::menu_admin_logout->cget('-state'), 'normal', 'with its menu';
 };
 
-subtest 'REQ-036: logging out' => sub {
+subtest 'REQ-038: logging out' => sub {
     select_row( $db, 3 );
     fill( city => 'New' );
     answer('Cancel');
@@ -113,7 +113,7 @@ subtest 'REQ-036: logging out' => sub {
     clear_shown();
 };
 
-subtest 'REQ-034, REQ-035, REQ-044, REQ-051: changing the password' => sub {
+subtest 'REQ-036, REQ-037, REQ-045, REQ-052: changing the password' => sub {
     my $before = slurp($config);
     for my $reply ( undef, 'Cancel' ) {
         answer($reply);
@@ -163,7 +163,7 @@ subtest 'REQ-034, REQ-035, REQ-044, REQ-051: changing the password' => sub {
     clear_shown();
 };
 
-subtest 'REQ-045: typed passwords are hidden' => sub {
+subtest 'REQ-046: typed passwords are hidden' => sub {
     my $fields = 0;
     my @queue =
       ( $gui::admin_login_window, $gui::admin_change_password_window );
@@ -180,7 +180,7 @@ subtest 'REQ-045: typed passwords are hidden' => sub {
 #                                 Boarded pets                                 #
 ################################################################################
 
-subtest 'REQ-030: the admin sees who is boarded' => sub {
+subtest 'REQ-031: the admin sees who is boarded' => sub {
     reset_app();
     functions::admin_setup();
     is_deeply [ map { "$_->[0] $_->[-1]" } rows($admin) ],
@@ -188,7 +188,7 @@ subtest 'REQ-030: the admin sees who is boarded' => sub {
       'one row per open stay, with its in date';
 };
 
-subtest 'REQ-031, REQ-032: checking pets out' => sub {
+subtest 'REQ-032, REQ-033: checking pets out' => sub {
     $gui::admin_out_date = '';
     functions::admin_set_out();
     is last_title(), 'No Out Date Set!', 'a date is needed';
@@ -234,7 +234,7 @@ subtest 'REQ-031, REQ-032: checking pets out' => sub {
     reset_app();
 };
 
-subtest 'REQ-031, REQ-033: only the pet that was picked is changed' => sub {
+subtest 'REQ-032, REQ-035: only the pet that was picked is changed' => sub {
     my @three = (
         row( 0 => 'Adams', 1 => 'Ann', 2 => 'Rex', 14 => 'In: 1/2/24' ),
         row( 0 => 'Baker', 1 => 'Bob', 2 => 'Ace', 14 => 'In: 1/3/24' ),
@@ -280,7 +280,7 @@ subtest 'REQ-031, REQ-033: only the pet that was picked is changed' => sub {
     reset_app();
 };
 
-subtest 'REQ-071: the oldest open stay is checked out first' => sub {
+subtest 'REQ-034: the oldest open stay is checked out first' => sub {
     my $open = 'In: 12/1/2023; In: 1/20/2024';
     for my $case (
         [ [1],      ['Older Stay Still Open!'], $open,                    3 ],
@@ -307,7 +307,7 @@ subtest 'REQ-071: the oldest open stay is checked out first' => sub {
     reset_app();
 };
 
-subtest 'REQ-030: in dates sort by date' => sub {
+subtest 'REQ-031: in dates sort by date' => sub {
     write_db( map { row( 0 => $_, 14 => "In: $_" ) }
           qw(12/1/2025 01/05/2026 2/1/25) );
     functions::reload_database();
@@ -317,7 +317,7 @@ subtest 'REQ-030: in dates sort by date' => sub {
     reset_app();
 };
 
-subtest 'REQ-031, REQ-033: the admin list follows the main list' => sub {
+subtest 'REQ-032, REQ-035: the admin list follows the main list' => sub {
     my %change = (
         'sorting it'   => sub { $db->sort( 0, 2 ) },
         'adding to it' => sub {
@@ -369,7 +369,7 @@ subtest 'REQ-031, REQ-033: the admin list follows the main list' => sub {
 #                                   Deleting                                   #
 ################################################################################
 
-subtest 'REQ-033: deleting needs confirmation' => sub {
+subtest 'REQ-035: deleting needs confirmation' => sub {
     functions::admin_delete_entries();
     is last_title(), 'No Selection for Deletion', 'and a selection';
     fill( city => 'New' );
@@ -412,7 +412,7 @@ subtest 'REQ-033: deleting needs confirmation' => sub {
 #                                   Failures                                   #
 ################################################################################
 
-subtest 'REQ-055: failures reach the user' => sub {
+subtest 'REQ-056: failures reach the user' => sub {
     like no_file( $config, \&functions::generate_password ),
       qr/Unable to open for writing/, 'an unwritable password file';
     rename $config, "$config.kept" or die $!;

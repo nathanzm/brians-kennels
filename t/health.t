@@ -37,7 +37,7 @@ sub day {
     return join '/', $date->mon, $date->mday, $date->year;
 }
 
-subtest 'REQ-017, REQ-018: vaccination dates are marked' => sub {
+subtest 'REQ-016, REQ-017: vaccination dates are marked' => sub {
     for my $name ( sort keys %shot ) {
         for my $case ( [ 1, 'green' ], [ 0, 'red' ], [ -1, 'red' ] ) {
             my ( $offset, $color ) = @{$case};
@@ -68,7 +68,7 @@ subtest 'REQ-017, REQ-018: vaccination dates are marked' => sub {
     ok scalar(@log), 'and is logged';
 };
 
-subtest 'REQ-019: age outside the accepted range is marked' => sub {
+subtest 'REQ-018: age outside the accepted range is marked' => sub {
     my $weeks = 7;
     for my $case (
         [ 17 * $weeks,     'red' ],
@@ -90,7 +90,7 @@ subtest 'REQ-019: age outside the accepted range is marked' => sub {
       'an unreadable date is marked';
 };
 
-subtest 'REQ-019: a two-digit birth year is understood' => sub {
+subtest 'REQ-018: a two-digit birth year is understood' => sub {
     my ( $m, $d, $y ) = split m{/}, day(-700);
     functions::parse_dob_field( "$m/$d/" . $y % 100 );
     is $gui::dob_entry->cget('-background'), 'white', 'as this century';
@@ -107,7 +107,7 @@ subtest 'the date picker opens in every month' => sub {
     functions::reset_date_entries();
 };
 
-subtest 'REQ-020: stay history' => sub {
+subtest 'REQ-019: stay history' => sub {
     functions::parse_in_out_field(
         'In: 5/1/24; Out: 5/3/24 In: 1/9/24; Out: 1/10/24');
     is_deeply [ rows($gui::in_out_table) ],
@@ -122,14 +122,14 @@ subtest 'REQ-020: stay history' => sub {
       'text without dates shows nothing';
 };
 
-subtest 'REQ-020: stays sort by date, however the year is written' => sub {
+subtest 'REQ-019: stays sort by date, however the year is written' => sub {
     functions::parse_in_out_field('In: 3/1/24; In: 1/5/2023; In: 2/1/98');
     is_deeply [ map { $_->[0] } rows($gui::in_out_table) ],
       [ '2/1/98', '1/5/2023', '3/1/24' ], 'and 98 is 1998';
     functions::enable_disable_entries(1);
 };
 
-subtest 'REQ-021: a boarded pet is locked' => sub {
+subtest 'REQ-020: a boarded pet is locked' => sub {
     functions::parse_in_out_field('In: 1/9/24');
     is $gui::city_entry->cget('-state'), 'disabled',
       'owner and pet fields cannot change';

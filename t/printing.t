@@ -45,7 +45,7 @@ sub reset_app {
     return;
 }
 
-subtest 'REQ-022: printing checks the pet in' => sub {
+subtest 'REQ-021: printing checks the pet in' => sub {
     select_row( $db, 0 );
     functions::print_entry();
     like( ( read_db() )[0][14], qr/In: \Q$today\E/,
@@ -64,7 +64,7 @@ subtest 'REQ-022: printing checks the pet in' => sub {
     reset_app();
 };
 
-subtest 'REQ-022: a pet that left today can come back today' => sub {
+subtest 'REQ-021: a pet that left today can come back today' => sub {
     my $stay = "In: 1/2/2024; Out: $today";
     my %list = (
         main   => sub { select_row( $db, 0 ) },
@@ -88,7 +88,7 @@ subtest 'REQ-022: a pet that left today can come back today' => sub {
     reset_app();
 };
 
-subtest 'REQ-069: printing asks before it adds a stay to an open one' => sub {
+subtest 'REQ-022: printing asks before it adds a stay to an open one' => sub {
     my %list = (
         main   => sub { select_row( $db, 0 ) },
         search => sub {
@@ -151,7 +151,7 @@ subtest 'REQ-069: printing asks before it adds a stay to an open one' => sub {
     reset_app();
 };
 
-subtest 'REQ-069: a pet listed with two open stays is asked about once' => sub {
+subtest 'REQ-022: a pet listed with two open stays is asked about once' => sub {
     write_db( row( @owner, 2 => 'Rex', 14 => 'In: 1/2/2024; In: 1/9/2024' ) );
     functions::reload_database();
     functions::admin_setup();
@@ -171,7 +171,7 @@ subtest 'REQ-069: a pet listed with two open stays is asked about once' => sub {
     reset_app();
 };
 
-subtest 'REQ-022: sorting before printing keeps the pet in the form' => sub {
+subtest 'REQ-021: sorting before printing keeps the pet in the form' => sub {
     select_row( $db, 0 );
     my $pet = $gui::current_entries{'pet name'};
     $db->sort( 1, 2 );
@@ -183,7 +183,7 @@ subtest 'REQ-022: sorting before printing keeps the pet in the form' => sub {
     reset_app();
 };
 
-subtest 'REQ-022: a missing in date does not hide a new stay' => sub {
+subtest 'REQ-021: a missing in date does not hide a new stay' => sub {
     for my $stays ( 'Out: 1/9/24', 'In: 1/1/24; Out: 1/2/24 Out: 1/4/24' ) {
         write_db( row( @owner, 2 => 'Rex', 14 => $stays ) );
         functions::reload_database();
@@ -254,7 +254,7 @@ subtest 'REQ-023: one slip for several pets of one owner' => sub {
     reset_app();
 };
 
-subtest 'REQ-072: a slip for several pets is confirmed' => sub {
+subtest 'REQ-024: a slip for several pets is confirmed' => sub {
     my $text;
     for my $reply ( undef, 'Cancel', 'Print' ) {
         reset_app();
@@ -291,7 +291,7 @@ subtest 'REQ-072: a slip for several pets is confirmed' => sub {
     reset_app();
 };
 
-subtest 'REQ-024: pets of different owners are refused' => sub {
+subtest 'REQ-025: pets of different owners are refused' => sub {
     select_row( $db, 0 );
     $db->selectionSet(2);
     functions::print_entry();
@@ -301,7 +301,7 @@ subtest 'REQ-024: pets of different owners are refused' => sub {
     reset_app();
 };
 
-subtest 'REQ-025, REQ-026: when printing is refused' => sub {
+subtest 'REQ-026, REQ-027: when printing is refused' => sub {
     functions::print_entry();
     is last_title(), 'No Selection', 'nothing selected';
     fill( city => 'New' );
@@ -311,7 +311,7 @@ subtest 'REQ-025, REQ-026: when printing is refused' => sub {
     reset_app();
 };
 
-subtest 'REQ-028: the slip shows text as entered' => sub {
+subtest 'REQ-029: the slip shows text as entered' => sub {
     write_db(
         row(
             0  => 'A<b>',
@@ -331,7 +331,7 @@ subtest 'REQ-028: the slip shows text as entered' => sub {
     reset_app();
 };
 
-subtest 'REQ-027: chosen services are marked' => sub {
+subtest 'REQ-028: chosen services are marked' => sub {
     select_row( $db, 1 );
     functions::print_entry();
     unlike slurp("$ROOT/temp.htm"), qr/GROOM|WALK|PLAYGROUP|insert_/,
@@ -344,7 +344,7 @@ subtest 'REQ-027: chosen services are marked' => sub {
     reset_app();
 };
 
-subtest 'REQ-022: printing from the search results' => sub {
+subtest 'REQ-021: printing from the search results' => sub {
     $gui::search_selection  = 'pet_name';
     $gui::search_entry_text = 'rex';
     functions::search_entries();
@@ -361,7 +361,7 @@ subtest 'REQ-022: printing from the search results' => sub {
     reset_app();
 };
 
-subtest 'REQ-022: printing from the admin list' => sub {
+subtest 'REQ-021: printing from the admin list' => sub {
     write_db( row( @owner, 2 => 'Rex', 14 => 'In: 1/2/24' ),
         $start[1], row( 0 => 'Baker', 1 => 'Bob', 2 => 'Zed' ) );
     functions::reload_database();
@@ -382,7 +382,7 @@ subtest 'REQ-022: printing from the admin list' => sub {
     reset_app();
 };
 
-subtest 'REQ-055: failures reach the user' => sub {
+subtest 'REQ-056: failures reach the user' => sub {
     select_row( $db, 1 );
     rename "$ROOT/gdrive/template.htm", "$ROOT/gdrive/kept" or die $!;
     like caught( \&functions::print_entry ), qr/Unable to open print template/,
