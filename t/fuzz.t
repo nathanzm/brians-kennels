@@ -196,6 +196,7 @@ my %actions = (
         3,
         sub {
             functions::clear_pet_data();
+            return if $form->{'pet name'} ne '';    # cancelled
             my $id = new_id();
             fill( 'pet name' => "P$id", zip => $id );
             functions::save_entry() if rand() < 0.7;
@@ -207,7 +208,7 @@ my %actions = (
     print    => [
         7,
         sub {
-            my ( undef, @ids ) = selected_ids();
+            my ( $shown, @ids ) = selected_ids();
             @meant{ selected_ids() } = ();
             @SYSTEM = ();
             functions::print_entry();
@@ -219,8 +220,8 @@ my %actions = (
                 die "$id is not boarded: $stays{$id}\n"
                   if $in <= $out && $stays{$id} !~ m{In: [\d/]+$};
             }
-            die "the form has another pet than the slip\n"
-              if !grep { $_ eq $form->{zip} } '', @ids;
+            die "the form switched to a pet that isn't on the slip\n"
+              if !grep { $_ eq $form->{zip} } '', $shown, @ids;
         }
     ],
     search => [

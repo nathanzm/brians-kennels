@@ -560,6 +560,64 @@ subtest 'REQ-011: unsaved changes are never dropped silently' => sub {
     clear_shown();
 };
 
+subtest 'REQ-011: a new pet does not silently drop pet details' => sub {
+    my $new_pet = sub { $gui::clear_pet_data_button->invoke };
+    write_db(
+        row(
+            0  => 'Adams',
+            1  => 'Ann',
+            2  => 'Rex',
+            13 => 'Shy',
+            14 => 'In: 1/9/24'
+        )
+    );
+    functions::reload_database();
+    for my $change ( [ rabies => '1/2/2030' ], [ notes => '' ] ) {
+        my ( $field, $value ) = @{$change};
+        answer('Yes');
+        functions::clear_all_fields();
+        clear_shown();
+        select_row( $db, 0 );
+        fill( $field => $value );
+        for my $reply ( undef, 'Cancel' ) {
+            clear_shown();
+            answer($reply);
+            $new_pet->();
+            is last_title(), 'Unsaved Data!', "$field: the user is asked";
+            is $gui::current_entries{$field}, $value, 'cancel keeps the change';
+            is $gui::current_entries{'pet name'}, 'Rex', 'and the pet';
+            is $gui::city_entry->cget('-state'), 'disabled',
+              'which stays locked';
+        }
+        answer('Yes');
+        $new_pet->();
+        is $gui::current_entries{'pet name'}, '',
+          'confirming starts the new pet';
+    }
+    clear_shown();
+    $new_pet->();
+    is scalar( shown() ), 0, 'nothing is asked when no pet was entered yet';
+    fill( 'pet name' => 'Zed' );
+    answer('Cancel');
+    $new_pet->();
+    is $gui::current_entries{'pet name'}, 'Zed', 'one that was is asked about';
+
+    answer('Yes');
+    functions::clear_all_fields();
+    write_db( row( 0 => 'Adams', 1 => 'Ann', 2 => 'Rex' ) );
+    functions::reload_database();
+    select_row( $db, 0 );
+    fill( city => 'Dover' );
+    clear_shown();
+    $new_pet->();
+    is scalar( shown() ), 0,
+      'the owner stays, so changes to it are not asked about';
+    is $gui::current_entries{city}, 'Dover', 'and are kept';
+    write_db(@start);
+    functions::reload_database();
+    clear_shown();
+};
+
 subtest 'REQ-009: new pet for the same owner' => sub {
     select_row( $db, 0 );
     functions::clear_pet_data();

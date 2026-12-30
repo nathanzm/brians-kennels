@@ -43,6 +43,7 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | REQ-009 | `records.t`: new pet for the owner of a boarded one | Unit |
 | REQ-010 | `records.t`: known values are suggested | Unit |
 | REQ-011 | `records.t`: unsaved changes are never dropped silently | Unit |
+| REQ-011 | `records.t`: a new pet does not silently drop pet details | Unit |
 | REQ-011 | `search.t`: unsaved changes stop a search | Unit |
 | REQ-012 | `search.t`: names match from their start, sorted | Unit |
 | REQ-012 | `search.t`: search text is taken literally | Unit |

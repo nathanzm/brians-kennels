@@ -1366,7 +1366,8 @@ sub previous_entry
 #	User presses clear pet data button.
 #
 # Postcondition:
-#	All pet data entries are cleared including history, and can be changed.
+#	All pet data entries are cleared including history, and can be changed,
+#	unless there's unsaved pet data and user wants to cancel.
 #
 # Inputs: 
 #	None.
@@ -1376,6 +1377,20 @@ sub previous_entry
 #
 sub clear_pet_data
 { try {
+
+	# Check if the pet's fields have unsaved changes and if user cancels.
+	# The owner's fields stay, so changes to those aren't lost.
+	unsaved_entries(); # stores the notes text
+	foreach my $field ('pet name', 'breed', 'sex', 'vet', 'color', 'notes',
+		'dob', 'dhlpp', 'rabies', 'bordetella', 'civ', 'fvrp')
+	{
+		my $saved = @form_entry ? $original_selection{$field} : '';
+		next if ($gui::current_entries{$field} // '') eq ($saved // '');
+		
+		my $user_response = $gui::unsaved_data_message->Show();
+		return if not defined $user_response or $user_response eq 'Cancel';
+		last;
+	}
 
 	@form_entry = (); # what's typed next is another pet
 	

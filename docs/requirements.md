@@ -27,7 +27,7 @@ Each row holds one requirement with one keyword, so it can be tested on its own.
 | REQ-003 | The system SHALL add a new entry when the owner and pet aren't in the records yet. | |
 | REQ-004 | The system SHALL update the selected entry in place when it's changed and saved. | |
 | REQ-005 | The system SHALL ask whether to rename the selected entry or add a new one when its owner's or pet's name was changed. | A renamed entry keeps its stays; a new one starts without any. Not asked after the pet's fields were cleared (REQ-009), or when only capital letters change |
-| REQ-006 | The system SHALL refuse to save over an existing pet that isn't the selected entry. | Same owner and pet name, ignoring case and spaces around them |
+| REQ-006 | The system SHALL refuse to save over an existing pet that isn't the selected entry. | Same owner and pet name, ignoring case and spaces around them. Happens when a stored pet is typed in again instead of selected, or another pet is renamed to it. Saving would overwrite its entry and lose its stays, or store it twice |
 | REQ-007 | The system SHOULD tell the user when there's nothing to save. | |
 | REQ-008 | The system SHALL write the records to disk as soon as an entry is saved. | |
 | REQ-009 | The system SHALL let the user clear the pet's fields but keep the owner's, to add another pet of the same owner. | The "New Pet Entry" button. Works for a boarded pet too |
