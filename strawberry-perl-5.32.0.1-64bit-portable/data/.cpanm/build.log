@@ -1,7 +1,0 @@
-cpanm (App::cpanminus) 1.7044 on perl 5.032000 built for MSWin32-x64-multi-thread
-Work directory is C:\Users\natha\Desktop\STRAWB~1.1-6\data/.cpanm/work/1606585527.2420
-You have make C:\Users\natha\Desktop\strawberry-perl-5.32.0.1-64bit-portable\c\bin\gmake.exe
-You have LWP 6.46
-Falling back to Archive::Tar 2.38
-Searching Module::ScanDeps () on cpanmetadb ...
-Module::ScanDeps is up to date. (1.29)
