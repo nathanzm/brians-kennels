@@ -18,7 +18,7 @@ jobs:
   standards:
     uses: nathanzm/.github/.github/workflows/standards.yml@main
   installer:
-    uses: nathanzm/.github/.github/workflows/build.yml@main
+    uses: nathanzm/.github/.github/workflows/build.yml@build-and-release
     with:
       runs-on: windows-2025
       run: tools\ci_installer.bat
