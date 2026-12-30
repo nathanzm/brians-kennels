@@ -95,19 +95,27 @@ qr/ComparePackedVersion\(NewVersion, InstalledVersion\) < 0.*Result := False/s,
       'and stops an older installer';
 };
 
-subtest 'REQ-077: an upgrade is called one' => sub {
-    my $script = join '', @script;
-    like $script,
-qr/ComparePackedVersion\(NewVersion, InstalledVersion\) > 0 then\s+UpgradedVersion := Installed;/,
-      'only when an older version is installed';
+subtest 'REQ-077: an upgrade and a reinstallation are called that' => sub {
+    my $script  = join '', @script;
+    my ($check) = $script =~ /^function InitializeSetup: Boolean;(.*?^end;)/ms;
+    like $check,
+qr/ComparePackedVersion\(NewVersion, InstalledVersion\) > 0 then.*?Action := 'Upgrade';.*?from version ' \+ Installed \+ ' to /s,
+      'an older version is upgraded, and both versions are named';
+    like $check,
+qr/SamePackedVersion\(NewVersion, InstalledVersion\) then.*?Action := 'Reinstall';.*?Version ' \+ Installed \+ ' is already installed/s,
+      'the same version is reinstalled, and named';
     my ($pages) =
       $script =~ /^procedure CurPageChanged\(CurPageID: Integer\);(.*?^end;)/ms;
-    like $pages, qr/UpgradedVersion = '' then\s+Exit;/,
+    like $pages, qr/Action = '' then\s+Exit;/,
       'a new installation keeps the usual texts';
-    like $pages, qr/wpReady:.*from version ' \+ UpgradedVersion \+ ' to /s,
-      'both versions are shown before anything changes';
-    like $pages, qr/wpInstalling:.*wpFinished:.*upgraded/s,
-      'and the pages after that say it too';
+    like $pages, qr/wpReady:.*Action.*wpInstalling:.*Action.*wpFinished:/s,
+      'the page before anything changes says it, and so do those after it';
+};
+
+subtest 'the list of installed programs shows the icon' => sub {
+    my ($icon) =
+      map { /^UninstallDisplayIcon=\{app\}\\media\\(\S+)$/ } @script;
+    ok $icon && -e "$repo/media/$icon", 'which is one of the installed files';
 };
 
 subtest 'REQ-068: the build puts everything the app needs in that Perl' => sub {

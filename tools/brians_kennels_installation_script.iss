@@ -26,6 +26,8 @@ LicenseFile={#SourcePath}\..\license.txt
 OutputDir={#SourcePath}
 OutputBaseFilename=Setup Brian's Kennels
 SetupIconFile={#SourcePath}\..\media\brianskennels.ico
+; For Windows' list of installed programs.
+UninstallDisplayIcon={app}\media\brianskennels.ico
 Compression=lzma
 SolidCompression=yes
 WizardStyle=modern
@@ -73,8 +75,8 @@ Name: "{app}"; Permissions: users-full
 
 [Code]
 var
-  // The older version that this one replaces, or empty.
-  UpgradedVersion: String;
+  // What Setup does to an installed version, or empty when there is none.
+  Action, ReadyText, FinishedText: String;
 
 // An older version must not replace a newer one, whose records it may not be
 // able to read. Installing the same version again repairs it.
@@ -89,7 +91,17 @@ begin
     and StrToVersion('{#MyAppVersion}', NewVersion) then
   begin
     if ComparePackedVersion(NewVersion, InstalledVersion) > 0 then
-      UpgradedVersion := Installed;
+    begin
+      Action := 'Upgrade';
+      ReadyText := 'Click Upgrade to go from version ' + Installed + ' to {#MyAppVersion}.';
+      FinishedText := 'Setup has upgraded the program from version ' + Installed + ' to {#MyAppVersion}.';
+    end;
+    if SamePackedVersion(NewVersion, InstalledVersion) then
+    begin
+      Action := 'Reinstall';
+      ReadyText := 'Version ' + Installed + ' is already installed. Click Reinstall to repair it.';
+      FinishedText := 'Setup has reinstalled version ' + Installed + '.';
+    end;
     if ComparePackedVersion(NewVersion, InstalledVersion) < 0 then
     begin
       SuppressibleMsgBox('Version ' + Installed + ' is already installed. It is newer than this one, {#MyAppVersion}, so nothing was changed.', mbError, MB_OK, IDOK);
@@ -98,25 +110,27 @@ begin
   end;
 end;
 
-// Inno Setup's own texts only speak of installing, so an upgrade replaces them.
+// Inno Setup's own texts only speak of installing, so these replace them when
+// a version is already installed.
 procedure CurPageChanged(CurPageID: Integer);
 begin
-  if UpgradedVersion = '' then
+  if Action = '' then
     Exit;
   case CurPageID of
     wpReady:
       begin
-        WizardForm.PageNameLabel.Caption := 'Ready to Upgrade';
-        WizardForm.PageDescriptionLabel.Caption := 'Setup is now ready to upgrade the program on your computer.';
-        WizardForm.ReadyLabel.Caption := 'Click Upgrade to go from version ' + UpgradedVersion + ' to {#MyAppVersion}. Your records and admin password are kept.';
-        WizardForm.NextButton.Caption := '&Upgrade';
+        WizardForm.PageNameLabel.Caption := 'Ready to ' + Action;
+        WizardForm.PageDescriptionLabel.Caption := 'Setup is now ready to ' + Lowercase(Action) + ' the program on your computer.';
+        WizardForm.ReadyLabel.Caption := ReadyText + ' Your records and admin password are kept.';
+        WizardForm.ReadyLabel.AdjustHeight;
+        WizardForm.NextButton.Caption := '&' + Action;
       end;
     wpInstalling:
       begin
-        WizardForm.PageNameLabel.Caption := 'Upgrading';
-        WizardForm.PageDescriptionLabel.Caption := 'Please wait while Setup upgrades the program on your computer.';
+        WizardForm.PageNameLabel.Caption := Action + ' in Progress';
+        WizardForm.PageDescriptionLabel.Caption := 'Please wait while Setup ' + Lowercase(Action) + 's the program on your computer.';
       end;
     wpFinished:
-      WizardForm.FinishedLabel.Caption := 'Setup has upgraded the program from version ' + UpgradedVersion + ' to {#MyAppVersion}.';
+      WizardForm.FinishedLabel.Caption := FinishedText;
   end;
 end;

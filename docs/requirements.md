@@ -159,4 +159,4 @@ None. One kennel's records are small, and a progress bar shows longer steps.
 | <a name="req-074"></a>REQ-074 | A release tag SHALL create an unpublished release with the installer built from that tag. | For example, `v1.1`. A person does the manual checks with that installer and then publishes the release |
 | <a name="req-075"></a>REQ-075 | A release tag SHALL be refused when it differs from the installer's version. | |
 | <a name="req-076"></a>REQ-076 | A release tag SHALL be refused when its code isn't merged. | So that nothing is released without passing the checks |
-| <a name="req-077"></a>REQ-077 | The installer SHALL say that it upgrades, from which version to which, before it replaces an older version. | |
+| <a name="req-077"></a>REQ-077 | The installer SHALL say whether it upgrades or reinstalls the program, and name the versions, before it replaces an installed version. | |

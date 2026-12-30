@@ -174,5 +174,5 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | [REQ-074](requirements.md#req-074) | `installer.t`: a version tag makes a draft release | Unit |
 | [REQ-075](requirements.md#req-075) | `installer.t`: a version tag makes a draft release | Unit |
 | [REQ-076](requirements.md#req-076) | `installer.t`: a version tag makes a draft release | Unit |
-| [REQ-077](requirements.md#req-077) | `installer.t`: an upgrade is called one | Unit |
+| [REQ-077](requirements.md#req-077) | `installer.t`: an upgrade and a reinstallation are called that | Unit |
 | [REQ-077](requirements.md#req-077) | Manual 3 | Manual |
