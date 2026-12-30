@@ -6,6 +6,8 @@ A Windows desktop program that keeps a kennel's customer and pet records, tracks
 
 Download `Setup Brian's Kennels.exe` from this repository's latest release and run it on 64-bit Windows. Nothing else has to be installed.
 
+The setup isn't signed, so Windows may say "Windows protected your PC". If you downloaded the setup from this repository's releases, select **More info**, then **Run anyway**.
+
 To upgrade, run the newer setup over the old one. Close the program first.
 
 ## Use
@@ -34,4 +36,4 @@ Report vulnerabilities privately to the repository owner.
 
 ## License
 
-See [license.txt](license.txt).
+[MIT](license.txt). It doesn't cover the Brian's Kennels name, logo and pictures.
