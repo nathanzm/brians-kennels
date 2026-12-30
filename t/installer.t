@@ -95,6 +95,21 @@ qr/ComparePackedVersion\(NewVersion, InstalledVersion\) < 0.*Result := False/s,
       'and stops an older installer';
 };
 
+subtest 'REQ-077: an upgrade is called one' => sub {
+    my $script = join '', @script;
+    like $script,
+qr/ComparePackedVersion\(NewVersion, InstalledVersion\) > 0 then\s+UpgradedVersion := Installed;/,
+      'only when an older version is installed';
+    my ($pages) =
+      $script =~ /^procedure CurPageChanged\(CurPageID: Integer\);(.*?^end;)/ms;
+    like $pages, qr/UpgradedVersion = '' then\s+Exit;/,
+      'a new installation keeps the usual texts';
+    like $pages, qr/wpReady:.*from version ' \+ UpgradedVersion \+ ' to /s,
+      'both versions are shown before anything changes';
+    like $pages, qr/wpInstalling:.*wpFinished:.*upgraded/s,
+      'and the pages after that say it too';
+};
+
 subtest 'REQ-068: the build puts everything the app needs in that Perl' => sub {
     my $build  = join '', lines('tools/build_installer.bat');
     my ($perl) = $build =~ /^set PERL_FOLDER=(.*)$/m;

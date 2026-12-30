@@ -13,7 +13,7 @@ Use made-up entries, never real customer data.
 
 - [ ] **Manual 1, start:** install on a computer without Perl and start the program from the Start menu.
 - [ ] **Manual 2, print:** add an entry and print it. The slip opens in the browser with the entry's values.
-- [ ] **Manual 3, upgrade:** install the previous release, add an entry and change the password. Install the new release over it. The entry and the password still work, and `strawberry-perl` is the only Perl folder left.
+- [ ] **Manual 3, upgrade:** install the previous release, add an entry and change the password. Install the new release over it. The setup says that it upgrades, and from which version to which. The entry and the password still work, and `strawberry-perl` is the only Perl folder left.
 - [ ] **Manual 4, uninstall:** uninstall. `gdrive\database.csv` and `gdrive\config` are still there. Install again: the entry is back.
 
 ## Test cases
@@ -174,3 +174,5 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | [REQ-074](requirements.md#req-074) | `installer.t`: a version tag makes a draft release | Unit |
 | [REQ-075](requirements.md#req-075) | `installer.t`: a version tag makes a draft release | Unit |
 | [REQ-076](requirements.md#req-076) | `installer.t`: a version tag makes a draft release | Unit |
+| [REQ-077](requirements.md#req-077) | `installer.t`: an upgrade is called one | Unit |
+| [REQ-077](requirements.md#req-077) | Manual 3 | Manual |

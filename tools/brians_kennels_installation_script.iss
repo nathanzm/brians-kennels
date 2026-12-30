@@ -72,6 +72,10 @@ Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChang
 Name: "{app}"; Permissions: users-full
 
 [Code]
+var
+  // The older version that this one replaces, or empty.
+  UpgradedVersion: String;
+
 // An older version must not replace a newer one, whose records it may not be
 // able to read. Installing the same version again repairs it.
 function InitializeSetup: Boolean;
@@ -82,10 +86,37 @@ begin
   Result := True;
   if RegQueryStringValue(HKA, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{601009C6-A7C7-4537-A35A-56C1BF44600D}_is1', 'DisplayVersion', Installed)
     and StrToVersion(Installed, InstalledVersion)
-    and StrToVersion('{#MyAppVersion}', NewVersion)
-    and (ComparePackedVersion(NewVersion, InstalledVersion) < 0) then
+    and StrToVersion('{#MyAppVersion}', NewVersion) then
   begin
-    SuppressibleMsgBox('Version ' + Installed + ' is already installed. It is newer than this one, {#MyAppVersion}, so nothing was changed.', mbError, MB_OK, IDOK);
-    Result := False;
+    if ComparePackedVersion(NewVersion, InstalledVersion) > 0 then
+      UpgradedVersion := Installed;
+    if ComparePackedVersion(NewVersion, InstalledVersion) < 0 then
+    begin
+      SuppressibleMsgBox('Version ' + Installed + ' is already installed. It is newer than this one, {#MyAppVersion}, so nothing was changed.', mbError, MB_OK, IDOK);
+      Result := False;
+    end;
+  end;
+end;
+
+// Inno Setup's own texts only speak of installing, so an upgrade replaces them.
+procedure CurPageChanged(CurPageID: Integer);
+begin
+  if UpgradedVersion = '' then
+    Exit;
+  case CurPageID of
+    wpReady:
+      begin
+        WizardForm.PageNameLabel.Caption := 'Ready to Upgrade';
+        WizardForm.PageDescriptionLabel.Caption := 'Setup is now ready to upgrade the program on your computer.';
+        WizardForm.ReadyLabel.Caption := 'Click Upgrade to go from version ' + UpgradedVersion + ' to {#MyAppVersion}. Your records and admin password are kept.';
+        WizardForm.NextButton.Caption := '&Upgrade';
+      end;
+    wpInstalling:
+      begin
+        WizardForm.PageNameLabel.Caption := 'Upgrading';
+        WizardForm.PageDescriptionLabel.Caption := 'Please wait while Setup upgrades the program on your computer.';
+      end;
+    wpFinished:
+      WizardForm.FinishedLabel.Caption := 'Setup has upgraded the program from version ' + UpgradedVersion + ' to {#MyAppVersion}.';
   end;
 end;
