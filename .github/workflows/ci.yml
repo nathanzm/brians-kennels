@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   standards:
-    uses: nathanzm/.github/.github/workflows/standards.yml@main
+    uses: nathanzm/.github/.github/workflows/standards.yml@package-list-names
   installer:
     uses: nathanzm/.github/.github/workflows/build.yml@main
     with:
