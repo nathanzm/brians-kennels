@@ -2,8 +2,8 @@
 use strict;
 use warnings;
 
-use FindBin;
-use Test::More;
+use FindBin;       # finds the repo's folders
+use Test::More;    # test functions
 
 my $repo = "$FindBin::Bin/..";
 

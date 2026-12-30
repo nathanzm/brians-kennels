@@ -6,25 +6,24 @@ package functions;
 use strict;
 use warnings;
 
-use gui;
+use gui; # the window whose widgets are used here
 
-use Crypt::PBKDF2;
-use Data::Compare;
-use experimental 'switch';
-use Fcntl ':flock';
-use File::Basename;
-use File::Copy qw(copy move);
-use File::Modified;
-use File::Path 'make_path';
-use FindBin;
-use List::MoreUtils qw(uniq);
-use List::Util qw(first);
-use POSIX 'strftime';
-use Sys::Hostname;
-use Text::CSV;
-use Time::Piece;
-use Tk::Dialog;
-use Try::Tiny; # exception handling
+use Crypt::PBKDF2; # hashes the admin password
+use Data::Compare; # finds unsaved changes in the form
+use experimental 'switch'; # given/when
+use Fcntl ':flock'; # lock for one running program per computer
+use File::Basename; # the database file's name, for its backups
+use File::Copy qw(copy move); # backups, and replacing the database
+use File::Modified; # notices changes to the shared files
+use File::Path 'make_path'; # creates the backup and log folders
+use FindBin; # finds the program's own folder
+use List::MoreUtils qw(uniq); # drops duplicates from lists
+use List::Util qw(first); # finds the first match in a list
+use POSIX 'strftime'; # formats dates and times
+use Sys::Hostname; # this computer's name, for its instance file
+use Text::CSV; # reads and writes the database
+use Time::Piece; # compares dates
+use Tk::Dialog; # message boxes
 
 # Try statements are a slight performance cost
 # and also result in having to change the way 
@@ -36,7 +35,7 @@ use Try::Tiny; # exception handling
 # are set to 'single' mode, but this can still happen
 # with the next/previous buttons. I'm unsure if it's 
 # really because of Try though.
-use Try::Tiny;
+use Try::Tiny; # exception handling
 
 # # # # # # # # #
 #   Constants   #

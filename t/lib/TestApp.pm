@@ -5,14 +5,14 @@ package TestApp;
 use strict;
 use warnings;
 
-use Display;
+use Display;    # virtual display
 
-use Cwd 'abs_path';
-use Exporter 'import';
-use File::Basename 'dirname';
-use File::Path qw(make_path remove_tree);
-use File::Temp 'tempdir';
-use FindBin;
+use Cwd 'abs_path';                          # absolute paths
+use Exporter 'import';                       # shares the functions below
+use File::Basename 'dirname';                # finds the repo from this file
+use File::Path qw(make_path remove_tree);    # creates and removes folders
+use File::Temp 'tempdir';                    # temporary folders
+use FindBin;                                 # finds the repo's folders
 
 our @EXPORT = qw(
   $ROOT @SYSTEM answer shown last_title clear_shown row write_db read_db load_app

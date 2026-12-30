@@ -2,10 +2,10 @@
 use strict;
 use warnings;
 
-use FindBin;
+use FindBin;       # finds the repo's folders
 use lib "$FindBin::Bin/lib";
-use TestApp;
-use Test::More;
+use TestApp;       # the app in a temporary folder
+use Test::More;    # test functions
 
 functions::get_date();
 my $today = $gui::now_date;

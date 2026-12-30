@@ -17,11 +17,11 @@ use strict;
 use warnings;
 
 # all other code expected to be in same dir as main
-use FindBin;
+use FindBin; # finds the program's own folder
 use lib $FindBin::Bin;
 
-use functions;
-use gui;
+use functions; # what the program does
+use gui; # the window
 
 use Try::Tiny; # exception handling
 use Tk; # checking if splashscreen exists

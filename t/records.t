@@ -2,11 +2,11 @@
 use strict;
 use warnings;
 
-use FindBin;
-use Hash::Util qw(lock_hash unlock_hash);
+use FindBin;                                 # finds the repo's folders
+use Hash::Util qw(lock_hash unlock_hash);    # makes the form reject changes
 use lib "$FindBin::Bin/lib";
-use TestApp;
-use Test::More;
+use TestApp;                                 # the app in a temporary folder
+use Test::More;                              # test functions
 
 my @start = (
     row(

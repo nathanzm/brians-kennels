@@ -2,10 +2,10 @@
 use strict;
 use warnings;
 
-use FindBin;
+use FindBin;       # finds the repo's folders
 use lib "$FindBin::Bin/lib";
-use TestApp;
-use Test::More;
+use TestApp;       # the app in a temporary folder
+use Test::More;    # test functions
 
 load_app(
     map { row( 0 => "Name $_", 1 => 'Ann', 2 => 'Rex', 14 => 'In: 1/2/2024' ) }

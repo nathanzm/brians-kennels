@@ -7,7 +7,6 @@ libfile-modified-perl
 liblist-moreutils-perl
 libtext-csv-perl
 libtext-csv-xs-perl
-libtk-perl
-libtk-png-perl
 libtry-tiny-perl
+perl-tk
 xvfb

@@ -6,27 +6,26 @@ package gui;
 use strict;
 use warnings;
 
-use functions;
+use functions; # what the buttons and menus do
 
-use FindBin;
+use FindBin; # finds the program's own folder
 
-use Tk;
-use Tk::ChooseDate;
-use Tk::Dialog;
-use Tk::ErrorDialog;
-use Tk::JBrowseEntry;
-use Tk::LabEntry;
-use Tk::MatchEntry;
-use Tk::Menu;
-use Tk::MListbox;
-use Tk::NumEntry;
-use Tk::NoteBook;
-use Tk::Pane;
-use Tk::PNG;
-use Tk::ProgressBar;
-use Tk::Splash;
-use Tk::StayOnTop;
-use Tk::TextUndo;
+use Tk; # the window
+use Tk::ChooseDate; # date fields with a calendar
+use Tk::Dialog; # message boxes
+use Tk::ErrorDialog; # shows errors from buttons and menus
+use Tk::JBrowseEntry; # drop-down list for the sex
+use Tk::LabEntry; # password fields with a label
+use Tk::MatchEntry; # suggests values while typing
+use Tk::Menu; # menu bar
+use Tk::MListbox; # lists with several columns
+use Tk::NoteBook; # tabs
+use Tk::Pane; # scrolls the search choices
+use Tk::PNG; # loads the splash screen's image
+use Tk::ProgressBar; # progress in the status bar
+use Tk::Splash; # splash screen
+use Tk::StayOnTop; # keeps notes above other windows
+use Tk::TextUndo; # notes field with undo
 
 # The public Tk::MListbox binds row events to a method name it doesn't define.
 { no warnings 'once'; *Tk::MListbox::bindCallback = \&Tk::MListbox::_bindCallback; }

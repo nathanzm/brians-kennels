@@ -2,11 +2,11 @@
 use strict;
 use warnings;
 
-use FindBin;
+use FindBin;        # finds the repo's folders
 use lib "$FindBin::Bin/lib";
-use TestApp;
-use Test::More;
-use Time::Piece;
+use TestApp;        # the app in a temporary folder
+use Test::More;     # test functions
+use Time::Piece;    # dates relative to today
 
 load_app( row( 0 => 'Adams', 1 => 'Ann', 2 => 'Rex' ) );
 functions::get_date();

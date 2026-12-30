@@ -2,14 +2,14 @@
 use strict;
 use warnings;
 
-use Cwd 'abs_path';
-use Fcntl qw(:flock);
-use File::Path 'make_path';
-use File::Temp 'tempdir';
+use Cwd 'abs_path';            # absolute paths
+use Fcntl qw(:flock);          # holds the program's lock
+use File::Path 'make_path';    # creates folders
+use File::Temp 'tempdir';      # temporary folders
 use FindBin;
 use lib "$FindBin::Bin/lib";
-use Display;
-use Test::More;
+use Display;                   # virtual display
+use Test::More;                # test functions
 
 my $repo = abs_path("$FindBin::Bin/..");
 

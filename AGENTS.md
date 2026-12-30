@@ -44,7 +44,7 @@ cover -report text
 - Layout: the program is in `src/`, its tests in `t/`, the installer script in `tools/`. Tests drive the real program and real widgets on a virtual display, in a temporary copy of the app (`t/lib/TestApp.pm`); only dialogs are answered by the test.
 - Run the program with `perl src/main.pl`.
 - **Coverage is 100% statement and branch.** Exclude a line only with Devel::Cover's inline `# uncoverable` comment and a reason. Never lower the floor. Put code that branches in named subs: the coverage tool can't see branches in anonymous subs at a module's top level.
-- Code style: new files follow perltidy's defaults and use spaces. The files in `src/` start with a marker that makes perltidy skip them; keep their tabs and layout. Every sub has a header comment. Text files use LF line endings.
+- Code style: new files follow perltidy's defaults and use spaces. The files in `src/` start with a marker that makes perltidy skip them; keep their tabs and layout. Every sub has a header comment, and every import a short comment that says what it's for. Text files use LF line endings.
 
 ## Build the installer
 On 64-bit Windows 10 or later, in a folder whose path has no spaces, with the 64-bit [Inno Setup 7](https://jrsoftware.org/isinfo.php) installed:
@@ -60,4 +60,5 @@ On 64-bit Windows 10 or later, in a folder whose path has no spaces, with the 64
 ## Contributing
 - Branch from `main` and open a PR. PRs are squash-merged, and the branch is deleted on merge. Releases are tags on `main`.
 - Commits are signed. Never force-push `main` or rewrite published history.
+- Before and after a change, check for dependencies that nothing uses, in the code and in the `requirements-*.txt` lists, and remove them.
 - Add a dependency only when Perl's core modules can't reasonably do the job. List it, and everything it needs, for both systems: in `requirements-cpan.txt` with its hash, or, if Ubuntu has a package, in `requirements-apt.txt` and, unless Strawberry Perl contains it, `requirements-cpan-windows.txt`. Check its license first: permissive licenses (MIT, BSD, Apache-2.0, ISC) and Perl's own terms are fine; anything copyleft-only (GPL, AGPL, LGPL) needs the maintainer's approval.

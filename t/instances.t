@@ -2,11 +2,11 @@
 use strict;
 use warnings;
 
-use FindBin;
+use FindBin;             # finds the repo's folders
 use lib "$FindBin::Bin/lib";
-use TestApp;
-use Fcntl qw(:flock);
-use Test::More;
+use TestApp;             # the app in a temporary folder
+use Fcntl qw(:flock);    # holds the program's lock
+use Test::More;          # test functions
 
 my @start = ( row( 0 => 'Adams', 1 => 'Ann', 2 => 'Rex' ) );
 my @other = ( @start, row( 0 => 'Baker', 1 => 'Bob', 2 => 'Zed' ) );

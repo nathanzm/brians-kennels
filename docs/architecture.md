@@ -52,7 +52,7 @@ One Perl/Tk process per computer. It loads all entries from a CSV file into a li
 
 | Dependency | Why | License |
 |---|---|---|
-| Tk, Tk::PNG, Tk::Splash, Tk::StayOnTop, Tk::NumEntry (Tk-GBARR) | The window and its widgets | Perl |
+| Tk, Tk::Splash, Tk::StayOnTop | The window and its widgets | Perl |
 | Tk::ChooseDate, Tk::JBrowseEntry, Tk::MatchEntry | Date picker, drop-down lists, suggestions while typing | Perl |
 | Tk::MListbox | Lists with several columns | None stated; public on CPAN |
 | Text::CSV | Reads and writes the records | Perl |
