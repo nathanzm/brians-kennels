@@ -1,2 +1,3 @@
-# Text files use LF.
+# Text files use LF, except batch files: Windows can miss a label in one with LF.
 * text=auto eol=lf
+*.bat text eol=crlf

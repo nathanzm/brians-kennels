@@ -14,12 +14,12 @@ my $repo = "$FindBin::Bin/..";
 #   $path (string): a file, relative to the repo
 #
 # Returns:
-#   (list) its lines, without comments
+#   (list) its lines, without comments and Windows line ends
 ##
 sub lines {
     my ($path) = @_;
     open my $fh, '<', "$repo/$path" or die "$path: $!";
-    my @lines = grep { !/^;/ } <$fh>;
+    my @lines = map { s/\r\n/\n/r } grep { !/^;/ } <$fh>;
     close $fh or die "$path: $!";
     return @lines;
 }
@@ -73,6 +73,15 @@ subtest 'REQ-071: an upgrade removes the previous Perl' => sub {
         ),
         'every version of its folder is deleted before the new one is copied'
     );
+};
+
+subtest 'batch files have Windows line ends' => sub {
+    for my $path ( glob "'$repo/*.bat' $repo/tools/*.bat" ) {
+        open my $fh, '<:raw', $path or die "$path: $!";
+        my @bad = grep { !/\r\n\z/ } <$fh>;
+        close $fh or die "$path: $!";
+        is scalar(@bad), 0, "$path, so that Windows finds its labels";
+    }
 };
 
 subtest 'REQ-072: a newer version is not replaced' => sub {

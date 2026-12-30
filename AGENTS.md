@@ -44,7 +44,7 @@ cover -report text
 - Layout: the program is in `src/`, its tests in `t/`, the installer script in `tools/`. Tests drive the real program and real widgets on a virtual display, in a temporary copy of the app (`t/lib/TestApp.pm`); only dialogs are answered by the test.
 - Run the program with `perl src/main.pl`.
 - **Coverage is 100% statement and branch.** Exclude a line only with Devel::Cover's inline `# uncoverable` comment and a reason. Never lower the floor. Put code that branches in named subs: the coverage tool can't see branches in anonymous subs at a module's top level.
-- Code style: new files follow perltidy's defaults and use spaces. The files in `src/` start with a marker that makes perltidy skip them; keep their tabs and layout. Every sub has a header comment, and every import a short comment that says what it's for. Text files use LF line endings.
+- Code style: new files follow perltidy's defaults and use spaces. The files in `src/` start with a marker that makes perltidy skip them; keep their tabs and layout. Every sub has a header comment, and every import a short comment that says what it's for. Text files use LF line endings, except batch files, which use CRLF: with LF, Windows can miss their labels.
 
 ## Release
 1. Set `MyAppVersion` in `tools/brians_kennels_installation_script.iss` and merge it.
