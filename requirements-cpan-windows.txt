@@ -1,5 +1,4 @@
 # CPAN packages Strawberry Perl doesn't have but Ubuntu does, in install order; same format as requirements-cpan.txt, which comes after it. tools/build_installer.bat installs Tk before both.
-53c9db3b93263c88aaa3c4072d819eaded024d7a36b38c0c37737d288d5afa8c  D/DC/DCANTRELL/Data-Compare-1.29.tar.gz
 6b50b1aab6ec6998a017f6403c2735b3bc1e1cf46187bd134d7eb6df3fc45144  N/NE/NEILB/File-Modified-0.10.tar.gz
 23979226b47db204b80eb3358fa49bd27322a239dc109b51bcdebb91548e818e  S/SH/SHLOMIF/Bit-Vector-7.5.tar.gz
 7ce137b2e797b7c0901f3adf1a05a19343356cd1f04676aa1c56a9f624f859ad  S/ST/STBEY/Date-Calc-6.4.tar.gz
