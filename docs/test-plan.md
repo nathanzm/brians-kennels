@@ -92,13 +92,15 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | REQ-036 | `admin.t`: logging out | Unit |
 | REQ-037 | `instances.t`: changes from another computer are loaded | Integration |
 | REQ-038 | `instances.t`: the admin decides | Integration |
-| REQ-039 | `instances.t`: the admin asks the other computer to save | Integration |
+| REQ-039 | `instances.t`: the admin asks another computer to save | Integration |
+| REQ-039 | `instances.t`: the admin asks all other computers | Integration |
 | REQ-040 | `instances.t`: a request saves the database | Integration |
+| REQ-040 | `instances.t`: a request never saves over newer records | Integration |
+| REQ-040 | `instances.t`: a request only writes records that differ | Integration |
 | REQ-041 | `instances.t`: unsaved work is asked about first | Integration |
 | REQ-042 | `instances.t`: one instance per computer | Integration |
 | REQ-042 | `instances.t`: a second start shows the running window | Integration |
 | REQ-042 | `main.t`: a second start on the same computer | Integration |
-| REQ-043 | `instances.t`: at most two computers | Integration |
 
 ### 3. Non-functional requirements
 | Requirement | Test | Kind |

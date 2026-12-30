@@ -131,6 +131,21 @@ sub reply {
 #                                   Actions                                    #
 ################################################################################
 
+##
+# add_elsewhere
+#
+# Adds an entry on another computer.
+#
+# Returns:
+#   (int) its ID
+##
+sub add_elsewhere {
+    my $id = new_id();
+    write_db( read_db(),
+        row( 0 => 'Other', 1 => "F$id", 2 => "P$id", $ID => $id ) );
+    return $id;
+}
+
 # Name => how often it's picked, and what it does.
 my %actions = (
     select => [
@@ -230,12 +245,15 @@ my %actions = (
         }
     ],
     'save all'       => [ 1, \&functions::save_database ],
-    'other computer' => [
+    'other computer' => [ 2, \&add_elsewhere ],
+    'save request'   => [
         2,
         sub {
-            my $id = new_id();
-            write_db( read_db(),
-                row( 0 => 'Other', 1 => "F$id", 2 => "P$id", $ID => $id ) );
+            my $new = rand() < 0.5 && add_elsewhere();
+            spew( functions::INSTANCE_FILE, 'SAVE_REQUEST' );
+            functions::monitor_instance();
+            die "the request overwrote $new\n"
+              if $new && !grep { $_->[$ID] == $new } read_db();
         }
     ],
 );
@@ -353,6 +371,7 @@ sub session {
         $done = 1;
         $gui::mw->update;
         functions::monitor_database();
+        functions::monitor_instance();
         my @bad = problems() or next;
         return "seed $seed, step $step:", @bad, 'after:',
           @trace[ ( @trace > 20 ? -20 : -@trace ) .. -1 ];
@@ -367,10 +386,10 @@ sub session {
 subtest 'REQ-001, REQ-068: random actions never damage the records' => sub {
     no warnings 'redefine';
 
-    # The monitor is called after every action instead of every two seconds.
+    # The monitors are called after every action instead of every two seconds.
     my $after = Tk::Widget->can('after');
     local *Tk::Widget::after = sub {
-        return if ref $_[2] && $_[2] == \&functions::monitor_database;
+        return if $_[1] eq functions::REPEAT_MILLISECONDS;
         goto &{$after};
     };
     $gui::mw->deiconify;

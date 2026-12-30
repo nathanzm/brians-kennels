@@ -1,4 +1,4 @@
-# instances.t: two computers sharing one database, and the single-instance check.
+# instances.t: computers sharing one database, and the single-instance check.
 use strict;
 use warnings;
 
@@ -13,6 +13,7 @@ my @other = ( @start, row( 0 => 'Baker', 1 => 'Bob', 2 => 'Zed' ) );
 load_app(@start);
 my $mine   = functions::INSTANCE_FILE;
 my $theirs = "$ROOT/gdrive/running_other.instance";
+my $third  = "$ROOT/gdrive/running_third.instance";
 
 # Each check schedules the next one; count those instead of waiting for them.
 my $scheduled = 0;
@@ -139,6 +140,49 @@ subtest 'REQ-040: a request saves the database' => sub {
       'until they close the note';
 };
 
+subtest 'REQ-040: a request never saves over newer records' => sub {
+    write_db(@other);
+    spew( $mine, 'SAVE_REQUEST' );
+    ok repeats( \&functions::monitor_instance ), 'checking goes on';
+    is scalar( read_db() ), 2,              'the newer records stay';
+    is slurp($mine),        'SAVE_REQUEST', 'and the request waits';
+    functions::monitor_database();
+    functions::monitor_instance();
+    is scalar( read_db() ), 2,       'until they are loaded';
+    is slurp($mine),        'SAVED', 'then it is answered';
+
+    fill( 'last name' => 'New' );
+    spew( $mine, 'SAVE_REQUEST' );
+    functions::monitor_instance();
+    answer('Yes');
+    functions::clear_all_fields();
+    write_db(@start);
+    functions::monitor_instance();
+    is scalar( read_db() ), 1,         'the same after unsaved work';
+    is slurp($mine),        'UNSAVED', 'where the admin waits longer';
+    functions::monitor_database();
+    functions::monitor_instance();
+    is slurp($mine), 'SAVED', 'and then gets the answer';
+};
+
+subtest 'REQ-040: a request only writes records that differ' => sub {
+    write_db( reverse @other );
+    functions::monitor_database();
+    my $before = slurp("$ROOT/gdrive/database.csv");
+    $gui::database_entries_listbox->sort( 0, 0 );
+    spew( $mine, 'SAVE_REQUEST' );
+    functions::monitor_instance();
+    is slurp($mine), 'SAVED', 'the request is answered';
+    is slurp("$ROOT/gdrive/database.csv"), $before,
+      'but another order alone makes nobody reload';
+
+    $gui::database_entries_listbox->delete(0);
+    spew( $mine, 'SAVE_REQUEST' );
+    functions::monitor_instance();
+    is scalar( read_db() ), 1, 'records that are not on disk yet are saved';
+    clear_shown();
+};
+
 subtest 'REQ-041: unsaved work is asked about first' => sub {
     clear_shown();
     fill( 'last name' => 'New' );
@@ -181,19 +225,20 @@ subtest 'REQ-057: losing the marker file offers a retry' => sub {
 
     # The marker can vanish between the check and the read.
     no warnings 'redefine';
-    local *File::Modified::changed = sub { unlink $mine; return 1 };
-    answer('Retry');
-    ok repeats( \&functions::monitor_instance ),
-      'a marker that vanishes is an error too';
+    {
+        local *File::Modified::changed = sub { unlink $mine; return 1 };
+        answer('Retry');
+        ok repeats( \&functions::monitor_instance ),
+          'a marker that vanishes is an error too';
+    }
     for my $case ( [ 'SAVE_REQUEST', 1 ], [ 'SAVE_REQUEST', 0 ],
         [ 'UNSAVED', 0 ] )
     {
         my ( $request, $unsaved ) = @{$case};
         spew( $mine, $request );
-        local *File::Modified::changed = sub { 1 };
         local *functions::unsaved_entries =
           sub { unlink $mine; mkdir $mine; return $unsaved };
-        local *functions::save_database = sub { };
+        local *functions::save_changed_database = sub { };
         clear_shown();
         answer('Retry');
         functions::monitor_instance();
@@ -209,7 +254,7 @@ subtest 'REQ-057: losing the marker file offers a retry' => sub {
 #                            Asking for a save                                 #
 ################################################################################
 
-subtest 'REQ-039: the admin asks the other computer to save' => sub {
+subtest 'REQ-039: the admin asks another computer to save' => sub {
     for my $reply ( undef, 'Cancel' ) {
         answer($reply);
         functions::admin_request_save();
@@ -232,26 +277,45 @@ subtest 'REQ-039: the admin asks the other computer to save' => sub {
         my ( $response, $text ) = @{$case};
         local $SIG{__WARN__} = sub { };
         spew( $theirs, $response );
-        ok repeats( \&functions::monitor_requestee ),
+        ok repeats( \&functions::monitor_requestees ),
           "$response: waiting goes on";
         like $label->cget('-text'), $text, 'and the admin is told';
     }
     spew( $theirs, 'SAVED' );
     clear_shown();
-    ok !repeats( \&functions::monitor_requestee ), 'a save ends the wait';
+    ok !repeats( \&functions::monitor_requestees ), 'a save ends the wait';
     is last_title(), 'Save Request Successful!', 'the admin is told';
 
     functions::admin_request_save();
     find_button( $gui::admin_requests_notification, 'Cancel' )->invoke;
-    ok !repeats( \&functions::monitor_requestee ),
+    ok !repeats( \&functions::monitor_requestees ),
       'the admin can also stop waiting';
 };
 
-subtest 'REQ-043: at most two computers' => sub {
-    spew( "$ROOT/gdrive/running_third.instance", '' );
-    like caught( \&functions::admin_request_save ),
-      qr/only handle 2 instances/, 'a third is refused';
-    unlink "$ROOT/gdrive/running_third.instance";
+subtest 'REQ-039: the admin asks all other computers' => sub {
+    spew( $third, '' );
+    clear_shown();
+    ok repeats( \&functions::admin_request_save ), 'the answers are awaited';
+    is slurp($_), 'SAVE_REQUEST', 'each computer gets the request'
+      for $theirs, $third;
+    spew( $third, 'SAVED' );
+    ok repeats( \&functions::monitor_requestees ),
+      'one answer does not end the wait';
+    is scalar( shown() ), 0, 'or tell the admin that it is done';
+    spew( $theirs, 'UNSAVED' );
+    ok repeats( \&functions::monitor_requestees ), 'unsaved work neither';
+    spew( $theirs, 'SAVED' );
+    ok !repeats( \&functions::monitor_requestees ), 'the last answer does';
+    is last_title(), 'Save Request Successful!', 'and the admin is told';
+
+    functions::admin_request_save();
+    find_button( $gui::admin_requests_notification, 'Cancel' )->invoke;
+    functions::monitor_requestees();
+    unlink $third;
+    functions::admin_request_save();
+    spew( $theirs, 'SAVED' );
+    ok !repeats( \&functions::monitor_requestees ),
+      'a computer from a cancelled request is not waited for';
 };
 
 subtest 'REQ-055: failures reach the user' => sub {
@@ -259,7 +323,7 @@ subtest 'REQ-055: failures reach the user' => sub {
     {
         no warnings 'redefine';
         local *File::Modified::changed = sub { unlink $theirs; return 1 };
-        like caught( \&functions::monitor_requestee ),
+        like caught( \&functions::monitor_requestees ),
           qr/Unable to open for reading/, 'an answer that vanishes';
     }
     like no_file( $theirs, \&functions::admin_request_save ),

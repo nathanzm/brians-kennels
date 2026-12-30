@@ -112,8 +112,7 @@ use constant REPEAT_MILLISECONDS => 2000;
 my $monitored_database; # set once database is initialized
 my $monitored_instance; # set once monitoring begins
 my $lock; # handle of the lock file; closing it would unlock it
-my $instance_requestee_file; # requestee instance file found
-my $monitored_instance_requestee; # requestee instance to monitor
+my %monitored_requestees; # monitoring of each instance file whose answer is awaited
 
 my $cancel_search = 0; # cancel search if clear button is pressed
 
@@ -955,13 +954,15 @@ try {
 				# Don't update the monitoring here; we want to keep checking
 				# while waiting for user to save.
 			}
-			else # no unsaved data; just save
+			# No unsaved data; just save. Newer records on disk are loaded first,
+			# because saving would replace them.
+			elsif (not $monitored_database->changed)
 			{
 				# alert the user with notification window
 				$gui::admin_notification->deiconify;
 				$gui::admin_notification->raise;
 				
-				save_database(); # save the database
+				save_changed_database(); # save the database
 
 				open (my $fh, '>', INSTANCE_FILE)
 					or die "Unable to write to instance file " . INSTANCE_FILE . ": $!\n" .
@@ -984,7 +985,7 @@ try {
 		{
 			print "Waiting for user to save.\n";
 			# now keep checking if the unsaved entries were saved
-			if (unsaved_entries() == 0) # no unsaved anymore
+			if (unsaved_entries() == 0 and not $monitored_database->changed) # no unsaved anymore
 			{
 				print "Unsaved data resolve by user per request!\n";
 				
@@ -992,7 +993,7 @@ try {
 				$gui::admin_notification->deiconify;
 				$gui::admin_notification->raise;
 				
-				save_database(); # save database 
+				save_changed_database(); # save database 
 
 				open (my $fh, '>', INSTANCE_FILE)
 					or die "Unable to write to instance file " . INSTANCE_FILE . ": $!\n" .
@@ -2739,6 +2740,35 @@ catch # print to log and re-raise die
 	};
 } # end of save_database
 
+# save_changed_database
+#
+# Description:
+#	Saves the database only if the file has other entries than the program.
+#	Their order doesn't count: writing the same entries in another order
+#	would make all other computers reload, which drops unsaved entries.
+#
+# Precondition:
+#	The file hasn't changed since it was last read or saved.
+#
+# Postcondition:
+#	The file has the same entries as the program.
+#
+# Inputs: 
+#	None.
+#
+# Outputs:
+#	None.
+#
+sub save_changed_database
+{
+	my $listbox = $gui::database_entries_listbox;
+	my @rows = map {[$listbox->getRow($_)]} 0 .. $listbox->index('end') - 1;
+	my ($on_screen, $on_disk) = map {join ("\n", sort map {join ("\t", @{$_})} @{$_})}
+		\@rows, [read_database()];
+	
+	save_database() if $on_screen ne $on_disk;
+} # end save_changed_database
+
 #
 # set_sub_data
 #
@@ -4042,18 +4072,17 @@ sub admin_set_out
 
 } catch {die "Error occurred in admin_set_out: $_\n";};}
 
-# monitor_requestee
+# monitor_requestees
 #
 # Description:
-#	Recurively checks found instance requestee file for changes and alerts 
-#	user based on the responses.
+#	Recurively checks the instance files of all asked computers for changes
+#	and alerts user based on the responses.
 #
 # Precondition:
-#	The requestee instance file has been set for monitoring as well
-#	as the path to the file.
+#	The instance files have been set for monitoring.
 #
 # Postcondition:
-#	If the save requested is completed, the user is alerted and
+#	If all computers have saved, the user is alerted and
 #	the monitor_database will take over and load the changes.
 #	Otherwise the user can cancel at anytime.
 #
@@ -4063,18 +4092,21 @@ sub admin_set_out
 # Outputs:
 #	None.
 #
-sub monitor_requestee
+sub monitor_requestees
 { try {
 	
 	print "Monitoring for requests.\n";
-	if ($monitored_instance_requestee->changed)
+	foreach my $requestee_file (sort keys %monitored_requestees)
 	{
-		print "Instance requestee file change detected. Getting response.\n";
-		open (my $fh, '<', $instance_requestee_file)
-			or die "Unable to open for reading $instance_requestee_file: $!\n" .
+		next if not $monitored_requestees{$requestee_file}->changed;
+		
+		print "Change of $requestee_file detected. Getting response.\n";
+		open (my $fh, '<', $requestee_file)
+			or die "Unable to open for reading $requestee_file: $!\n" .
 				   "Please check if this file is being used by another program.\n";
 		my $response = <$fh>;
 		close ($fh);
+		$monitored_requestees{$requestee_file}->update;
 	
 		if ($response eq 'UNSAVED')
 		{
@@ -4086,29 +4118,11 @@ sub monitor_requestee
 				-text => 'Detected unsaved work! Prompting user to save. Waiting...');
 			$gui::admin_requests_notification->deiconify;
 			$gui::admin_requests_notification->raise;
-			$monitored_instance_requestee->update;
 		}
 		elsif ($response eq 'SAVED')
 		{
-			# save response received; withdraw window
-			$gui::admin_requests_notification->withdraw();
-			
-			print "SAVE response received!\n";
-			my $success_confirmation = $gui::mw->Dialog(
-				-font => 'entries_font',
-				-title => 'Save Request Successful!',
-				-text => "You will be prompted to load changes momentarily.",
-				-buttons => ['Ok'],
-				-default_button => 'Ok',
-				-bitmap => 'info');
-			$success_confirmation->iconimage($gui::icon);
-			$success_confirmation->Show();
-			
-			# from here we leave this function and the monitor_database
-			# will take care of the rest.
-			
-			$monitored_instance_requestee->update;
-			$cancel_admin_request = 1;
+			print "SAVED response received!\n";
+			delete $monitored_requestees{$requestee_file};
 		}
 		else
 		{
@@ -4119,32 +4133,51 @@ sub monitor_requestee
 				-text => "Detected invalid response:\n$response");
 			$gui::admin_requests_notification->deiconify;
 			$gui::admin_requests_notification->raise;
-			$monitored_instance_requestee->update;
 		}
-	} # no changes to requestee instance file; check again
+	}
+	
+	if (not %monitored_requestees) # everyone has saved
+	{
+		# withdraw window
+		$gui::admin_requests_notification->withdraw();
+		
+		my $success_confirmation = $gui::mw->Dialog(
+			-font => 'entries_font',
+			-title => 'Save Request Successful!',
+			-text => "You will be prompted to load changes, if there are any.",
+			-buttons => ['Ok'],
+			-default_button => 'Ok',
+			-bitmap => 'info');
+		$success_confirmation->iconimage($gui::icon);
+		$success_confirmation->Show();
+		
+		# from here we leave this function and the monitor_database
+		# will take care of the rest.
+		
+		$cancel_admin_request = 1;
+	}
 	
 	# check for cancelling and repeat if desired
-	$gui::mw->after(REPEAT_MILLISECONDS, \&monitor_requestee) if (not $cancel_admin_request);
+	$gui::mw->after(REPEAT_MILLISECONDS, \&monitor_requestees) if (not $cancel_admin_request);
 	$gui::admin_requests_notification->withdraw() if ($cancel_admin_request);
-	$instance_requestee_file = undef if ($cancel_admin_request);
 	
 }
 catch
 {
 	$gui::admin_requests_notification->withdraw();
-	die "Error occurred in monitor_requestee: $_\n";
-};} # end of monitor_requestee
+	die "Error occurred in monitor_requestees: $_\n";
+};} # end of monitor_requestees
 
 # admin_request_save
 #
 # Description:
-#	Checks for other running instances and requests saves from them.
+#	Checks for other running instances and requests saves from all of them.
 #
 # Precondition:
 #	None.
 #
 # Postcondition:
-#	The database is saved in other running instance of program
+#	The database is saved in all other running instances of program
 #	and then loaded into the current one the admin is running.
 #
 # Inputs: 
@@ -4164,20 +4197,13 @@ try {
 	my @instance_files = grep /^running_.*\.instance$/, readdir ($dh);
 	closedir ($dh);
 	
-	# do not handle more than one other instance
-	if (scalar @instance_files > 2)
-	{
-		die ("This program can only handle 2 instances running. " .
-			"There were " . scalar @instance_files . " found!\n");
-	}
-	
 	# prepend paths
 	@instance_files = map { GDRIVE_DIR . '/' . $_ } @instance_files;
 	
-	# get the other current instance
-	$instance_requestee_file = first { $_ ne INSTANCE_FILE } @instance_files;
+	# get the other current instances
+	my @requestee_files = grep { $_ ne INSTANCE_FILE } @instance_files;
 
-	if (not defined $instance_requestee_file) # no other instances
+	if (not @requestee_files) # no other instances
 	{
 		print "No other current instances detected.\n";
 		my $no_instances_dialog = $gui::mw->Dialog(
@@ -4199,27 +4225,31 @@ try {
 	}
 	else
 	{
-		print "Other current instance detected: $instance_requestee_file\n";
+		print "Other current instances detected: @requestee_files\n";
 		
-		open (my $fh, '>', $instance_requestee_file)
-			or die "Unable to write to requestee instance file " . $instance_requestee_file . ": $!\n" .
-				   "Please check if this file is being used by another program.\n";
+		%monitored_requestees = (); # forget a cancelled request
+		foreach my $requestee_file (@requestee_files)
+		{
+			open (my $fh, '>', $requestee_file)
+				or die "Unable to write to requestee instance file " . $requestee_file . ": $!\n" .
+					   "Please check if this file is being used by another program.\n";
+			print $fh 'SAVE_REQUEST';
+			close $fh;
+			
+			# now monitor the requestee file
+			$monitored_requestees{$requestee_file} = File::Modified->new (files=>[$requestee_file]);
+		}
 		
 		print "Admin requested save!\n";
 		
 		$gui::admin_requests_notification_label->configure(
-			-text => 'Requesting save from other user...');
+			-text => 'Requesting save from all other users...');
 		
 		# alert the admin with notification window
 		$gui::admin_requests_notification->deiconify;
 		$gui::admin_requests_notification->raise;
 		
-		print $fh 'SAVE_REQUEST';
-		close $fh;
-		
-		# now monitor the requestee file
-		$monitored_instance_requestee = File::Modified->new (files=>[$instance_requestee_file]);
-		monitor_requestee();
+		monitor_requestees();
 	}
 
 }

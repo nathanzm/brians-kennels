@@ -12,8 +12,8 @@ Each row holds one requirement with one keyword, so it can be tested on its own.
   - A **stay** has an in date and, once the pet has left, an out date. A pet whose latest stay has no out date is **boarded**.
   - A **slip** is the printed page that goes with a boarded pet.
   - The **records** are all entries together, stored on disk.
-  - Two computers **share** records when a file-syncing program keeps their data folders the same.
-- **Out of scope:** billing, reservations, more than two computers, syncing the files itself, and encrypting the records.
+  - Two computers or more **share** records when a file-syncing program keeps their data folders the same.
+- **Out of scope:** billing, reservations, syncing the files itself, and encrypting the records.
 
 ## 2. Functional requirements
 
@@ -86,18 +86,18 @@ Each row holds one requirement with one keyword, so it can be tested on its own.
 | REQ-035 | The system SHALL change the admin password only when the new one is entered the same way twice. | It can't be empty |
 | REQ-036 | The system SHALL close the admin features when the admin logs out. | |
 
-### 2.6 Two computers
+### 2.6 Several computers
 *As the admin, I want to work on the same records as the front desk, so that we don't undo each other's changes.*
 
 | ID | Requirement | Notes |
 |---|---|---|
-| REQ-037 | The system SHALL load records changed by the other computer and tell staff about it. | Checked every 2 seconds |
-| REQ-038 | The system SHALL let the admin choose whether to load records changed by the other computer. | |
-| REQ-039 | The system SHALL let the admin ask the other computer to save. | |
-| REQ-040 | The system SHALL save the records when the other computer asks and there are no unsaved changes. | |
-| REQ-041 | The system SHALL ask the user to finish unsaved changes when the other computer asks for a save. | It then saves |
+| REQ-037 | The system SHALL load records changed by another computer and tell staff about it. | Checked every 2 seconds |
+| REQ-038 | The system SHALL let the admin choose whether to load records changed by another computer. | |
+| REQ-039 | The system SHALL let the admin ask all other computers to save. | |
+| REQ-040 | The system SHALL save the records when another computer asks and there are no unsaved changes. | Loads newer records first. Leaves the file alone when it already holds the same entries |
+| REQ-041 | The system SHALL ask the user to finish unsaved changes when another computer asks for a save. | It then saves |
 | REQ-042 | The system SHALL refuse to run twice at once on the same computer. | It shows the window of the one that's running |
-| REQ-043 | The system SHALL refuse to ask for a save when more than two computers share the records. | |
+| REQ-043 | Removed | |
 
 ## 3. Non-functional requirements
 
@@ -136,7 +136,7 @@ The records and logs hold customers' names, addresses and phone numbers. They're
 | REQ-059 | The system SHALL NOT close while it's saving. | |
 | REQ-066 | The system SHALL keep the previous records until the new ones are completely written. | A crash or a full disk during a save loses only the change being saved |
 | REQ-067 | The system SHALL leave out empty rows when it loads the records. | Only commas, or only in and out dates. Spreadsheet programs add the former |
-| REQ-068 | The system SHALL finish an action before it handles the next click or loads changes from the other computer. | A running search can still be cancelled |
+| REQ-068 | The system SHALL finish an action before it handles the next click or loads changes from another computer. | A running search can still be cancelled |
 
 ### 3.5 Performance
 None. One kennel's records are small, and a progress bar shows longer steps.

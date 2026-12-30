@@ -1,7 +1,7 @@
 # Architecture
 
 ## Overview
-One Perl/Tk process per computer. It loads all entries from a CSV file into a list widget, which is the in-memory copy of the records, and writes the whole list back on every save. Two computers share records through a folder that a separate file-syncing program keeps the same on both. On Windows, an installer delivers the program with its own copy of Perl.
+One Perl/Tk process per computer. It loads all entries from a CSV file into a list widget, which is the in-memory copy of the records, and writes the whole list back on every save. Several computers can share records through a folder that a separate file-syncing program keeps the same on all of them. On Windows, an installer delivers the program with its own copy of Perl.
 
 ## Components
 | Component | Responsibility |
@@ -12,7 +12,7 @@ One Perl/Tk process per computer. It loads all entries from a CSV file into a li
 | `gdrive/database.csv` | The records: a header and one row per pet |
 | `gdrive/config` | The hash of the admin password |
 | `gdrive/template.htm` | The slip, with placeholders for the entry's values |
-| `gdrive/running_<host>.instance` | Tells the other computer that the program runs, and is the mailbox for save requests |
+| `gdrive/running_<host>.instance` | Tells the other computers that the program runs, and is the mailbox for save requests |
 | `backup/`, `log/` | Earlier copies of the records, and one log per run |
 | `database.new` | The new records while they're being written |
 | `running.lock` | Locked while the program runs, so that a second start on the same computer is noticed |
@@ -25,13 +25,13 @@ One Perl/Tk process per computer. It loads all entries from a CSV file into a li
 1. **Start:** `main.pl` sends all output to a new log, creates the marker file, checks the CSV's columns and fills the list.
 2. **Save:** the form's values go into the list. The current CSV is copied to `backup/`. The list is written to `database.new`, which replaces the CSV once it's complete, so a crash can't leave half of the records.
 3. **Print:** the entry gets a new in date and is saved. Its values replace the template's placeholders in `temp.htm`, which Windows opens in the default browser.
-4. **Share:** every two seconds the program checks whether the CSV or its marker file changed. A changed CSV is reloaded. The admin's program writes a save request into the other computer's marker file, and that program saves and answers there.
+4. **Share:** every two seconds the program checks whether the CSV or its marker file changed. A changed CSV is reloaded. The admin's program writes a save request into the marker file of every other computer. Each of those programs loads newer records if there are any, saves only entries that aren't on disk yet, and answers in its marker file.
 
 ## Trust boundaries and threat model
 | Boundary | Untrusted input | Threats | Mitigation |
 |---|---|---|---|
 | Form | Text typed by staff | Changes or deletions by accident | Boarded pets are locked (REQ-021), deletion and check-out need the admin password (REQ-029) and a confirmation (REQ-033), every save keeps a copy (REQ-052) |
-| Shared folder | CSV and marker files written by the other computer or the syncing program | A damaged or foreign file replaces the records | Columns and CSV syntax are checked before loading (REQ-046), unknown requests are ignored, copies are kept (REQ-052) |
+| Shared folder | CSV and marker files written by other computers or the syncing program | A damaged or foreign file replaces the records | Columns and CSV syntax are checked before loading (REQ-046), unknown requests are ignored, copies are kept (REQ-052) |
 | Slip | Entry text placed in an HTML page | Text with HTML tags is run by the browser or garbles the slip | Entry text is encoded before it's placed in the page (REQ-028) |
 | Computer | Anyone who can use it | Reading or changing the records, or replacing the password hash | Outside the program: Windows accounts and disk encryption. The password is stored only as a salted hash (REQ-044) and never logged (REQ-051) |
 | Installation folder | Any Windows user of the computer | Changing the program that others run | Accepted: every user may write there, because the program keeps its records in its own folder. Install it only where all users are trusted |
