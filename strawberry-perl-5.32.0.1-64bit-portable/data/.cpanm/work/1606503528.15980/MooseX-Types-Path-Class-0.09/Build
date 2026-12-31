@@ -1,4 +1,0 @@
-#!perl
-
-use Module::Build::Tiny;
-Build();
