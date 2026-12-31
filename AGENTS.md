@@ -14,7 +14,7 @@ Keep these current in the same change as the code. Write them in the present ten
 - **Security first, then privacy.** Validate all input at trust boundaries, use least privilege, no secrets in the repo, and keep dependencies to a minimum. If a change would weaken security or privacy, stop and raise it.
 - **Never commit or open real customer data.** `gdrive/customer_database.csv`, `backup/` and `log/` may hold it. `gdrive/database.csv` stays empty except for its header.
 - **Simplicity first.** The least code that meets the requirements: no speculative features, layers or configuration.
-- **Change `src/` as little as possible.** It's working, hand-formatted code in its author's own layout. Fix what needs fixing and leave the rest.
+- **Change `src/` as little as possible.** It's working code. Fix what needs fixing and leave the rest.
 - **Requirements drive tests.** Each requirement has tests that cite its `REQ-` ID. Tests check behavior, not implementation details.
 
 ## Develop
@@ -33,7 +33,7 @@ done
 Then format, lint and test:
 
 ```sh
-perltidy -b -bext=/ t/*.t t/lib/*.pm
+perltidy -b -bext=/ src/*.p[lm] t/*.t t/lib/*.pm
 perlcritic --gentle --quiet src t
 PERL5OPT='-MDevel::Cover=-silent,1,-select,^src/,-ignore,.,-coverage,statement,branch,condition' \
     prove -r t
@@ -44,7 +44,7 @@ cover -report text
 - Layout: the program is in `src/`, its tests in `t/`, the installer script in `tools/`. Tests drive the real program and real widgets on a virtual display, in a temporary copy of the app (`t/lib/TestApp.pm`); only dialogs are answered by the test.
 - Run the program with `perl src/main.pl`.
 - **Coverage is 100% statement and branch.** Exclude a line only with Devel::Cover's inline `# uncoverable` comment and a reason. Never lower the floor. Put code that branches in named subs: the coverage tool can't see branches in anonymous subs at a module's top level.
-- Code style: new files follow perltidy's defaults and use spaces. The files in `src/` start with a marker that makes perltidy skip them; keep their tabs and layout. Every sub has a header comment, and every import a short comment that says what it's for. Text files use LF line endings, except batch files, which use CRLF: with LF, Windows can miss their labels.
+- Code style: perltidy's defaults, with spaces. Split long strings and comments, because perltidy moves those that pass column 80 to the left. Every sub has a header comment, and every import a short comment that says what it's for. Text files use LF line endings, except batch files, which use CRLF: with LF, Windows can miss their labels.
 
 ## Release
 1. Set `MyAppVersion` in `tools/brians_kennels_installation_script.iss` and merge it.
