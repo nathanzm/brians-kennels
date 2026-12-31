@@ -672,47 +672,6 @@ subtest 'REQ-055, REQ-065, REQ-068, REQ-078: a new installation works' =>
     }
   );
 
-
-# DEBUG
-{
-    my $exp = "$ENV{SystemRoot}/explorer.exe";
-    print "\nDEBUG\n";
-    spawn( $exp, backslashes($tmp) );
-    sleep 10;
-    mkdir "$app/support";
-    write_file( "$app/support/new.cms", 'x' );
-    my $new = backslashes("$app/support/new.cms");
-    my $old = backslashes("$app/src/main.pl");
-    my $n   = 0;
-    for my $case (
-        [ 'new quoted',       $new, 0 ], [ 'new quoted again', $new, 0 ],
-        [ 'new space',        $new, 1 ], [ 'new space again',  $new, 1 ],
-        [ 'new quoted 3',     $new, 0 ], [ 'old quoted',       $old, 0 ],
-        [ 'old quoted again', $old, 0 ], [ 'old space',        $old, 1 ],
-        [ 'old quoted 3',     $old, 0 ], [ 'new hidden',       $new, 2 ],
-        [ 'new shown',        $new, 3 ], [ 'new shown + mail', $new, 4 ],
-        [ 'new quoted 4',     $new, 0 ],
-      )
-    {
-        my ( $name, $path, $how ) = @{$case};
-        Win32::SetChildShowWindow( $how == 2 ? 0 : 1 ) if $how >= 2;
-        spawn( $exp, $how == 1 ? ( '/select,', $path ) : qq{/select,"$path"} );
-        spawn( "$system/rundll32.exe", 'url.dll,FileProtocolHandler', 'mailto:a@example.com' ) if $how == 4;
-        Win32::SetChildShowWindow();
-        for my $wait ( 2, 4, 6 ) {
-            sleep $wait;
-            print "$name +$wait: ", join( ' | ', map { ( $_->{address} =~ s{.*/}{}r ) . ' -> ' . ( $_->{file} =~ s{.*/}{}r ) } folders() ), "\n";
-        }
-        for my $f ( folders() ) { $f->{window}->Quit if $f->{address} =~ m{/(?:support|src)\z} }
-        sleep 3;
-    }
-    run( 30, "$system/taskkill.exe", qw(/f /im OpenWith.exe) );
-    $_->{window}->Quit for folders();
-    remove_tree("$app/support");
-    print "END DEBUG\n";
-}
-# END DEBUG
-
 subtest 'REQ-044: a second start shows the running program' => checked(
     sub {
         my $log = inside('nothing');
@@ -774,23 +733,28 @@ subtest 'REQ-092, REQ-098, REQ-100, REQ-104: a support file is made' =>
           ),
           0, 'a test key replaces the real one';
 
-        # For an administrator, Explorer only selects a file if one of its
-        # windows is already open. Even then it can miss it.
-        spawn( "$ENV{SystemRoot}/explorer.exe", backslashes($tmp) );
+        # Explorer misses the selection the first time that it shows a folder,
+        # so it shows this one before.
+        mkdir "$app/support";
+        write_file( "$app/support/test.txt", 'x' );
+        spawn( "$ENV{SystemRoot}/explorer.exe",
+            '/select,"' . backslashes("$app/support/test.txt") . '"' );
         wait_until( 'Explorer opens', 60, sub { scalar( () = folders() ) } );
+        sleep 5;
+        $_->{window}->Quit for folders();
+        unlink "$app/support/test.txt";
+
         my $log = inside('support');
         wait_for_line( $log, qr/^InsideApp: presses Email Support/m );
         wait_until(
-            'Explorer shows the folder',
+            'Explorer shows the file',
             60,
             sub {
-                my ($shown) = grep { $_->{address} =~ m{/support\z} } folders();
-                return $shown;
+                my ($file) = bsd_glob("$app/support/*.cms") or return;
+                return grep { lc $_->{file} eq lc $file } folders();
             }
         );
-        pass 'Explorer shows its folder';
-        sleep 5;
-        note 'Explorer selects: ', join ' ', map { $_->{file} } folders();
+        pass 'Explorer shows it selected in its folder';
         $_->{window}->Quit for folders();
 
         # This computer has no mail program, so Windows asks for one.
