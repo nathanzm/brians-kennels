@@ -672,6 +672,76 @@ subtest 'REQ-055, REQ-065, REQ-068, REQ-078: a new installation works' =>
     }
   );
 
+
+# DEBUG
+sub shot {
+    my ($name) = @_;
+    my $ps = 'Add-Type -AssemblyName System.Windows.Forms,System.Drawing;'
+      . '$b=[Windows.Forms.Screen]::PrimaryScreen.Bounds;'
+      . '$i=New-Object Drawing.Bitmap $b.Width,$b.Height;'
+      . '$g=[Drawing.Graphics]::FromImage($i);$g.CopyFromScreen(0,0,0,0,$i.Size);'
+      . '$m=New-Object IO.MemoryStream;$i.Save($m,[Drawing.Imaging.ImageFormat]::Jpeg);'
+      . "[IO.File]::WriteAllText('" . backslashes("$tmp/shot.txt") . "',[Convert]::ToBase64String(\$m.ToArray()))";
+    write_file( "$tmp/shot.ps1", $ps );
+    eval { run( 60, "$system/WindowsPowerShell/v1.0/powershell.exe", qw(-NoProfile -ExecutionPolicy Bypass -File), backslashes("$tmp/shot.ps1") ) };
+    my $b = read_file("$tmp/shot.txt");
+    print "SHOT $name ", length $b, "\n";
+    print "SHOT-$name $_\n" for $b =~ /(.{1,4000})/g;
+    unlink "$tmp/shot.txt";
+}
+sub look_at {
+    my ( $name, $code ) = @_;
+    my %before = map { $_->{pid} => 1 } processes();
+    my %win = map { $_->[0] => 1 } windows();
+    print "=== $name\n";
+    eval { $code->(); 1 } or print "died: $@\n";
+    sleep 12;
+    print "new window: $_->[1]\n" for grep { !$win{ $_->[0] } } windows();
+    print "new process: $_->{name} $_->{line}\n" for grep { !$before{ $_->{pid} } } processes();
+    for my $f ( folders() ) {
+        print "folder $f->{address} selected '$f->{file}'\n";
+        my $sel = $f->{window}{Document}->SelectedItems;
+        print "  selected ", ( $sel ? $sel->{Count} : 'undef' ), ' error ', Win32::OLE->LastError() // '', "\n";
+        my $focus = $f->{window}{Document}{FocusedItem};
+        print "  focus ", ( $focus ? $focus->{Path} : 'none' ), "\n";
+        print "  items ", eval { $f->{window}{Document}->Folder->Items->{Count} } // 'undef', "\n";
+        shot($name);
+        $f->{window}->Quit;
+        return;
+    }
+    shot($name);
+    for my $p ( grep { !$before{ $_->{pid} } && $_->{name} =~ /edge|openwith|rundll32|perl/i } processes() ) {
+        eval { run( 30, "$system/taskkill.exe", qw(/f /t /pid), $p->{pid} ) };
+    }
+}
+{
+    my $file = backslashes("$app/src/main.pl");
+    my $exp  = "$ENV{SystemRoot}/explorer.exe";
+    my @url  = ( "$system/rundll32.exe", 'url.dll,FileProtocolHandler' );
+    my $web  = 'https://github.com/nathanzm/brians-kennels/releases/tag/v1.1';
+    print "\nDEBUG\n";
+    look_at( 'nothing', sub { } );
+    look_at( 'select-list',   sub { spawn( $exp, '/select,', $file ) } );
+    look_at( 'select-string', sub { system 1, qq{"$exp" /select,"$file"} } );
+    look_at( 'web-rundll',    sub { spawn( @url, $web ) } );
+    look_at( 'web-explorer',  sub { spawn( $exp, $web ) } );
+    look_at( 'mail-none',     sub { spawn( @url, 'mailto:a@example.com?subject=x' ) } );
+    add_mail_program("$tmp/mail.txt");
+    look_at( 'mail-rundll', sub { spawn( @url, 'mailto:a@example.com?subject=x%20y' ) } );
+    print "mail got: ", read_file("$tmp/mail.txt"), "\n";
+    for my $key ( 'HKCR\https\shell\open\command', 'HKCR\mailto\shell\open\command',
+        'HKCU\Software\Microsoft\Windows\Shell\Associations\UrlAssociations',
+        'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.htm',
+        'HKLM\Software\RegisteredApplications' ) {
+        unlink $output;
+        run( 30, "$system/reg.exe", 'query', $key, '/s' );
+        print "$key:\n", read_file($output), "\n";
+    }
+    unlink $output, "$tmp/mail.txt";
+    print "END DEBUG\n";
+}
+# END DEBUG
+
 subtest 'REQ-044: a second start shows the running program' => checked(
     sub {
         my $log = inside('nothing');

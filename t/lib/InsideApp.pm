@@ -181,5 +181,16 @@ my $check = \&updates::check;
     };
 }
 $gui::mw->repeat( 500, \&press_button );
+{    # DEBUG
+    no warnings 'redefine';
+    my $run = \&updates::run;
+    *updates::run = sub {
+        my ( $show, $done, @command ) = @_;
+        note_step("runs @command");
+        my $pid = $run->( $show, sub { note_step("ended @_: $command[0]"); $done->(@_) }, @command );
+        note_step('pid ' . ($pid // 'none'));
+        return $pid;
+    };
+}
 
 1;
