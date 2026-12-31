@@ -220,6 +220,19 @@ subtest 'REQ-064: a request waits until an open message or list is closed' =>
     is slurp($mine), 'SAVED', 'and is answered';
   };
 
+subtest 'REQ-042: a message nobody answers does not hold up a request' => sub {
+    clear_shown();
+    spew( $mine, 'SAVE_REQUEST' );
+    my $message = $gui::mw->Toplevel;    # such as the offer of an update
+    $message->update;
+    $message->grab;
+    functions::monitor_instance();
+    is slurp($mine), 'SAVED', 'without unsaved work, it is answered at once';
+    is $gui::mw->grabCurrent, $message, 'and the message keeps the input';
+    $message->grabRelease;
+    $message->destroy;
+};
+
 subtest 'an unknown request is ignored' => sub {
     my @log;
     local $SIG{__WARN__} = sub { push @log, @_ };

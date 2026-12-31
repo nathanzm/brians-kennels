@@ -22,6 +22,7 @@ temp.htm
 # Installer build: the downloaded Windows Perl, and the result.
 strawberry-perl*/
 tools/*.exe
+/Brians-Kennels-Setup-*
 
 # Coverage results.
 cover_db/

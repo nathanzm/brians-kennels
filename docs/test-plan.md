@@ -15,8 +15,8 @@ Use made-up entries, never real customer data.
 - [ ] **Manual 2, print:** add an entry and print it. The slip opens in the browser with the entry's values.
 - [ ] **Manual 3, upgrade:** install the previous release, add an entry and change the password. Install the new release over it. The setup says that it upgrades, and from which version to which. The entry and the password still work, and `strawberry-perl` is the only Perl folder left.
 - [ ] **Manual 4, uninstall:** uninstall and answer No when asked about deleting the customer data. `gdrive\database.csv` and `gdrive\config` are still there. Install again: the entry is back. Uninstall again and answer Yes to both questions about the data: the `Brian's Kennels` folder is gone.
-- [ ] **Manual 5, update, right after publishing:** install the release, and make the installed program think that it's older: change `VERSION` in its `src\updates.pm` to an earlier version. Start it with a standard Windows account. It offers the update. Choose Update Now, and No when Windows asks: the program stays open and says that the update wasn't installed. Start it again and choose Yes: it closes and opens again by itself, and Help > About shows the new version. The entry and the password still work. Change `VERSION` again, and repeat it with the window minimized during the download.
-- [ ] **Manual 6, support:** Help > About shows the version, and its link opens the release notes in the browser. Help > Contact Support, then Email Support: the file is in the program's `support` folder, which opens with the file selected, and a new email opens with the address, subject and text. This opens the file with the maintainer's private key, and the zip has the records and the logs:
+- [ ] **Manual 5, update, right after publishing:** install the release, and make the installed program think that it's older: change `VERSION` in its `src\updates.pm` to an earlier version. Start it with a standard Windows account. It offers the update. Choose Update Now, and No when Windows asks: the program stays open and says that the update wasn't installed. Start it again and choose Yes: it closes and opens again by itself, and Help > About shows the new version. Its link opens the release notes in the browser. The entry and the password still work. Change `VERSION` again, and repeat it with the window minimized during the download.
+- [ ] **Manual 6, support:** Help > About shows the version and says that it checked for updates today. Help > Contact Support, then Email Support: the file is in the program's `support` folder, which opens with the file selected, and a new email opens with the address, subject and text. This opens the file with the maintainer's private key, and the zip has the records and the logs:
 
       openssl cms -decrypt -binary -inform DER -in <file> -inkey brians_kennels_support.key -out support.zip
 
@@ -106,6 +106,7 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | [REQ-042](requirements.md#req-042) | `instances.t`: a request saves the database | Integration |
 | [REQ-042](requirements.md#req-042) | `instances.t`: a request never saves over newer records | Integration |
 | [REQ-042](requirements.md#req-042) | `instances.t`: a request only writes records that differ | Integration |
+| [REQ-042](requirements.md#req-042) | `instances.t`: a message nobody answers does not hold up a request | Integration |
 | [REQ-043](requirements.md#req-043) | `instances.t`: unsaved work is asked about first | Integration |
 | [REQ-044](requirements.md#req-044) | `instances.t`: one instance per computer | Integration |
 | [REQ-044](requirements.md#req-044) | `instances.t`: a second start shows the running window | Integration |

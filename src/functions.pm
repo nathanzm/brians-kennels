@@ -1011,10 +1011,13 @@ sub monitor_instance {
             my $admin_command = <$fh>;
             close($fh);
 
-            # An open message or list has the grab. The message below would take
-            # it away from an open list, and clicks would stop working. So the
-            # request waits until it's closed.
-            if ( $admin_command eq 'SAVE_REQUEST' and $gui::mw->grabCurrent ) {
+           # An open message or list has the grab. Asking the user to save would
+           # take it away from an open list, and clicks would stop working. So
+           # that waits until it's closed.
+            if (    $admin_command eq 'SAVE_REQUEST'
+                and $gui::mw->grabCurrent
+                and unsaved_entries() )
+            {
                 print "SAVE_REQUEST waits for an open message or list.\n";
             }
             elsif ( $admin_command eq 'SAVE_REQUEST' ) {

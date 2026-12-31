@@ -508,7 +508,6 @@ subtest 'REQ-088, REQ-089: the version and its release notes' => sub {
             } widgets($dialog);
             ok $link, 'a link to what is new' or return;
             is scalar @runs, 0, 'nothing is opened before a click';
-            $dialog->Popup;
             $link->eventGenerate('<Button-1>');
             $dialog->update;
         }
