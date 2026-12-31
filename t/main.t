@@ -81,7 +81,7 @@ sub marker { my ($home) = @_; return glob "$home/gdrive/*.instance" }
 subtest 'REQ-049, REQ-067: a normal run' => sub {
     my ( $code, $home, $log ) = run_app(
         sub { },
-        q{$gui::mw->after(1500, sub { open my $f, '>', functions::TEMP_PRINTOUT; close $f; $gui::mw->destroy });}
+q{$gui::mw->after(1500, sub { open my $f, '>', functions::TEMP_PRINTOUT; close $f; $gui::mw->destroy });}
     );
     is $code,                   0,     'ends without an error';
     is scalar( marker($home) ), undef, 'the running marker is removed';
@@ -146,12 +146,12 @@ subtest 'REQ-049, REQ-050: no run without a log' => sub {
 subtest 'REQ-050: cleaning up can fail' => sub {
     my ( $code, $home, $log ) = run_app(
         sub { },
-        q{$gui::mw->after(1500, sub { mkdir functions::TEMP_PRINTOUT; unlink functions::INSTANCE_FILE; mkdir functions::INSTANCE_FILE; $gui::mw->destroy });}
+q{$gui::mw->after(1500, sub { mkdir functions::TEMP_PRINTOUT; unlink functions::INSTANCE_FILE; mkdir functions::INSTANCE_FILE; $gui::mw->destroy });}
     );
     like $log, qr/Unable to remove instance file/, 'the marker';
     ( $code, $home, $log ) = run_app(
         sub { },
-        q{$gui::mw->after(1500, sub { mkdir functions::TEMP_PRINTOUT; $gui::mw->destroy });}
+q{$gui::mw->after(1500, sub { mkdir functions::TEMP_PRINTOUT; $gui::mw->destroy });}
     );
     like $log, qr/Unable to temp printout file/, 'the slip';
 };

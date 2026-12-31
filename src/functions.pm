@@ -98,12 +98,14 @@ use constant REPEAT_MILLISECONDS => 2000;
 my $monitored_database;    # set once database is initialized
 my $monitored_instance;    # set once monitoring begins
 my $lock;                  # handle of the lock file; closing it would unlock it
-my %monitored_requestees
-  ;    # monitoring of each instance file whose answer is awaited
 
-my $cancel_search = 0;    # cancel search if clear button is pressed
-my $latest_search =
-  0;   # number of the last search started; it replaces one that's still running
+# monitoring of each instance file whose answer is awaited
+my %monitored_requestees;
+
+my $cancel_search = 0;     # cancel search if clear button is pressed
+
+# number of the last search started; it replaces one that's still running
+my $latest_search = 0;
 
 our $currently_saving     = 0;    # 1 if in the process of saving
 our $cancel_admin_request = 0;    # for cancelling admin save requests
@@ -228,14 +230,14 @@ sub choose_new_stays {
         elsif ( index( $data[14], "In: $gui::now_date" ) == -1
             and not $asked{ join( "\n", @data[ 0 .. 2 ] ) }++ )
         {
-            my ($in_date) =
-              $data[14] =~ /.*In:[; ]+(\d+\/\d+\/\d+)/s;    # the last one
+            # the last one
+            my ($in_date) = $data[14] =~ /.*In:[; ]+(\d+\/\d+\/\d+)/s;
             my $stay_dialog = $gui::mw->Dialog(
                 -title => 'Pet Still Checked In',
                 -font  => 'entries_font',
-                -text  =>
-                  "$data[2] is still checked in since $in_date. Do you want to print "
-                  . "the slip again, or start a new stay today?",
+                -text  => "$data[2] is still checked in since $in_date. "
+                  . "Do you want to print the slip again, or start a new "
+                  . "stay today?",
                 -buttons        => [ 'New Stay', 'Print Again', 'Cancel' ],
                 -bitmap         => 'question',
                 -default_button => 'New Stay'
@@ -306,7 +308,8 @@ sub ask_rename_or_add {
         -font  => 'entries_font',
         -text  =>
           "You changed $old[2] ($old[1] $old[0]) to $new[2] ($new[1] $new[0]). "
-          . "Do you want to rename the entry, or add a new one and keep the old one?",
+          . "Do you want to rename the entry, or add a new one and keep "
+          . "the old one?",
         -buttons        => [ 'Rename', 'Add New', 'Cancel' ],
         -bitmap         => 'question',
         -default_button => 'Rename'
@@ -347,8 +350,8 @@ sub find_database_row {
           if join( "\n", $gui::database_entries_listbox->getRow($row) ) eq
           $wanted;
     }
-    die
-      "This entry has changed since it was listed. Please search or open the admin entries again.\n";
+    die "This entry has changed since it was listed. "
+      . "Please search or open the admin entries again.\n";
 }
 
 # Helper function used when opening the admin entries. Returns 1 if
@@ -588,9 +591,9 @@ sub read_database {
 
         my $version = File::Modified->new( files => [DATABASE_FILE] );
 
-        # Ensure header is valid
-        my @csv_header = $csv->header( $fh, { munge_column_names => 'none' } )
-          ;    # keep case sensitive
+        # Ensure header is valid;
+        # keep case sensitive
+        my @csv_header = $csv->header( $fh, { munge_column_names => 'none' } );
         for my $column ( 0 .. $#csv_header ) {
             if ( not defined @{ +DATABASE_HEADER }[$column]
                 or $csv_header[$column] ne @{ +DATABASE_HEADER }[$column] )
@@ -619,8 +622,8 @@ sub read_database {
 
     }
     catch {
-        die
-          "Error occurred in read_database while parsing line: $line_number\n$_";
+        die "Error occurred in read_database while parsing line: "
+          . "$line_number\n$_";
     };
     return @rows;
 }    # end read_database
@@ -719,14 +722,16 @@ sub initialize_database {
             }
         );
 
-        # clear selecions and search results in either locator tab listboxes when admin tab is raised
+        # clear selecions and search results in either locator tab listboxes
+        # when admin tab is raised
         $gui::listbox_tabs->pageconfigure(
             'page2',
             -raisecmd => sub {
                 $original_selection_index = -1;
                 $gui::database_entries_listbox->selectionClear( 0, 'end' );
 
-                # clear any search results, and cancel a search that's still running
+                # clear any search results, and cancel a search that's still
+                # running
                 clear_search();
 
                 # Sorting or adding to the database list moves its rows, which
@@ -735,10 +740,11 @@ sub initialize_database {
             }
         );
 
-        clear_all_fields()
-          ;    # initialize all to empty to ensure everything is defined
+        # initialize all to empty to ensure everything is defined
+        clear_all_fields();
 
-        # Set status bar to READY; do not call to ->update() here since still initializing
+        # Set status bar to READY; do not call to ->update() here since still
+        # initializing
         $gui::status_label_text = 'Status: READY';
         $gui::status_percent    = 100;
 
@@ -860,8 +866,8 @@ sub monitor_database {
 
     try {
 
-        # An open message has the grab. What it's about may still use the current
-        # entries, so wait until it's closed.
+        # An open message has the grab. What it's about may still use the
+        # current entries, so wait until it's closed.
         if (    not $currently_saving
             and not $gui::mw->grabCurrent
             and $monitored_database->changed )
@@ -909,8 +915,8 @@ sub monitor_database {
             $monitored_database->update();   # update monitoring to this version
         }
 
-        $gui::mw->after( REPEAT_MILLISECONDS, \&monitor_database )
-          ;                                  # repeat in milliseconds
+        # repeat in milliseconds
+        $gui::mw->after( REPEAT_MILLISECONDS, \&monitor_database );
 
     }
     catch {
@@ -931,10 +937,11 @@ sub monitor_database {
         my $user_action = $failed_monitoring_dialog->Show();
 
         if ( not defined $user_action or $user_action eq 'Retry' ) {
-            $gui::mw->after( REPEAT_MILLISECONDS, \&monitor_database )
-              ;    # repeat in milliseconds
+
+            # repeat in milliseconds
+            $gui::mw->after( REPEAT_MILLISECONDS, \&monitor_database );
         }
-        else       # quit
+        else    # quit
         {
             $status = 0;
         }
@@ -1012,7 +1019,8 @@ sub monitor_instance {
                       or die "Unable to write to instance file "
                       . INSTANCE_FILE
                       . ": $!\n"
-                      . "Please check if this file is being used by another program.\n";
+                      . "Please check if this file is being used by another "
+                      . "program.\n";
                     print $fh 'UNSAVED';
                     close $fh;
 
@@ -1035,8 +1043,8 @@ sub monitor_instance {
                     # while waiting for user to save.
                 }
 
-                # No unsaved data; just save. Newer records on disk are loaded first,
-                # because saving would replace them.
+                # No unsaved data; just save. Newer records on disk are loaded
+                # first, because saving would replace them.
                 elsif ( not $monitored_database->changed ) {
 
                     # alert the user with notification window
@@ -1049,7 +1057,8 @@ sub monitor_instance {
                       or die "Unable to write to instance file "
                       . INSTANCE_FILE
                       . ": $!\n"
-                      . "Please check if this file is being used by another program.\n";
+                      . "Please check if this file is being used by another "
+                      . "program.\n";
                     print $fh 'SAVED';
                     close $fh;
 
@@ -1086,7 +1095,8 @@ sub monitor_instance {
                       or die "Unable to write to instance file "
                       . INSTANCE_FILE
                       . ": $!\n"
-                      . "Please check if this file is being used by another program.\n";
+                      . "Please check if this file is being used by another "
+                      . "program.\n";
                     print $fh 'SAVED';
                     close $fh;
 
@@ -1094,16 +1104,17 @@ sub monitor_instance {
                 }
             }
             else {
-                warn
-                  "Unrecognized command found in instance file: '$admin_command'\n";
-                $monitored_instance
-                  ->update;    # don't keep checking invalid command
+                warn "Unrecognized command found in instance file: "
+                  . "'$admin_command'\n";
+
+                # don't keep checking invalid command
+                $monitored_instance->update;
             }
         }
 
-        # keep recalling
-        $gui::mw->after( REPEAT_MILLISECONDS, \&monitor_instance )
-          ;    # repeat in milliseconds
+        # keep recalling;
+        # repeat in milliseconds
+        $gui::mw->after( REPEAT_MILLISECONDS, \&monitor_instance );
     }
     catch {
         my $error = $_;
@@ -1124,10 +1135,11 @@ sub monitor_instance {
         my $user_action = $failed_monitoring_dialog->Show();
 
         if ( defined $user_action and $user_action eq 'Retry' ) {
-            $gui::mw->after( REPEAT_MILLISECONDS, \&monitor_instance )
-              ;    # repeat in milliseconds
+
+            # repeat in milliseconds
+            $gui::mw->after( REPEAT_MILLISECONDS, \&monitor_instance );
         }
-        else       # quit
+        else    # quit
         {
             $status = 0;
         }
@@ -1704,9 +1716,9 @@ sub parse_shots_fields {
                         y => full_year($y)
                     );
 
-                    # Now reset the selection calendar to todays date; hack
-                    $gui::dhlpp_entry->configure( -command => undef )
-                      ;    # don't validate todays date
+                    # Now reset the selection calendar to todays date; hack;
+                    # don't validate todays date
+                    $gui::dhlpp_entry->configure( -command => undef );
                     my ( $today_m, $today_d, $today_y ) =
                       ( $gui::now_date =~ m/(\d+)\/(\d+)\/(\d+)/ );
                     $gui::dhlpp_entry->set(
@@ -1859,9 +1871,9 @@ sub parse_dob_field {
         my ( $m, $d, $y ) = ( $1, $2, $3 );
         $gui::dob_entry->set( m => $m, d => $d, y => full_year($y) );
 
-        # Now reset the selection calendar to todays date; hack
-        $gui::dob_entry->configure( -command => undef )
-          ;    # don't validate todays date
+        # Now reset the selection calendar to todays date; hack;
+        # don't validate todays date
+        $gui::dob_entry->configure( -command => undef );
         my ( $today_m, $today_d, $today_y ) =
           ( $gui::now_date =~ m/(\d+)\/(\d+)\/(\d+)/ );
         $gui::dob_entry->set( m => $today_m, d => $today_d, y => $today_y );
@@ -1917,9 +1929,9 @@ sub populate_entries {
             # get current selection indices
             my $selected_row_index = $MListBox_Widget->curselection;
 
-            # check if unsaved data found and user presses cancel
-            my $proceed =
-              1;    # proceed unless user cancels because of unsaved data
+            # check if unsaved data found and user presses cancel;
+            # proceed unless user cancels because of unsaved data
+            my $proceed = 1;
             if ( unsaved_entries() == 1 ) {
                 my $user_unsaved_response = $gui::unsaved_data_message->Show();
                 if ( not defined $user_unsaved_response
@@ -2110,11 +2122,11 @@ sub search_entries {
 
                 my $row = 0;
 
-                $gui::search_entries_listbox->delete( 0, 'end' )
-                  ;    # Clear any previous search results
+                # Clear any previous search results
+                $gui::search_entries_listbox->delete( 0, 'end' );
 
-                $gui::database_entries_listbox->packForget()
-                  ;    # hide populated MListbox
+                # hide populated MListbox
+                $gui::database_entries_listbox->packForget();
 
                 # Show search MListBox
                 $gui::search_entries_listbox->pack(
@@ -2130,19 +2142,20 @@ sub search_entries {
                 while ( my @data =
                     $gui::database_entries_listbox->getRow($row) )
                 {
-                    last
-                      if $cancel_search
-                      ; # if user presses clear button while searching, should cancel
-                    return
-                      if $this_search !=
-                      $latest_search;  # a new search has listed its own results
+                    # if user presses clear button while searching, should
+                    # cancel
+                    last if $cancel_search;
+
+                    # a new search has listed its own results
+                    return if $this_search != $latest_search;
                     given ($gui::search_selection) {
                         when ('last_name') {
 
                             # check if search string starts a last name
                             if ( $data[0] =~ /^\Q$gui::search_entry_text\E/i ) {
 
-                                # add the entry to the search MListBox with index at end
+                                # add the entry to the search MListBox with
+                                # index at end
                                 $gui::search_entries_listbox->insert( 'end',
                                     [ @data, $row ] );
                             }
@@ -2176,7 +2189,8 @@ sub search_entries {
                         }
                         when ('phone') {
 
-                            # phone 1, 2 or 3; list the entry once even if several match
+                            # phone 1, 2 or 3; list the entry once even if
+                            # several match
                             if (
                                 grep {
                                     index( lc $_, lc $gui::search_entry_text )
@@ -2189,8 +2203,9 @@ sub search_entries {
                             }
                         }
                         when ('in_date') {
-                            my @parse_dates = split /[; ]/,
-                              $data[14];    # split on space and ;
+
+                            # split on space and ;
+                            my @parse_dates = split /[; ]/, $data[14];
                             @parse_dates = grep { $_ ne '' }
                               @parse_dates;    # get rid of empty elements
 
@@ -2211,16 +2226,19 @@ sub search_entries {
                                             $gui::search_entries_listbox
                                               ->insert( 'end',
                                                 [ @data, $row ] );
-                                            last
-                                              ; # list the entry once even if several dates match
+
+                                            # list the entry once even if
+                                            # several dates match
+                                            last;
                                         }
                                     }
                                 }
                             }
                         }
                         when ('out_date') {
-                            my @parse_dates = split /[; ]/,
-                              $data[14];    # split on space and ;
+
+                            # split on space and ;
+                            my @parse_dates = split /[; ]/, $data[14];
                             @parse_dates = grep { $_ ne '' }
                               @parse_dates;    # get rid of empty elements
 
@@ -2241,8 +2259,10 @@ sub search_entries {
                                             $gui::search_entries_listbox
                                               ->insert( 'end',
                                                 [ @data, $row ] );
-                                            last
-                                              ; # list the entry once even if several dates match
+
+                                            # list the entry once even if
+                                            # several dates match
+                                            last;
                                         }
                                     }
                                 }
@@ -2269,7 +2289,8 @@ sub search_entries {
 
                 $gui::status_label_text = 'Status: SORTING RESULTS';
 
-                # if the search was by last name, first name, or pet name, sort the corresponding column.
+                # if the search was by last name, first name, or pet name, sort
+                # the corresponding column.
                 $gui::search_entries_listbox->sort( 0, 0 )
                   if $gui::search_selection eq 'last_name';
                 $gui::search_entries_listbox->sort( 0, 1 )
@@ -2279,8 +2300,9 @@ sub search_entries {
 
                 # Done searching; set status bar accordingly
                 $gui::status_label_text = 'Status: READY';
-                $gui::status_percent =
-                  100;    # done; resolves any fraction leftover
+
+                # done; resolves any fraction leftover
+                $gui::status_percent = 100;
                 $gui::status_bar->idletasks();
 
                 # Check if no search entry found and display message
@@ -2340,13 +2362,14 @@ sub clear_search {
 
         $cancel_search = 1;    # cancel any ongoing search
 
-        # reset status bar; this buttom may have been used to cancel ongoing search
+        # reset status bar; this buttom may have been used to cancel ongoing
+        # search
         $gui::status_label_text = 'Status: READY';
         $gui::status_bar->idletasks();
 
         $gui::search_entries_listbox->packForget();    # Hide search MListBox
-        $gui::search_entries_listbox->delete( 0, 'end' )
-          ;    # Clear any previous search results
+            # Clear any previous search results
+        $gui::search_entries_listbox->delete( 0, 'end' );
         $gui::search_entry_text = '';    # search box entry
 
         # redisplay MListBox containing original database
@@ -2500,7 +2523,8 @@ sub save_entry {
 
         my $cancel_action = 0;  # used for if entry already exists and in kennel
 
-        # whatever mlistbox is currently being used; default is main database one
+        # whatever mlistbox is currently being used; default is main database
+        # one
         my $current_mlistbox = \$gui::database_entries_listbox;
 
         if ( unsaved_entries() == 0 )    # user didn't change anything
@@ -2517,8 +2541,8 @@ sub save_entry {
             $action_confirm->Show();    # just alert user and return
         }
 
-        # Otherwise user made an entry; let's check if it already exists based on
-        # first name, last name, and pet name.
+        # Otherwise user made an entry; let's check if it already exists based
+        # on first name, last name, and pet name.
         else {
             my $valid_entry = 1;    # used for checking minimum filled fields
 
@@ -2528,7 +2552,8 @@ sub save_entry {
               for @gui::current_entries{ 'last name', 'first name',
                 'pet name' };
 
-            # Check that the user at least filled out last name, first name, and pet
+            # Check that the user at least filled out last name, first name, and
+            # pet
             for my $required_field ( 0 .. 2 ) {
                 if (
                     $gui::current_entries{
@@ -2540,7 +2565,8 @@ sub save_entry {
                         -title => 'Missing Required Fields!',
                         -font  => 'entries_font',
                         -text  =>
-                          "You must at least fill out last name, first name, and pet name.",
+                          "You must at least fill out last name, first name, "
+                          . "and pet name.",
                         -buttons        => ['Ok'],
                         -bitmap         => 'warning',
                         -default_button => 'Ok'
@@ -2552,9 +2578,10 @@ sub save_entry {
                     last;    # no further action will be done
                 }
             }
-            if (
-                $valid_entry == 1 ) # proceed with at least minimum requirements
-            {
+
+            # proceed with at least minimum requirements
+            if ( $valid_entry == 1 ) {
+
                 # start status bar at 0
                 $gui::status_percent    = 0;
                 $gui::status_label_text = 'Status: ADDING ENTRY';
@@ -2566,11 +2593,12 @@ sub save_entry {
                 my $row              = 0;
 
                 # Update the current_entries hash with the entries that have a
-                # duplicate form of storage since they are stored in a cell along
-                # with other similar data members, such as shots.
+                # duplicate form of storage since they are stored in a cell
+                # along with other similar data members, such as shots.
                 store_shots();
 
-                # create array of data to insert to MListBox row based on header order
+                # create array of data to insert to MListBox row based on header
+                # order
                 my @insert_row = ();
 
                 # if a pre-existing entry is found, it will be modified and this
@@ -2578,8 +2606,8 @@ sub save_entry {
                 my $pre_existing_entry = 0;
                 my $action_confirm;    # shown once the entry is saved
 
-                # find the entry that's in the form, and if its names were changed,
-                # what the user wants
+                # find the entry that's in the form, and if its names were
+                # changed, what the user wants
                 my $form_row   = -1;    # its number in the database MListBox
                 my $rename_row = -1;    # the same if it's to be renamed
                 my $answer     = '';
@@ -2612,9 +2640,10 @@ sub save_entry {
                     and my @data =
                     $gui::database_entries_listbox->getRow($row) )
                 {
-                    # check if the entry already exists via last, first, and pet name
-                    s/^\s+|\s+$//g
-                      for @data[ 0 .. 2 ]; # older entries may have stray spaces
+                    # check if the entry already exists via last, first, and pet
+                    # name;
+                    # older entries may have stray spaces
+                    s/^\s+|\s+$//g for @data[ 0 .. 2 ];
                     if (
                         $row == $rename_row
                         or
@@ -2623,11 +2652,12 @@ sub save_entry {
                         lc $gui::current_entries{ lc @{ +DATABASE_HEADER }[1] }
                         eq lc $data[1] and    # first name
                         lc $gui::current_entries{ lc @{ +DATABASE_HEADER }[2] }
-                        eq lc $data[2]
-                      )                       # pet name
+                        eq lc $data[2]        # pet name
+                      )
                     {
 
-                        # If the entry in the form is a second one for this pet, then go on to it.
+                        # If the entry in the form is a second one for this pet,
+                        # then go on to it.
                         if ( $form_row > $row ) {
                             my @selected = @form_entry[ 0 .. 2 ];
                             s/^\s+|\s+$//g for @selected;
@@ -2640,9 +2670,9 @@ sub save_entry {
                             }
                         }
 
-                        # Enforce that the user edits existing entries by selecting them.
-                        # This prevents the user from clearing the date history for a
-                        # pre-existing entry.
+                        # Enforce that the user edits existing entries by
+                        # selecting them. This prevents the user from clearing
+                        # the date history for a pre-existing entry.
                         if (   $row != $form_row
                             or $data[14] ne $gui::current_entries{'in/out'} )
                         {
@@ -2652,7 +2682,8 @@ sub save_entry {
                                 -font  => 'entries_font',
                                 -title => 'Entry Already in Database!',
                                 -text => "This pet is already in the database. "
-                                  . "Please select the existing entry from the list "
+                                  . "Please select the existing entry "
+                                  . "from the list "
                                   . "or search list and edit from there.",
                                 -buttons        => ['Ok'],
                                 -bitmap         => 'warning',
@@ -2684,10 +2715,11 @@ sub save_entry {
                             # add autocomplete data
                             add_autocomplete( \@insert_row );
 
-                            # Select it again in the list that's shown. If it isn't
-                            # in there, then go back to the database entries.
-                            populate_admin_listbox()
-                              if $admin_mode;   # repopulate admin if applicable
+                            # Select it again in the list that's shown. If it
+                            # isn't in there, then go back to the database
+                            # entries.
+                            # repopulate admin if applicable
+                            populate_admin_listbox() if $admin_mode;
                             $current_mlistbox = \$gui::search_entries_listbox
                               if $gui::search_entries_listbox->manager;
                             $current_mlistbox = \$gui::admin_entries_listbox
@@ -2720,8 +2752,8 @@ sub save_entry {
                             $action_confirm = $gui::mw->Dialog(
                                 -font  => 'entries_font',
                                 -title => 'Entry Modified!',
-                                -text  =>
-                                  "Your entry was pre-existing and was modified.",
+                                -text  => "Your entry was pre-existing "
+                                  . "and was modified.",
                                 -buttons        => ['Ok'],
                                 -bitmap         => 'info',
                                 -default_button => 'Ok'
@@ -2755,10 +2787,11 @@ sub save_entry {
                         );
                     }
 
-                    # insert new entry at end of list while referencing last index
+                    # insert new entry at end of list while referencing last
+                    # index;
+                    # num of rows
                     my $last_index =
-                      $gui::database_entries_listbox->index('end')
-                      ;    # num of rows
+                      $gui::database_entries_listbox->index('end');
                     $gui::database_entries_listbox->insert( 'end',
                         \@insert_row );
                     print "Added new entry: @insert_row\n";
@@ -2770,16 +2803,18 @@ sub save_entry {
                     # data when selecting different data.
                     %original_selection = %gui::current_entries;
 
-                    # Force the user back to main database page if current in search
-                    # or admin because any entries within search won't be updated
-                    # with the new entry.
-                    clear_search()
-                      if $gui::search_entries_listbox->manager;    # it's shown
+                    # Force the user back to main database page if current in
+                    # search or admin because any entries within search won't be
+                    # updated with the new entry.
+                    # it's shown
+                    clear_search() if $gui::search_entries_listbox->manager;
                     if ( $gui::listbox_tabs->raised eq 'page2' ) {
-                        populate_admin_listbox()
-                          ;    # re-populate the admin section
-                        $gui::listbox_tabs->raise('page1')
-                          ;    # force back to database entries
+
+                        # re-populate the admin section
+                        populate_admin_listbox();
+
+                        # force back to database entries
+                        $gui::listbox_tabs->raise('page1');
                     }
                     $current_mlistbox = \$gui::database_entries_listbox;
 
@@ -2804,14 +2839,15 @@ sub save_entry {
                     $action_confirm->iconimage($gui::icon);
                 }
 
-                if (
-                    not $cancel_action ) # an entry was modified or saved as new
-                {
-                    populate_entries( ${$current_mlistbox} )
-                      ;                  # repopulate with saved entry
+                # an entry was modified or saved as new
+                if ( not $cancel_action ) {
 
-                    # Done checking and adding; now save to database automatically.
-                    # This will also update the status bar accordingly.
+                    # repopulate with saved entry
+                    populate_entries( ${$current_mlistbox} );
+
+                    # Done checking and adding; now save to database
+                    # automatically. This will also update the status bar
+                    # accordingly.
                     save_database();
                     $action_confirm->Show();    # just alert user and return
                 }
@@ -2986,8 +3022,8 @@ sub save_database {
         print "Error occurred in save_database "
           . "while saving line: $line_number\n$_";
 
-        unlink NEW_DATABASE_FILE
-          ;    # unfinished; the previous database is still in place
+        # unfinished; the previous database is still in place
+        unlink NEW_DATABASE_FILE;
 
         $currently_saving = 0;    # reset
 
@@ -3146,7 +3182,8 @@ sub check_selection_owners {
 
     try {
 
-        # dialog used for when user tries to print entries with mismatching owners
+        # dialog used for when user tries to print entries with mismatching
+        # owners
         my $owner_mismatch_dialog = $gui::mw->Dialog(
             -title => 'Owners Mismatch',
             -font  => 'entries_font',
@@ -3165,7 +3202,8 @@ sub check_selection_owners {
 
         for my $row_index ( 0 .. $#data_rows - 1 ) {
 
-            # if last name, first name, and address aren't the same for each selection
+            # if last name, first name, and address aren't the same for each
+            # selection
             if (
                 not @{ $data_rows[$row_index] }[ 0, 1, 3 ] ~~
                 @{ $data_rows[ $row_index + 1 ] }[ 0, 1, 3 ] )
@@ -3238,9 +3276,8 @@ sub print_entry {
             'insert_notes'         => ''
         );
 
-        if (
-            unsaved_entries() == 1 ) # user has unsaved data; make them save it!
-        {
+        # user has unsaved data; make them save it!
+        if ( unsaved_entries() == 1 ) {
             my $unsaved_dialog = $gui::mw->Dialog(
                 -title   => 'Unsaved Data',
                 -font    => 'entries_font',
@@ -3259,14 +3296,13 @@ sub print_entry {
             if ( defined $gui::database_entries_listbox->curselection
                 and $gui::database_entries_listbox->curselection )
             {
-                # first let's check if all the owner information matches for each selection.
+                # first let's check if all the owner information matches for
+                # each selection.
                 $owner_mismatch =
                   check_selection_owners($gui::database_entries_listbox);
 
-                if (
-                    not $owner_mismatch
-                  )    # don't proceed if there's a mismatch in selection
-                {
+                # don't proceed if there's a mismatch in selection
+                if ( not $owner_mismatch ) {
                     $new_stays =
                       choose_new_stays($gui::database_entries_listbox)
                       or return;
@@ -3295,7 +3331,8 @@ sub print_entry {
 
                             $changes_made = 1;    # changes were made!
 
-                            # clear selection(s) and reset to original selection index
+                            # clear selection(s) and reset to original selection
+                            # index
                             $gui::database_entries_listbox->selectionClear( 0,
                                 'end' );
                             $gui::database_entries_listbox->selectionSet(
@@ -3311,20 +3348,19 @@ sub print_entry {
             elsif ( defined $gui::search_entries_listbox->curselection
                 and $gui::search_entries_listbox->curselection )
             {
-                # first let's check if all the owner information matches for each selection.
+                # first let's check if all the owner information matches for
+                # each selection.
+                # updates owner_mismatch
                 $owner_mismatch =
-                  check_selection_owners($gui::search_entries_listbox)
-                  ;    # updates owner_mismatch
+                  check_selection_owners($gui::search_entries_listbox);
 
-                if (
-                    not $owner_mismatch
-                  )    # don't proceed if there's a mismatch in selection
-                {
+                # don't proceed if there's a mismatch in selection
+                if ( not $owner_mismatch ) {
                     $new_stays = choose_new_stays($gui::search_entries_listbox)
                       or return;
 
-                    # For those that are edited, the main database MListBox entries
-                    # will need to be updated as well.
+                    # For those that are edited, the main database MListBox
+                    # entries will need to be updated as well.
                     foreach my $row_index (
                         @{ $gui::search_entries_listbox->curselection } )
                     {
@@ -3352,10 +3388,11 @@ sub print_entry {
                             $gui::search_entries_listbox->insert( $row_index,
                                 \@row_data );
 
-                            pop @row_data
-                              ; # remove index reference at end before inseriton
+                            # remove index reference at end before inseriton
+                            pop @row_data;
 
-                            # now delete and reinsert the 'real' entry in the database MListBox
+                            # now delete and reinsert the 'real' entry in the
+                            # database MListBox
                             $gui::database_entries_listbox->delete(
                                 $main_database_entry_index);
                             $gui::database_entries_listbox->insert(
@@ -3363,7 +3400,8 @@ sub print_entry {
 
                             $changes_made = 1;    # changes were made!
 
-                            # clear selection(s) and reset to original selection index
+                            # clear selection(s) and reset to original selection
+                            # index
                             $gui::search_entries_listbox->selectionClear( 0,
                                 'end' );
                             $gui::search_entries_listbox->selectionSet(
@@ -3377,19 +3415,19 @@ sub print_entry {
             elsif ( defined $gui::admin_entries_listbox->curselection
                 and $gui::admin_entries_listbox->curselection )
             {
-                # first let's check if all the owner information matches for each selection.
+                # first let's check if all the owner information matches for
+                # each selection.
+                # updates owner_mismatch
                 $owner_mismatch =
-                  check_selection_owners($gui::admin_entries_listbox)
-                  ;    # updates owner_mismatch
+                  check_selection_owners($gui::admin_entries_listbox);
 
-                if (
-                    not $owner_mismatch
-                  )    # don't proceed if there's a mismatch in selection
-                {
+                # don't proceed if there's a mismatch in selection
+                if ( not $owner_mismatch ) {
                     $new_stays = choose_new_stays($gui::admin_entries_listbox)
                       or return;
 
-                    # find their rows in the main MListBox before changing any of them
+                    # find their rows in the main MListBox before changing any
+                    # of them
                     my @selected_rows =
                       $gui::admin_entries_listbox->curselection;
                     my %database_rows = map {
@@ -3408,8 +3446,8 @@ sub print_entry {
                         # start a new stay today
                         if ( $new_stays->{$row_index} ) {
 
-                            # Change the 'real' entry in the database MListBox. The
-                            # admin entries are repopulated afterwards.
+                            # Change the 'real' entry in the database MListBox.
+                            # The admin entries are repopulated afterwards.
                             my @new_row =
                               @row_data[ 0 .. $#{ +DATABASE_HEADER } ];
                             $new_row[14] .= "; In: $gui::now_date";
@@ -3440,7 +3478,8 @@ sub print_entry {
 
             save_database() if $changes_made;   # auto-save if changes were made
 
-            # bring user to print the slip if all owner selections match or just 1 selected
+            # bring user to print the slip if all owner selections match or just
+            # 1 selected
             if ( not $owner_mismatch and not $no_selection ) {
 
                 # read html file template
@@ -3448,7 +3487,8 @@ sub print_entry {
                   or die "Unable to open print template for reading "
                   . PRINT_TEMPLATE
                   . ": $!\n"
-                  . "Please check if this file is being used by another program.\n";
+                  . "Please check if this file is being used by another "
+                  . "program.\n";
                 local $/;
                 my $html = <$read_file>;    # read entire html file into string
                 close $read_file;
@@ -3493,15 +3533,17 @@ sub print_entry {
                   or die "Unable to open temp printout for writing "
                   . TEMP_PRINTOUT
                   . ": $!\n"
-                  . "Please check if this file is being used by another program.\n";
+                  . "Please check if this file is being used by another "
+                  . "program.\n";
                 print $write_file $html;
                 close $write_file;
 
-                system(TEMP_PRINTOUT)
-                  ;    # open the html for printout in default system program
+                # open the html for printout in default system program
+                system(TEMP_PRINTOUT);
             }
 
-            # now reselect the last populated entry	because it should be grey'ed out if changed
+            # now reselect the last populated entry because it should be
+            # grey'ed out if changed
             if ($changes_made) {
                 populate_entries($gui::database_entries_listbox)
                   if defined $gui::database_entries_listbox->curselection;
@@ -3564,10 +3606,11 @@ sub populate_admin_listbox {
 
         my $row = 0;
 
-        $gui::admin_entries_listbox->delete( 0, 'end' )
-          ;    # Clear any previous results
+        # Clear any previous results
+        $gui::admin_entries_listbox->delete( 0, 'end' );
 
-        # Populate search MListBox based on searching for dogs that are still in kennel
+        # Populate search MListBox based on searching for dogs that are still in
+        # kennel
         while ( my @data = $gui::database_entries_listbox->getRow($row) ) {
             my $in_out_dates = $data[14];    # store cell in string
 
@@ -3645,9 +3688,9 @@ sub admin_setup {
 
         $admin_mode = 1;
 
-        # enable/disable appropriate admin menu options
-        $gui::menu_admin_login->configure( -state => 'disabled' )
-          ;    # now we're logged in
+        # enable/disable appropriate admin menu options;
+        # now we're logged in
+        $gui::menu_admin_login->configure( -state => 'disabled' );
         $gui::menu_admin_logout->configure( -state => 'normal' );
         $gui::menu_admin_request_save->configure( -state => 'normal' );
 
@@ -3949,7 +3992,8 @@ sub admin_change_password {
                         -font  => 'entries_font',
                         -title => 'New Passwords Mismatch',
                         -text  =>
-                          "Your new password can't be empty and needs to be confirmed by matching exactly!",
+                          "Your new password can't be empty and needs to be "
+                          . "confirmed by matching exactly!",
                         -buttons => [ 'Retry', 'Cancel' ],
                         -bitmap  => 'warning'
                     );
@@ -4014,8 +4058,8 @@ sub admin_delete_entries {
         my $delete_confirm = $gui::mw->Dialog(
             -title => 'Delete All Selected Entries!',
             -font  => 'entries_font',
-            -text  =>
-              "Are you sure you want to delete the currently selected entry/entries?",
+            -text  => "Are you sure you want to delete the currently selected "
+              . "entry/entries?",
             -buttons        => [ 'Yes', 'Cancel' ],
             -bitmap         => 'warning',
             -default_button => 'Cancel'
@@ -4102,7 +4146,8 @@ sub admin_delete_entries {
                     push( @database_indices_to_delete,
                         find_database_row( \@search_row ) );
 
-                    # delete from search MListBox as well so user can see updating
+                    # delete from search MListBox as well so user can see
+                    # updating
                     $gui::search_entries_listbox->delete($row);
                     print "Deleting search_entries_listbox[$row]\n";
 
@@ -4175,9 +4220,9 @@ sub admin_delete_entries {
                     $gui::status_bar->idletasks();
                 }
 
-                # Remove duplicates since there can be duplicate entries in the admin
-                # panel because of multiple in dates then sort the indexes in the main
-                # database MListBox for deletion
+                # Remove duplicates since there can be duplicate entries in the
+                # admin panel because of multiple in dates then sort the indexes
+                # in the main database MListBox for deletion
                 @database_indices_to_delete = uniq @database_indices_to_delete;
                 @database_indices_to_delete =
                   sort { $a <=> $b } @database_indices_to_delete;
@@ -4335,16 +4380,16 @@ sub admin_set_out {
                 my $chosen_date =
                   Time::Piece->strptime( $gui::admin_out_date, '%m/%d/%Y' );
 
-                if ( $chosen_date - $in_date <
-                    0 )    # invalid out date for this entry
-                {
+                # invalid out date for this entry
+                if ( $chosen_date - $in_date < 0 ) {
                     my $invalid_entry_selection = sprintf "%s, %s, %s",
                       @row_data[ 0 .. 2 ];
                     my $invalid_out_date_entry = $gui::mw->Dialog(
                         -title => 'Invalid Out Date for Selected Entry!',
                         -font  => 'entries_font',
                         -text  =>
-                          "Out date must be on or after the in date for selected entry: "
+                          "Out date must be on or after the in date for "
+                          . "selected entry: "
                           . $invalid_entry_selection,
                         -buttons        => ['Ok'],
                         -bitmap         => 'warning',
@@ -4354,8 +4399,8 @@ sub admin_set_out {
                     $invalid_out_date_entry->Show();
                 }
 
-                # Out dates go with the in dates in order, so an older stay of the
-                # same pet has to end first.
+                # Out dates go with the in dates in order, so an older stay of
+                # the same pet has to end first.
                 elsif (
                     my $older_stay = first {
                         $_->[-2] == $row_data[-2]
@@ -4367,8 +4412,9 @@ sub admin_set_out {
                         -title => 'Older Stay Still Open!',
                         -font  => 'entries_font',
                         -text  =>
-                          "$row_data[2] ($row_data[1] $row_data[0]) is still checked in since "
-                          . "$older_stay->[-1]. Please set the out date of that stay first.",
+                          "$row_data[2] ($row_data[1] $row_data[0]) is still "
+                          . "checked in since $older_stay->[-1]. Please set "
+                          . "the out date of that stay first.",
                         -buttons        => ['Ok'],
                         -bitmap         => 'warning',
                         -default_button => 'Ok'
@@ -4378,8 +4424,8 @@ sub admin_set_out {
                 }
                 else    # continue processing
                 {
-                    # First we add the outdate to the real row from the main MListBox
-                    # that contains the database.
+                    # First we add the outdate to the real row from the main
+                    # MListBox that contains the database.
                     my $index_reference = $database_rows{$row};
                     my @new_row =
                       $gui::database_entries_listbox->getRow($index_reference);
@@ -4392,7 +4438,8 @@ sub admin_set_out {
                     $gui::database_entries_listbox->insert( $index_reference,
                         \@new_row );
 
-                    # delete from admin MListBox as well so user can see updating
+                    # delete from admin MListBox as well so user can see
+                    # updating
                     $gui::admin_entries_listbox->delete($row);
 
                     $valid_out_date_set = 1;
@@ -4462,9 +4509,9 @@ sub monitor_requestees {
                 print "Waiting for SAVED response...\n";
 
                 # alert the admin with notification window
-                $gui::admin_requests_notification_label->configure( -text =>
-                      'Detected unsaved work! Prompting user to save. Waiting...'
-                );
+                $gui::admin_requests_notification_label->configure(
+                    -text => 'Detected unsaved work! '
+                      . 'Prompting user to save. Waiting...' );
                 $gui::admin_requests_notification->deiconify;
                 $gui::admin_requests_notification->raise;
             }
@@ -4585,7 +4632,8 @@ sub admin_request_save {
                   or die "Unable to write to requestee instance file "
                   . $requestee_file
                   . ": $!\n"
-                  . "Please check if this file is being used by another program.\n";
+                  . "Please check if this file is being used by another "
+                  . "program.\n";
                 print $fh 'SAVE_REQUEST';
                 close $fh;
 
