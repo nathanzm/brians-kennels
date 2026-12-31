@@ -1,16 +1,31 @@
 # fuzz.t: random user actions on made-up entries. After every action, the
 # records on disk must be the same as before, except for what the action was
-# meant to change. Clicks also arrive in the middle of actions.
+# meant to change. Clicks also arrive in the middle of actions. Updates are
+# offered among them, with stand-ins for curl and the setup, and the Help
+# windows are opened.
 #
 # FUZZ_SESSIONS sets how many sessions run. A failure shows its seed; run it
 # again with FUZZ_SEED.
 use strict;
 use warnings;
 
-use FindBin;       # finds the repo's folders
-use lib "$FindBin::Bin/lib";
-use TestApp;       # the app in a temporary folder
-use Test::More;    # test functions
+use FindBin;    # finds the repo's folders
+use lib "$FindBin::Bin/lib", "$FindBin::Bin/../src";
+
+# Loaded before TestApp, which replaces "system": the signatures are checked.
+use crypto ();
+
+BEGIN { $ENV{SystemRoot} = 'C:/Windows' }    # for the support file's commands
+
+# The repository. TestApp points FindBin at its copy of the app.
+my $REPO;
+BEGIN { $REPO = "$FindBin::Bin/.." }
+
+use TestApp;                                 # the app in a temporary folder
+use FakeGitHub;                              # curl, the setup and releases
+use File::Copy qw(copy);                     # copies the support certificate
+use Test::More;                              # test functions
+use Time::HiRes 'sleep';                     # short waits
 
 my $SESSIONS = $ENV{FUZZ_SESSIONS} // 20;
 my $STEPS    = 100;
@@ -20,6 +35,41 @@ my $ID    = 6;
 my $STAYS = 14;
 
 load_app();
+require updates;
+github();
+use_fakes();
+delete $ENV{PERL5OPT};    # the stand-ins need none of the test's modules
+
+# A support file can be made, and goes to a folder of the test.
+require support;
+$support::folder = "$FAKE/desktop";
+mkdir $support::folder or die "$support::folder: $!";
+mkdir "$ROOT/log"      or die "$ROOT/log: $!";
+copy( "$REPO/src/support_key.pem", "$FAKE/support_key.pem" )
+  or die "support_key.pem: $!";
+
+# Showing that file and opening the email start nothing.
+{
+    no warnings 'redefine';
+    my $run = \&updates::run;
+    *updates::run = sub {
+        my ( $show, $done, @command ) = @_;
+        goto &{$run}          if $command[0] !~ /(?:explorer|rundll32)[.]exe\z/;
+        $done->( int rand 2 ) if $done;
+        return 1;
+    };
+}
+my %offers;    # title of an update's message => how often shown
+my %closed;    # what a message's Exit method was called with
+{
+    no warnings qw(once redefine);
+    require Tk::DialogBox;
+    my $exit = Tk::DialogBox->can('Exit');
+    *Tk::DialogBox::Exit = sub {
+        $closed{ $_[0] } = $_[1];
+        goto &{$exit};
+    };
+}
 my ( $db, $search, $admin ) = (
     $gui::database_entries_listbox,
     $gui::search_entries_listbox, $gui::admin_entries_listbox
@@ -115,6 +165,20 @@ sub reply {
           $dialog->Subwidget('bottom')->children
     );
     $button = undef if rand() < 0.05;
+    push @trace, "  ERROR message shown: $title" if $title =~ /^Error/;
+    $offers{$title}++ if $title =~ /^Updat/;
+
+    # A progress message stays open until the download or the setup ends,
+    # unless it's cancelled.
+    if ( $title eq 'Updating' && !( $button && rand() < 0.4 ) ) {
+        delete $closed{$dialog};
+        for ( 1 .. 500 ) {
+            last if exists $closed{$dialog};
+            $gui::mw->update;
+            sleep 0.02;
+        }
+        $button = $closed{$dialog};
+    }
     if ( $title =~ /^Entry (?:Added|Modified)!/ ) {
         $promised{ $form->{zip} } = join '|',
           @{$form}{ 'last name', 'first name', 'pet name', 'city' };
@@ -144,6 +208,46 @@ sub add_elsewhere {
     write_db( read_db(),
         row( 0 => 'Other', 1 => "F$id", 2 => "P$id", $ID => $id ) );
     return $id;
+}
+
+##
+# look_for_update
+#
+# Serves something at random as the latest release and checks for it. The user
+# goes on meanwhile, so the offer comes whenever the program finds a moment.
+##
+sub look_for_update {
+    unserve();
+    end_setup( pick( 0, 1, 2 ) );
+    my $kind = pick(qw(good good good tampered incomplete older junk none));
+    push @trace, "  update: $kind";
+    publish('1.3')                 if $kind eq 'good';
+    publish( '1.3', tamper => 1 )  if $kind eq 'tampered';
+    publish( '1.3', assets => [] ) if $kind eq 'incomplete';
+    publish('1.1')                 if $kind eq 'older';
+    serve( 'latest', pick( '', '<html>', '{"tag_name":"v9"}', '[1]' ) )
+      if $kind eq 'junk';
+    unserve('Brians-Kennels-Setup-1.3.exe') if rand() < 0.1;
+    updates::check();
+    act('meanwhile: ') if rand() < 0.5;
+
+    for ( 1 .. 50 ) {    # long enough for curl to end and be noticed
+        sleep 0.02;
+        $gui::mw->update;
+    }
+    return;
+}
+
+##
+# help_window
+#
+# Opens one of the Help windows, whose buttons are pressed at random. Sometimes
+# the support file can't be made.
+##
+sub help_window {
+    local $crypto::keys = rand() < 0.2 ? "$FAKE/none" : $crypto::keys;
+    pick( \&support::show_about, \&support::show_contact )->();
+    return;
 }
 
 # Name => how often it's picked, and what it does.
@@ -263,6 +367,8 @@ my %actions = (
     ],
     'save all'       => [ 1, \&functions::save_database ],
     'other computer' => [ 2, \&add_elsewhere ],
+    'update'         => [ 2, \&look_for_update ],
+    'help'           => [ 3, \&help_window ],
     'save request'   => [
         2,
         sub {
@@ -407,7 +513,9 @@ subtest 'REQ-001, REQ-021, REQ-064: random actions never damage the records' =>
     # The monitors are called after every action instead of every two seconds.
     my $after = Tk::Widget->can('after');
     local *Tk::Widget::after = sub {
-        return if $_[1] eq functions::REPEAT_MILLISECONDS;
+        return
+          if $_[1] eq functions::REPEAT_MILLISECONDS
+          && caller() eq 'functions';
         goto &{$after};
     };
     $gui::mw->deiconify;
@@ -418,6 +526,13 @@ subtest 'REQ-001, REQ-021, REQ-064: random actions never damage the records' =>
         ok !@failure, "seed $seed" or diag join "\n", @failure;
         last if @failure;
     }
+    updates::stop();
+    end_setup(0);
   };
+
+subtest 'REQ-081: updates were offered along the way' => sub {
+    plan skip_all => 'too few sessions' if $SESSIONS < 20;
+    ok $offers{'Update Available'}, 'so the sessions covered them';
+};
 
 done_testing;

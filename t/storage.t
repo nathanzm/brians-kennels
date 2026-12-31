@@ -2,10 +2,12 @@
 use strict;
 use warnings;
 
-use FindBin;       # finds the repo's folders
+use FindBin;                     # finds the repo's folders
 use lib "$FindBin::Bin/lib";
-use TestApp;       # the app in a temporary folder
-use Test::More;    # test functions
+use TestApp;                     # the app in a temporary folder
+use Cwd 'abs_path';              # finds the program's source files
+use File::Basename 'dirname';    # finds the repo from this file
+use Test::More;                  # test functions
 
 my $database = "$ROOT/gdrive/database.csv";
 
@@ -224,9 +226,31 @@ subtest 'REQ-056, REQ-057, REQ-062: a failed save reaches the user' => sub {
     functions::save_database();
 };
 
-subtest 'REQ-048: nothing is sent over the network' => sub {
-    my @network = grep { m{^(?:IO/Socket|LWP|HTTP|Net|Mojo)\b} } keys %INC;
+subtest 'REQ-048, REQ-102: only curl uses the network, to reach GitHub' => sub {
+    require updates;
+    my @network =
+      grep { m{^(?:IO/Socket|LWP|HTTP|Net|Mojo)\b} } keys %INC;
     is_deeply \@network, [], 'the app loads no networking code';
+
+    # TestApp's src/ is empty: these are the repo's files.
+    my $src = dirname( abs_path(__FILE__) ) . '/../src';
+    my ( %address, @curl, @mail );
+    for my $path ( glob "'$src/*.p[lm]'" ) {
+        my $code = slurp($path) =~ s/^\s*#.*\n//mgr;      # without comments
+        my ($file) = $path =~ m{([^/]+)$};
+        $address{$_} = 1 for $code =~ m{\b(?:https?|ftp)://[^\s'"]+}g;
+        push @mail, map { $file } $code =~ /\bmailto:/g;
+        push @curl, $file if $code      =~ /curl[.]exe/;
+    }
+    my $ours  = qr{^https://(?:api[.]github[.]com/repos|github[.]com)/}x;
+    my @other = grep { !m{${ours}nathanzm/brians-kennels(?:/|$)} }
+      sort keys %address;
+    ok scalar( keys %address ), 'the program has addresses';
+    is_deeply \@other, [], 'and all of them are those of the releases';
+    is_deeply \@curl,  ['updates.pm'], 'which only the updater reaches';
+
+    # It opens the user's mail program; the program sends nothing itself.
+    is_deeply \@mail, ['support.pm'], 'one address for the mail program';
 };
 
 ################################################################################
@@ -295,6 +319,37 @@ subtest 'REQ-092: the log is written as the program runs' => sub {
     is $error, '', 'a log is started';
     like $text, qr/a printed line/, 'what is printed is in it at once';
     like $text, qr/a warning/,      'and so is a warning';
+};
+
+################################################################################
+#                              Files that are shared                           #
+################################################################################
+
+# Computers that share the records don't all update at the same time, so every
+# 1.x version has to read and write exactly this.
+subtest 'REQ-111: the shared files keep their format' => sub {
+    my $records = <<'CSV';
+"Last Name","First Name","Pet Name",Address,City,State,Zip,"Phone #1","Phone #2","Phone #3",DOB,Breed,Vet,Notes,In/Out,Shots,Sex,Color
+"O""Neil, Jr.",Ann,Rex,"1 Main St",Nashua,NH,03060,555-0100,,,1/2/2020,Lab,,"Bites
+often","In: 1/2/2024 Out: 1/3/2024; ","rabies: 1/2/2027; ",M,Black
+CSV
+    spew( "$ROOT/gdrive/database.csv", $records );
+    functions::reload_database();
+    spew( "$ROOT/gdrive/database.csv", '' );
+    functions::save_database();
+    is slurp("$ROOT/gdrive/database.csv"), $records, 'the records';
+
+    answer('Ok');
+    $gui::admin_password = $gui::admin_password_new = 'made up';
+    functions::generate_password();
+    my $hash = qr/[{]X-PBKDF2[}]HMACSHA2[+]512:AAM0UA:[^:]{20}:[^:]{88}/;
+    like slurp("$ROOT/gdrive/config"), qr/\A$hash\z/, 'the password file';
+    ok functions::validate_password(), 'which can be read again';
+
+    my $code  = slurp( dirname( abs_path(__FILE__) ) . '/../src/functions.pm' );
+    my %words = map { $_ => 1 } $code =~ /print \$fh '(\w+)'/g;
+    is_deeply [ sort keys %words ], [qw(SAVED SAVE_REQUEST SHOW UNSAVED)],
+      'the words in the marker files';
 };
 
 done_testing;

@@ -225,9 +225,15 @@ subtest 'REQ-073: every change has to build a working installer' => sub {
 
 subtest 'REQ-086, REQ-087, REQ-110: CI updates the running program' => sub {
     my $check = join '', lines('tools/ci_installer.bat');
-    unlike $check,
-      qr/^\s*(?:call|start)\b[^\n]*(?:Kennels[.]bat|wperl|main[.]pl)/m,
-      'only the setup starts the program';
+
+    # Once, CI starts it itself, so that the program installs an update.
+    my $own = 'start "" "%APP%\strawberry-perl\perl\bin\wperl.exe" '
+      . '-I"%REPO%\t\lib" -MInstallUpdate "%APP%\src\main.pl"';
+    my @starts = $check =~
+      /^(\s*(?:call|start)\b[^\n]*(?:Kennels[.]bat|wperl|main[.]pl).*)$/mg;
+    is_deeply \@starts, [$own], 'otherwise only the setup starts the program';
+    like $check, qr/^set UPDATE_SETUP=%SETUP%\n\Q$own\E$/m,
+      'and that run is told which setup to install';
     my $start =
       quotemeta 'start "" /wait "%SETUP%" /SILENT /NOCANCEL /NORESTART';
     my $update = qr{^$start(?: "?/LOG=[^"|&\n]*"?)?[ \t]*(?=\|\||&|$)}m;
@@ -248,6 +254,8 @@ subtest 'REQ-086, REQ-087, REQ-110: CI updates the running program' => sub {
     like $after, qr/(?:[*][.]instance|Monitoring database[.]).*taskkill/s,
       'the new one is waited for, then closed';
     like $after, qr/taskkill.*unins000[.]exe"/s, 'and uninstalled';
+    like $after, qr/\Q$own\E.*unins000[.]exe"/s,
+      'the program installs its own update after the direct one';
 };
 
 subtest 'REQ-074, REQ-075, REQ-076: a version tag makes a draft release' =>
@@ -263,5 +271,26 @@ qr/needs: installer.*release[.]yml.*version: \$\{\{ needs[.]installer[.]outputs[
       qr/MyAppVersion.*set VERSION=.*GITHUB_OUTPUT%" echo version=%VERSION%/s,
       'which comes from the installer script';
   };
+
+subtest 'REQ-080: the program and its setup have the same version' => sub {
+    my ($setup) = map { /^#define MyAppVersion "(.*)"$/ } @script;
+    my ($program) =
+      map { /^use constant VERSION\s*=>\s*'(.*)';/ } lines('src/updates.pm');
+    ok defined $setup, 'the setup has a version';
+    is $program, $setup, 'and the program knows it';
+};
+
+subtest 'REQ-089: the release notes are installed with the program' => sub {
+    my ($version) = map { /^#define MyAppVersion "(.*)"$/ } @script;
+    open my $fh, '<:raw', "$repo/src/release_notes.txt"
+      or die "release_notes.txt: $!";
+    local $/ = undef;
+    my $notes = <$fh>;
+    close $fh or die "release_notes.txt: $!";
+    like $notes, qr/\ABrian's Kennels \Q$version\E\r?\n/,
+      'for the version of the setup';
+    unlike $notes, qr/[^\x20-\x7e\r\n]/, 'in plain ASCII';
+    ok $flags{'src\*'}, 'with the other files of src';
+};
 
 done_testing;

@@ -13,47 +13,66 @@ use IO::Handle;                      # flushes output
 use MIME::Base64 'decode_base64';    # reads keys and signatures
 use POSIX ();                        # redirects what openssl inherits
 
+# # # # # # # # #
+#   Variables   #
+# # # # # # # # #
+
 # The openssl program, and the folder with release_key.pub and support_key.pem.
 our $openssl = "$FindBin::Bin/../strawberry-perl/c/bin/openssl.exe";
 our $keys    = $FindBin::Bin;
 
-################################################################################
-#                                  Functions                                   #
-################################################################################
+# # # # # # # # #
+#   Functions   #
+# # # # # # # # #
 
-##
 # signature_ok
 #
-# Checks a signature made with
-# "ssh-keygen -Y sign -f <key> -n <name> <file>" by the key in release_key.pub.
+# Description:
+#	Checks a signature made with
+#	"ssh-keygen -Y sign -f <key> -n <name> <file>" by the key in
+#	release_key.pub.
 #
-# Args:
-#   $file (string): the signed file, whose signature is in "$file.sig"
-#   $name (string): the name that it has to be signed for
+# Precondition:
+#	The signature is next to the signed file, with .sig at the end.
 #
-# Returns:
-#   (bool) true only if the signature is valid; anything that goes wrong
-#   makes it false
-##
+# Postcondition:
+#	None.
+#
+# Inputs:
+#	String path of the signed file.
+#	String name that it has to be signed for.
+#
+# Outputs:
+#	Returns true only if the signature is valid. Anything that goes
+#	wrong makes it false.
+#
 sub signature_ok {
     my ( $file, $name ) = @_;
     return eval { verify( $file, $name ) } || 0;
-}
+}    # end signature_ok
 
-##
 # encrypt
 #
-# Writes data to a file that only the owner of the private key of
-# support_key.pem can open: CMS in DER, with AES-256-GCM and RSA-OAEP. The data
-# goes to openssl through a pipe, so it's never on disk unencrypted.
+# Description:
+#	Writes data to a file that only the owner of the private key of
+#	support_key.pem can open: CMS in DER, with AES-256-GCM and RSA-OAEP.
+#	The data goes to openssl through a pipe, so it's never on disk
+#	unencrypted.
 #
-# Args:
-#   $data (string): the bytes to encrypt
-#   $file (string): the file to write
+# Precondition:
+#	The certificate support_key.pem is in the keys folder.
 #
-# Dies:
-#   If the file can't be written; no file is left then.
-##
+# Postcondition:
+#	The file is written. Dies if it can't be written; no file is left
+#	then.
+#
+# Inputs:
+#	String of the bytes to encrypt.
+#	String path of the file to write.
+#
+# Outputs:
+#	None.
+#
 sub encrypt {
     my ( $data, $file ) = @_;
 
@@ -88,20 +107,29 @@ sub encrypt {
         die "openssl couldn't encrypt the data into $file\n";
     }
     return;
-}
+}    # end encrypt
 
-##
 # verify
 #
-# Does the work of signature_ok, and may die instead of returning false.
+# Description:
+#	Does the work of signature_ok, and may die instead of returning
+#	false.
 #
-# Args:
-#   $file (string): the signed file
-#   $name (string): the name that it has to be signed for
+# Precondition:
+#	The public key release_key.pub is in the keys folder, and the
+#	signature is next to the signed file, with .sig at the end.
 #
-# Returns:
-#   (bool) true if the signature is valid
-##
+# Postcondition:
+#	Nothing is left of the temporary files. Dies if a file can't be read
+#	or isn't what it should be.
+#
+# Inputs:
+#	String path of the signed file.
+#	String name that it has to be signed for.
+#
+# Outputs:
+#	Returns true if the signature is valid, otherwise false.
+#
 sub verify {
     my ( $file, $name ) = @_;
 
@@ -142,22 +170,30 @@ sub verify {
         '-sigfile', "$folder/signature"
     );
     return run_quietly( sub { return system(@command) == 0 } );
-}
+}    # end verify
 
-##
 # run_quietly
 #
-# Runs code that starts openssl, with the environment and the standard files
-# that openssl should get. It inherits descriptors 0 to 2, which needn't be
-# Perl's STDIN, STDOUT and STDERR, and may be closed under wperl. They point at
-# the null device meanwhile, so nothing openssl says is seen.
+# Description:
+#	Runs code that starts openssl, with the environment and the standard
+#	files that openssl should get. It inherits descriptors 0 to 2, which
+#	needn't be Perl's STDIN, STDOUT and STDERR, and may be closed under
+#	wperl. They point at the null device meanwhile, so nothing openssl
+#	says is seen.
 #
-# Args:
-#   $code (code ref): starts openssl and returns true if it succeeded
+# Precondition:
+#	None.
 #
-# Returns:
-#   (bool) what the code returned; false if there's no openssl
-##
+# Postcondition:
+#	The descriptors and the environment are as they were.
+#
+# Inputs:
+#	Reference to code that starts openssl and returns true if it
+#	succeeded.
+#
+# Outputs:
+#	Returns what the code returned, or false if there's no openssl.
+#
 sub run_quietly {
     my ($code) = @_;
 
@@ -185,17 +221,10 @@ sub run_quietly {
     POSIX::dup2( $saved[$_] // $null, $_ ) for 0 .. 2;
     POSIX::close($_) for grep { defined } @saved, $null;
     return $result;
-}
+}    # end run_quietly
 
-##
-# read_bytes
-#
-# Args:
-#   $path (string): the file
-#
-# Returns:
-#   (string) its content
-##
+# Helper function used for reading keys, signatures and downloads. Returns a
+# file's bytes, and dies if it can't be opened.
 sub read_bytes {
     my ($path) = @_;
     open my $fh, '<:raw', $path or die "$path: $!\n";
@@ -203,15 +232,8 @@ sub read_bytes {
     return <$fh> // '';
 }
 
-##
-# write_bytes
-#
-# Failures aren't checked: openssl refuses a missing or short file.
-#
-# Args:
-#   $path (string): the file
-#   $bytes (string): its content
-##
+# Helper function used for the files that openssl reads. Failures aren't
+# checked: openssl refuses a missing or short file.
 sub write_bytes {
     my ( $path, $bytes ) = @_;
     open my $fh, '>:raw', $path;

@@ -44,20 +44,29 @@ cover -report text
 - Layout: the program is in `src/`, its tests in `t/`, the installer script in `tools/`. Tests drive the real program and real widgets on a virtual display, in a temporary copy of the app (`t/lib/TestApp.pm`); only dialogs are answered by the test.
 - Run the program with `perl src/main.pl`.
 - **Coverage is 100% statement and branch.** Exclude a line only with Devel::Cover's inline `# uncoverable` comment and a reason. Never lower the floor. Put code that branches in named subs: the coverage tool can't see branches in anonymous subs at a module's top level.
-- Code style: perltidy's defaults, with spaces. Split long strings and comments, because perltidy moves those that pass column 80 to the left. Every sub has a header comment, and every import a short comment that says what it's for. Text files use LF line endings, except batch files, which use CRLF: with LF, Windows can miss their labels.
+- Code style: perltidy's defaults, with spaces. Split long strings and comments, because perltidy moves those that pass column 80 to the left. Every import has a short comment that says what it's for. Comments in `src/` follow the style of `functions.pm`, also in new files: block headers with Description, Precondition, Postcondition, Inputs and Outputs for subs, a "Helper function ..." comment for small ones, and its section banners. Subs in `t/` have `##` headers with Args and Returns. Text files use LF line endings, except batch files, which use CRLF: with LF, Windows can miss their labels.
 
 ## Release
-1. Set `MyAppVersion` in `tools/brians_kennels_installation_script.iss` and merge it.
+1. Set the version in `MyAppVersion` in `tools/brians_kennels_installation_script.iss` and in `VERSION` in `src/updates.pm`, write `src/release_notes.txt` with the known issues, and merge it. The program shows these notes, so they can't change after the tag.
 2. Tag that commit on `main` with `v<version>` and push the tag. `release.yml` builds the installer and makes a draft release with it. It refuses a tag that isn't merged or doesn't match `MyAppVersion`.
 3. Do the manual checks in the [test plan](docs/test-plan.md) with the draft's installer.
-4. Write the release notes, with the known issues, and publish the draft.
+4. Sign the setup that you tested, under its own file name, and add the `.sig` file to the draft:
+
+   ```sh
+   f=Brians-Kennels-Setup-<version>.exe
+   ssh-keygen -Y sign -f <release key> -n "$f" "$f"
+   ssh-keygen -Y check-novalidate -n "$f" -s "$f.sig" < "$f"
+   ```
+
+   The key belongs to `src/release_key.pub` and is never on GitHub. Without the signature, every installed program warns its user, and a published release can't be changed.
+5. Add the release notes and publish the draft. Installed programs offer the release that's marked as latest. To hold one back, publish it as a pre-release.
 
 `tools\build_installer.bat` builds the same `tools/Brians-Kennels-Setup-<version>.exe` on your own computer. It needs 64-bit Windows 10 or later, a folder whose path has no spaces, and the 64-bit [Inno Setup 7](https://jrsoftware.org/isinfo.php). It downloads Strawberry Perl, its project's patched Tk and the CPAN modules in `packages-cpan-windows.txt` and `packages-cpan.txt`, checks each against its SHA-256, replaces the `strawberry-perl` folder of an earlier build, compiles the modules, checks that the program loads, and runs Inno Setup. Never commit the result.
 
 ## CI (required to merge)
 `.github/workflows/ci.yml` calls two workflows in `nathanzm/.github` at `@main`, so this repo pins no actions. Its required checks:
 - **`standards / result`** detects the languages here and runs a gitleaks secret scan, the vendor-file ban, actionlint, and the Perl checks above. Code in a language with no gate fails CI until `nathanzm/.github` gets one. `.gitleaks.toml` skips only the third-party Perl in the first commit.
-- **`installer / build`** runs `tools/ci_installer.bat` on Windows: it installs Inno Setup, runs `build_installer.bat`, and checks that the installer installs, starts the program and uninstalls. The installer can be downloaded from the run.
+- **`installer / build`** runs `tools/ci_installer.bat` on Windows: it installs Inno Setup, runs `build_installer.bat`, tests `src/crypto.pm` with the Windows Perl, and checks that the installer installs, updates the program while it runs, and uninstalls. The job stops after 25 minutes. The installer can be downloaded from the run.
 
 ## Contributing
 - Branch from `main` and open a PR. PRs are squash-merged, and the branch is deleted on merge. Releases are tags on `main`.

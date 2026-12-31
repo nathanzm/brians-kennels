@@ -12,7 +12,8 @@ set SILENT=/VERYSILENT /SUPPRESSMSGBOXES /NORESTART
 set APP=%ProgramFiles(x86)%\Brian's Kennels
 cd /d "%~dp0.." || exit /b 1
 for /f "tokens=3" %%v in ('%SYS%\findstr.exe /b /c:"#define MyAppVersion" tools\brians_kennels_installation_script.iss') do set VERSION=%%~v
-set SETUP=%CD%\tools\Brians-Kennels-Setup-%VERSION%.exe
+set REPO=%CD%
+set SETUP=%REPO%\tools\Brians-Kennels-Setup-%VERSION%.exe
 
 echo Installing Inno Setup
 %SYS%\curl.exe -fsSLo "%TEMP%\inno.exe" %INNO_URL% || exit /b 1
@@ -37,7 +38,6 @@ pushd "%APP%" || (echo The installer installed nothing. & goto fail)
 
 rem A silent installation opens the program by itself.
 echo Waiting for the program
-set FIRST=
 call :wait_for_program || (echo The program didn't start. & goto fail)
 set FIRST=%LOG%
 
@@ -47,6 +47,25 @@ start "" /wait "%SETUP%" /SILENT /NOCANCEL /NORESTART "/LOG=%TEMP%\update.log"
 if not "%ERRORLEVEL%" == "0" (echo The update failed. & goto fail)
 %SYS%\findstr.exe /c:"Removing instance file" "%FIRST%" >nul || (echo The update didn't close the program. & goto fail)
 call :wait_for_program || (echo The program didn't open again. & goto fail)
+
+rem Now the way it happens at the user's: the program starts the setup, which
+rem closes it while its message is open. InstallUpdate.pm makes the program do it.
+echo Letting the program install an update
+%SYS%\taskkill.exe /im wperl.exe
+for /l %%i in (1,1,30) do if exist gdrive\*.instance %SYS%\ping.exe -n 2 127.0.0.1 >nul
+if exist gdrive\*.instance (echo The program didn't close. & goto fail)
+setlocal
+set PATH=%APP%\strawberry-perl\perl\site\bin;%APP%\strawberry-perl\perl\bin;%APP%\strawberry-perl\c\bin;%PATH%
+set UPDATE_SETUP=%SETUP%
+start "" "%APP%\strawberry-perl\perl\bin\wperl.exe" -I"%REPO%\t\lib" -MInstallUpdate "%APP%\src\main.pl"
+endlocal
+call :wait_for_program || (echo The program didn't start. & goto fail)
+set UPDATING=%LOG%
+rem Up to four minutes for the whole update.
+call :wait_for_program || call :wait_for_program || call :wait_for_program || call :wait_for_program || (echo The program's update didn't open it again. & goto fail)
+%SYS%\findstr.exe /c:"Starting it." "%UPDATING%" >nul || (echo The program didn't start the setup. & goto fail)
+%SYS%\findstr.exe /c:"The setup ended with code" "%UPDATING%" >nul && (echo The program's update failed. & goto fail)
+%SYS%\findstr.exe /c:"Removing instance file" "%UPDATING%" >nul || (echo The program's update didn't close it. & goto fail)
 
 echo Closing the program
 %SYS%\taskkill.exe /im wperl.exe
@@ -66,15 +85,17 @@ if not exist "%APP%\gdrive\config" (echo The admin password is gone. & goto fail
 echo The installer works.
 exit /b 0
 
-rem Waits up to a minute until a run other than FIRST has logged that it's ready,
-rem and sets LOG to that run's log. The window appears just after that line.
+rem Waits up to a minute until a new run has logged that it's ready, and sets LOG
+rem to its log. The window appears just after that line. SEEN_ and the log's name
+rem is set for the runs that were found before.
 :wait_for_program
 set LOG=
 for /l %%i in (1,1,60) do (
-    for %%f in (log\*.txt) do if not "%%f" == "%FIRST%" %SYS%\findstr.exe /c:"Monitoring database." %%f >nul && set LOG=%%f
+    for %%f in (log\*.txt) do if not defined SEEN_%%~nf %SYS%\findstr.exe /c:"Monitoring database." %%f >nul && set LOG=%%f
     if not defined LOG %SYS%\ping.exe -n 2 127.0.0.1 >nul
 )
 if not defined LOG exit /b 1
+for %%f in ("%LOG%") do set SEEN_%%~nf=1
 %SYS%\ping.exe -n 6 127.0.0.1 >nul
 exit /b 0
 

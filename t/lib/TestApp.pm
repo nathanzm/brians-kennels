@@ -308,9 +308,12 @@ sub no_file {
 END {
     # Tk aborts if its windows outlive the interpreter. Closing the tabs calls
     # the app on lists that are already gone, so turn that off first.
-    $gui::listbox_tabs->pageconfigure( $_, -raisecmd => sub { } )
-      for qw(page1 page2);
-    $gui::mw->destroy;
+    # A test may have closed the program already.
+    if ( Tk::Exists($gui::mw) ) {
+        $gui::listbox_tabs->pageconfigure( $_, -raisecmd => sub { } )
+          for qw(page1 page2);
+        $gui::mw->destroy;
+    }
 }
 
 1;

@@ -6,6 +6,7 @@ use strict;
 use warnings;
 
 use functions;    # what the buttons and menus do
+use support;      # the Help menu's windows
 
 use FindBin;      # finds the program's own folder
 
@@ -292,6 +293,22 @@ $menu_admin_request_save = $menu_admin->command(
     -label   => 'Request Save',
     -state   => 'disabled',                       # by default until login
     -command => \&functions::admin_request_save
+);
+
+# Help:
+my $menu_help = $menubar->cascade(
+    -label   => '~Help',
+    -tearoff => 0
+);
+
+$menu_help->command(
+    -label   => 'About',
+    -command => \&support::show_about
+);
+
+$menu_help->command(
+    -label   => 'Contact Support',
+    -command => \&support::show_contact
 );
 
 my $time_refresh_rate = 100;    # for refreshing date/time on GUI

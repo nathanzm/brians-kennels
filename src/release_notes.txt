@@ -1,0 +1,48 @@
+Brian's Kennels 1.2
+
+NEW IN 1.2
+- The program looks for updates when it starts and every hour. When there's one, choose
+  Update Now: it downloads and installs the update, and opens again by itself. Your records
+  and settings are kept.
+- Help > Contact Support creates an encrypted file with your records and logs, and opens an
+  email to send it with. Only the developer can open the file.
+- Help > About shows the version, these notes and when the program last looked for updates.
+
+FIXED IN 1.1
+Records
+- Clicking while the program was saving, sorting or searching could add empty rows, store
+  pets twice or lose them.
+- A crash or a full disk during a save could leave damaged records.
+- Installing over an existing copy replaced the records and reset the password.
+- Saving could drop birth dates and shots that weren't full dates, such as 2015.
+- Stray spaces around a name stored the same pet a second time.
+
+Checking in and out
+- Checking out or deleting from the admin list could change a different pet.
+- Printing a slip could switch to a different pet, or add a second stay for a pet that was
+  still checked in.
+- A pet that came back on the day it left got no new stay.
+- With two open stays, checking out the newer one closed the older one.
+- Pets with missing in dates in their history never counted as boarded.
+- Two-digit years marked valid shots as expired and stopped check-outs.
+
+Everything else
+- The program said that it was already running when it wasn't.
+- Searching for text with characters like ( did nothing, and some pets were listed twice.
+- Slips printed some accents and symbols wrong.
+- Request Save could save an old list over newer records, and stopped with an error when more
+  than two computers shared the records.
+
+CHANGED IN 1.1
+- Printing the slip of a pet that's still checked in from another day asks whether to start a
+  new stay or print it again.
+- Printing one slip for several pets asks first.
+- Changing an owner's or pet's name asks whether to rename the entry or add a new one.
+- Uninstalling keeps your data, unless you answer Yes twice to deleting it.
+
+GOOD TO KNOW
+- When several computers share the records, two people saving at about the same time can
+  overwrite each other's changes. Load the other computer's changes when the program offers to.
+- Some pets with a missing in date may show up in the admin list as still boarded. Set their
+  out date once.
+- Pets that 1.0 stored twice stay in the records. Delete the extra entry as admin.
