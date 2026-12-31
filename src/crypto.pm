@@ -63,7 +63,9 @@ sub encrypt {
     my @command = (
         $openssl,
         qw(cms -encrypt -binary -aes-256-gcm -outform DER -out),
-        $file, '-recip', "$keys/support_key.pem",
+        $file,
+        '-recip',
+        "$keys/support_key.pem",
         qw(-keyopt rsa_padding_mode:oaep)
     );
     my $done = run_quietly(
@@ -104,11 +106,12 @@ sub verify {
     my ( $file, $name ) = @_;
 
     # An ssh-ed25519 public key is its type and its 32 bytes.
-    my ($public) = read_bytes("$keys/release_key.pub") =~
+    my ($public) =
+      read_bytes("$keys/release_key.pub") =~
       m{\Assh-ed25519[ ]+([A-Za-z0-9+/=]+)}
       or die "not an ssh-ed25519 key\n";
     my $prefix = pack 'N/a N', 'ssh-ed25519', 32;
-    my ($key) = decode_base64($public) =~ /\A\Q$prefix\E(.{32})\z/s
+    my ($key)  = decode_base64($public) =~ /\A\Q$prefix\E(.{32})\z/s
       or die "not an ssh-ed25519 key\n";
 
     # A signature file ends with the signature's type and its 64 bytes. Only
@@ -134,7 +137,8 @@ sub verify {
 
     my @command = (
         $openssl,   qw(pkeyutl -verify -pubin -keyform DER -rawin),
-        '-inkey',   "$folder/key", '-in', "$folder/message",
+        '-inkey',   "$folder/key",
+        '-in',      "$folder/message",
         '-sigfile', "$folder/signature"
     );
     return run_quietly( sub { return system(@command) == 0 } );
@@ -162,14 +166,22 @@ sub run_quietly {
 
     # Other Windows programs set it to files that don't fit this openssl.
     local $ENV{OPENSSL_CONF} = File::Spec->devnull;
-    no warnings 'exec';    # a program that can't start is only a failure
+
+    # wperl has no console, so openssl would flash one. Without an argument,
+    # the default comes back, which opening the slip needs. Windows only.
+    my $show_window =
+      defined &Win32::SetChildShowWindow
+      ? \&Win32::SetChildShowWindow
+      : sub { };
 
     STDOUT->flush;
     STDERR->flush;
     my $null  = POSIX::open( File::Spec->devnull, POSIX::O_RDWR() );
     my @saved = map { POSIX::dup($_) } 0 .. 2;
     POSIX::dup2( $null, $_ ) for 0 .. 2;
+    $show_window->(0);
     my $result = $code->();
+    $show_window->();
     POSIX::dup2( $saved[$_] // $null, $_ ) for 0 .. 2;
     POSIX::close($_) for grep { defined } @saved, $null;
     return $result;
@@ -194,15 +206,17 @@ sub read_bytes {
 ##
 # write_bytes
 #
+# Failures aren't checked: openssl refuses a missing or short file.
+#
 # Args:
 #   $path (string): the file
 #   $bytes (string): its content
 ##
 sub write_bytes {
     my ( $path, $bytes ) = @_;
-    open my $fh, '>:raw', $path or die "$path: $!\n";
-    print {$fh} $bytes          or die "$path: $!\n";
-    close $fh                   or die "$path: $!\n";
+    open my $fh, '>:raw', $path;
+    print {$fh} $bytes;
+    close $fh;
     return;
 }
 

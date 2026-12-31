@@ -21,8 +21,9 @@ use Test::More;                # test functions
 use lib "$FindBin::Bin/../src";
 use crypto ();                 # what's tested
 
-my $data    = "$FindBin::Bin/data";
-my $openssl = $^O eq 'MSWin32'
+my $data = "$FindBin::Bin/data";
+my $openssl =
+  $^O eq 'MSWin32'
   ? "$FindBin::Bin/../strawberry-perl/c/bin/openssl.exe"
   : '/usr/bin/openssl';
 my $name = 'Brians-Kennels-Setup-1.2.exe';    # what data/setup.bin.sig signs
@@ -34,6 +35,11 @@ local @ENV{qw(TMPDIR TEMP TMP)} = ($tmp) x 3;
 
 my $secret = 'Rex, 12 Example Road, 555-0100';    # made-up customer data
 my @leaks;    # files that held it in plain text
+
+# Another program's OPENSSL_CONF: it leaves openssl without any algorithm.
+my $foreign = write_file( "$root/other.cnf",
+        "openssl_conf = i\n[i]\nproviders = p\n[p]\nnone = n\n"
+      . "[n]\nactivate = 1\n" );
 
 ##
 # read_file
@@ -91,31 +97,44 @@ sub look {
 ##
 # quietly
 #
-# Runs code and catches everything it and the programs it starts print.
+# Runs code and catches everything it and the programs it starts print. Then
+# prints, and starts a program that prints, which has to arrive too.
 #
 # Args:
 #   $code (code): what to run
 #
 # Returns:
-#   (list) whether it returned, its value or its error, and what it printed
+#   (list) whether it returned, its value or its error, and what it printed,
+#          with a line for each later print that got lost
 ##
 sub quietly {
     my ($code) = @_;
     my $log = "$root/output.log";
     open my $out, '>&', \*STDOUT or die "STDOUT: $!";
     open my $err, '>&', \*STDERR or die "STDERR: $!";
-    close STDOUT                or die "STDOUT: $!";
-    open STDOUT, '>', $log      or die "$log: $!";
-    close STDERR                or die "STDERR: $!";
+    close STDOUT or die "STDOUT: $!";
+    open STDOUT, '>', $log or die "$log: $!";
+    close STDERR or die "STDERR: $!";
     open STDERR, '>>&', \*STDOUT or die "STDERR: $!";
     my $value;
     my $returned = eval { $value = $code->(); 1 };
     my $error    = $@;
-    close STDERR             or die "STDERR: $!";
-    close STDOUT             or die "STDOUT: $!";
+    print STDOUT "after STDOUT\n";
+    print STDERR "after STDERR\n";
+    system {$^X} $^X, '-e',
+      'print STDOUT qq{child STDOUT\n}; print STDERR qq{child STDERR\n}';
+    close STDERR;    # the code may have closed them
+    close STDOUT;
     open STDOUT, '>&', $out or die "STDOUT: $!";
     open STDERR, '>&', $err or die "STDERR: $!";
-    return ( $returned, $returned ? $value : $error, read_file($log) );
+    my $printed = read_file($log) =~ s/\r//gr;
+
+    for my $mark ( 'after STDOUT', 'after STDERR',
+        'child STDOUT', 'child STDERR' )
+    {
+        $printed =~ s/$mark\n// or $printed .= "lost: $mark\n";
+    }
+    return ( $returned, $returned ? $value : $error, $printed );
 }
 
 ##
@@ -159,9 +178,9 @@ sub verdict {
             return crypto::signature_ok( "$dir/setup.bin", $for // $name );
         }
     );
-    ok $returned,               "$case: no error" or diag $value;
+    ok $returned, "$case: no error" or diag $value;
     is !!( $returned && $value ), !!$want, $case;
-    is $printed, '', "$case: nothing is printed";
+    is $printed,                  '',      "$case: nothing is printed";
     return;
 }
 
@@ -177,8 +196,7 @@ subtest 'REQ-093: a valid signature is accepted' => sub {
     $crypto::keys = $spaced;
     verdict( $spaced, 1, 'in a folder whose path has a space' );
 
-    local $ENV{OPENSSL_CONF} =
-      write_file( "$root/other.cnf", "[ not a config\n" );
+    local $ENV{OPENSSL_CONF} = $foreign;
     verdict( signed(), 1, "with another program's OPENSSL_CONF" );
 };
 
@@ -204,8 +222,11 @@ subtest 'REQ-093: anything else is refused' => sub {
     copy( "$data/other_key.pub", "$dir/release_key.pub" ) or die "key: $!";
     verdict( $dir, 0, 'another key' );
 
-    verdict( signed(), 0, "the next version's name",
-        'Brians-Kennels-Setup-1.3.exe' );
+    verdict(
+        signed(), 0,
+        "the next version's name",
+        'Brians-Kennels-Setup-1.3.exe'
+    );
     verdict( signed(), 0, 'an empty name', '' );
 
     my @lines = split /^/, $sig;
@@ -216,6 +237,7 @@ subtest 'REQ-093: anything else is refused' => sub {
         'without its end'  => join( '', @lines[ 0 .. $#lines - 1 ] ),
         'without any body' => $lines[0] . $lines[-1],
     );
+
     for my $case ( sort keys %bad ) {
         $dir = signed();
         write_file( "$dir/setup.bin.sig", $bad{$case} );
@@ -252,6 +274,13 @@ subtest 'REQ-093: anything else is refused' => sub {
     verdict( $dir, 0, "openssl isn't a program" );
 };
 
+subtest 'REQ-093: checking a signature leaves no temporary file' => sub {
+    opendir my $dh, $tmp or die "$tmp: $!";
+    is_deeply [ grep { !/\A[.][.]?\z/ } readdir $dh ], [],
+      'the temp folder is empty';
+    closedir $dh or die "$tmp: $!";
+};
+
 ##
 # run_openssl
 #
@@ -259,18 +288,18 @@ subtest 'REQ-093: anything else is refused' => sub {
 #   @args (list): what to start openssl with
 #
 # Returns:
-#   (boolean) whether it succeeded
+#   (string) what it printed, or undef when it failed
 ##
 sub run_openssl {
     my (@args) = @_;
-    my ( undef, $status ) =
+    my ( undef, $status, $printed ) =
       quietly( sub { return system {$openssl} $openssl, @args; } );
-    return $status == 0;
+    return $status == 0 ? $printed : undef;
 }
 
 # Windows has no default config, so the keys are made with this one.
-my $config = write_file( "$root/req.cnf",
-    "[req]\ndistinguished_name = dn\n[dn]\n" );
+my $config =
+  write_file( "$root/req.cnf", "[req]\ndistinguished_name = dn\n[dn]\n" );
 
 ##
 # key_pair
@@ -284,11 +313,11 @@ my $config = write_file( "$root/req.cnf",
 ##
 sub key_pair {
     my ( $dir, $base ) = @_;
-    run_openssl(
+    defined run_openssl(
         qw(req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=test),
         '-config', $config, '-keyout', "$dir/$base.key",
-        '-out',    "$dir/$base.pem"
-    ) or die 'openssl made no key';
+        '-out',    "$dir/$base.pem" )
+      or die 'openssl made no key';
     return;
 }
 
@@ -330,18 +359,15 @@ sub encrypt {
 sub decrypt {
     my ( $file, $base ) = @_;
     my $plain = "$root/decrypted";
-    my $ok    = run_openssl(
-        qw(cms -decrypt -binary -inform DER),
-        '-in',    $file,              '-recip', "$keys/$base.pem",
-        '-inkey', "$keys/$base.key", '-out',   $plain
-    );
+    my $ok    = defined run_openssl( qw(cms -decrypt -binary -inform DER),
+        '-in',    $file,             '-recip', "$keys/$base.pem",
+        '-inkey', "$keys/$base.key", '-out',   $plain );
     my $bytes = $ok ? read_file($plain) : undef;
     CORE::unlink($plain);    # the test's own copy
     return $bytes;
 }
 
-subtest 'REQ-098: only the private key of the certificate opens a file' =>
-  sub {
+subtest 'REQ-098: only the private key of the certificate opens a file' => sub {
     $crypto::keys    = $keys;
     $crypto::openssl = $openssl;
     my $dir = "$root/support files";
@@ -368,12 +394,19 @@ subtest 'REQ-098: only the private key of the certificate opens a file' =>
     write_file( $file, $bytes );
     is decrypt( $file, 'support_key' ), undef, "a changed file isn't decrypted";
 
-    local $ENV{OPENSSL_CONF} =
-      write_file( "$root/other.cnf", "[ not a config\n" );
+    $file = "$dir/algorithms.cms";
+    encrypt( 'x', $file );
+    my $structure =
+      run_openssl( qw(cms -cmsout -print -noout -inform DER -in), $file );
+    like $structure, qr/rsaesOaep/,   'the key is encrypted with RSA-OAEP';
+    like $structure, qr/aes-256-gcm/, 'and the data with AES-256-GCM';
+
+    local $ENV{OPENSSL_CONF} = $foreign;
+    ok !defined run_openssl(qw(rand -hex 8)), 'openssl alone fails with it';
     my ( $returned, $error ) = encrypt( 'x', "$dir/conf.cms" );
     ok $returned, "another program's OPENSSL_CONF doesn't matter"
       or diag $error;
-  };
+};
 
 subtest 'REQ-099: the plain text is never in a file' => sub {
     $crypto::keys    = $keys;
@@ -417,5 +450,133 @@ subtest 'REQ-098, REQ-099: a file that cannot be encrypted is not written' =>
     look(@files);
     is_deeply \@leaks, [], 'nor the plain text';
   };
+
+# A link to a device that is always full: openssl creates its output and can't
+# fill it. It still succeeds when the whole of a small file doesn't fit.
+subtest 'REQ-098: a file that does not fit on the disk is not left' => sub {
+    plan skip_all => 'needs /dev/full' if $^O eq 'MSWin32' || !-c '/dev/full';
+    $crypto::keys    = $keys;
+    $crypto::openssl = $openssl;
+    my %cases = ( 'a small file' => 'x', 'a large file' => 'x' x 100_000 );
+    for my $case ( sort keys %cases ) {
+        my $file = "$root/full.cms";
+        symlink '/dev/full', $file or die "$file: $!";
+        my ($returned) = encrypt( $cases{$case}, $file );
+        ok !$returned, "$case: it dies";
+        ok !-l $file,  "$case: and leaves no file";
+        CORE::unlink($file);
+    }
+};
+
+##
+# note_event
+#
+# Args:
+#   $file (string): the list of events
+#   $event (string): what happened
+#
+# Returns:
+#   nothing
+##
+sub note_event {
+    my ( $file, $event ) = @_;
+    open my $fh, '>>', $file or die "$file: $!";
+    print {$fh} "$event\n" or die "$file: $!";
+    close $fh              or die "$file: $!";
+    return;
+}
+
+##
+# hidden
+#
+# Checks what a call did about console windows. On Linux, a script in place of
+# openssl notes when it starts.
+#
+# Args:
+#   $case (string): the test's name
+#   $events (string): the file with the calls and starts, which is emptied
+#
+# Returns:
+#   nothing
+##
+sub hidden {
+    my ( $case, $events ) = @_;
+    my @events = split /\n/, -e $events ? read_file($events) : '';
+    CORE::unlink($events);
+    my ( $state, $starts, @shown ) = ( 'default', 0 );
+    for my $event (@events) {
+        if ( $event eq 'openssl' ) {
+            $starts++;
+            push @shown, $state if $state ne 'hide';
+        }
+        else {
+            $state = $event;
+        }
+    }
+    is $state, 'default', "$case: the default is back afterwards";
+    ok( ( grep { $_ eq 'hide' } @events ), "$case: windows are hidden" );
+  SKIP: {
+        skip 'a script cannot stand in for openssl.exe', 2
+          if $^O eq 'MSWin32';
+        ok $starts, "$case: openssl starts";
+        is_deeply \@shown, [], "$case: and always hidden";
+    }
+    return;
+}
+
+# On Windows, each start of openssl would flash a console window.
+subtest 'REQ-093, REQ-098: openssl runs without a window' => sub {
+    require Win32 if $^O eq 'MSWin32';    # has the function that's replaced
+    my $events  = "$root/events";
+    my $program = $openssl;
+    if ( $^O ne 'MSWin32' ) {
+        $program = write_file( "$root/noting openssl",
+            "#!/bin/sh\necho openssl >>'$events'\nexec $openssl \"\$@\"\n" );
+        chmod oct(755), $program or die "$program: $!";
+    }
+    no warnings qw(redefine once);
+    local *Win32::SetChildShowWindow = sub {
+        my (@args) = @_;
+        note_event( $events,
+             !@args                         ? 'default'
+            : @args == 1 && $args[0] eq '0' ? 'hide'
+            :                                 "show @args" );
+        return;
+    };
+
+    my %cases = ( 'a valid signature' => $name, 'a wrong signature' => 'x' );
+    for my $case ( sort keys %cases ) {
+        signed();
+        my $dir = $crypto::keys;
+        $crypto::openssl = $program;
+        my ( undef, $valid ) = quietly(
+            sub {
+                return crypto::signature_ok( "$dir/setup.bin", $cases{$case} );
+            }
+        );
+        is !!$valid, $cases{$case} eq $name, "$case is judged";
+        hidden( $case, $events );
+    }
+
+    my $bad = tempdir( DIR => $root );
+    write_file( "$bad/support_key.pem", "no certificate\n" );
+    %cases = ( 'encrypting' => $keys, 'a failed encryption' => $bad );
+    for my $case ( sort keys %cases ) {
+        $crypto::keys    = $cases{$case};
+        $crypto::openssl = $program;
+        my ($returned) = encrypt( 'x', "$root/window.cms" );
+        is !!$returned, $cases{$case} eq $keys, "$case ends as expected";
+        hidden( $case, $events );
+    }
+};
+
+subtest 'REQ-093, REQ-098: without that function, as on Linux' => sub {
+    no warnings 'once';
+    local *Win32::SetChildShowWindow;
+    verdict( signed(), 1, 'a signature is checked' );
+    $crypto::keys = $keys;
+    my ( $returned, $error ) = encrypt( 'x', "$root/no window.cms" );
+    ok $returned, 'a file is encrypted' or diag $error;
+};
 
 done_testing;

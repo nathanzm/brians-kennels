@@ -289,7 +289,7 @@ subtest 'REQ-092: the log is written as the program runs' => sub {
     print STDOUT "a printed line\n";
     print STDERR "a warning\n";
     my ($file) = glob "$ROOT/log/*";
-    my $text = $file ? slurp($file) : '';    # before anything flushes
+    my $text = $file ? slurp($file) : '';      # before anything flushes
     *STDOUT = $out;
     *STDERR = $err;
     is $error, '', 'a log is started';

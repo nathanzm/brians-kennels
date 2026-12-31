@@ -221,11 +221,12 @@ subtest 'REQ-073: every change has to build a working installer' => sub {
         cmp_ok $next, '>', $at, $step;
         $at = $next;
     }
-  };
+};
 
 subtest 'REQ-086, REQ-087, REQ-110: CI updates the running program' => sub {
     my $check = join '', lines('tools/ci_installer.bat');
-    unlike $check, qr/^\s*(?:call|start)\b[^\n]*(?:Kennels[.]bat|wperl|main[.]pl)/m,
+    unlike $check,
+      qr/^\s*(?:call|start)\b[^\n]*(?:Kennels[.]bat|wperl|main[.]pl)/m,
       'only the setup starts the program';
     my $start =
       quotemeta 'start "" /wait "%SETUP%" /SILENT /NOCANCEL /NORESTART';
