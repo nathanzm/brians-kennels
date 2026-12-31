@@ -42,11 +42,19 @@ BEGIN {
     no warnings 'once';
     $FindBin::Bin = "$ROOT/src";
 
-    # Opening the slip would start a browser.
     *CORE::GLOBAL::system = sub { push @SYSTEM, @_; return 0 };
 
     # Builds the window, so it needs a display.
     require functions;
+
+    # Opening the slip would start a browser. Only slips are files.
+    no warnings 'redefine';
+    my $open = \&support::open_address;
+    *support::open_address = sub {
+        goto &{$open} if $_[0] !~ /[.]htm\z/;
+        push @SYSTEM, @_;
+        return;
+    };
 }
 
 ################################################################################

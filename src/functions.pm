@@ -5,9 +5,11 @@ package functions;
 use strict;
 use warnings;
 
-use gui;    # the window whose widgets are used here
+use gui;        # the window whose widgets are used here
+use support;    # opens the slip
 
 use Crypt::PBKDF2;                # hashes the admin password
+use Cwd 'abs_path';               # gives the browser a plain path
 use Data::Compare;                # finds unsaved changes in the form
 use experimental 'switch';        # given/when
 use Fcntl ':flock';               # lock for one running program per computer
@@ -3557,8 +3559,10 @@ sub print_entry {
                 print $write_file $html;
                 close $write_file;
 
-                # open the html for printout in default system program
-                system(TEMP_PRINTOUT);
+                # open the html for printout in the browser, without waiting
+                # until that is closed
+                ( my $printout = abs_path(TEMP_PRINTOUT) ) =~ tr{/}{\\};
+                support::open_address($printout);
             }
 
             # now reselect the last populated entry because it should be

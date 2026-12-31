@@ -537,12 +537,7 @@ sub fetch {
 sub run {
     my ( $show, $done, @command ) = @_;
 
-    # Without an argument, the default comes back, which opening the slip needs.
-    my $show_window =
-      defined &Win32::SetChildShowWindow
-      ? \&Win32::SetChildShowWindow
-      : sub { };
-    $show_window->($show);
+    Win32::SetChildShowWindow($show) if defined &Win32::SetChildShowWindow;
     my $pid = eval {
 
         # Perl on Windows looks for a missing program with the shell.
@@ -550,7 +545,6 @@ sub run {
         open my $in, '<', File::Spec->devnull;
         open3( '<&' . fileno($in), '>&STDOUT', '>&STDERR', @command );
     };
-    $show_window->();
 
     if ($pid) {
         $gui::mw->after( ENDED_MILLISECONDS, sub { wait_for( $pid, $done ) } );

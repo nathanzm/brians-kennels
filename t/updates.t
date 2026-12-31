@@ -1349,14 +1349,12 @@ subtest 'REQ-106: closing the program ends curl' => sub {
 subtest 'REQ-086, REQ-109: only the setup shows a window' => sub {
     my @calls;
     no warnings qw(once redefine);
-    local *Win32::SetChildShowWindow =
-      sub { push @calls, @_ ? $_[0] : 'default'; return };
+    local *Win32::SetChildShowWindow = sub { push @calls, @_; return };
     for my $show ( 0, 1 ) {
         @calls = ();
         my $code;
         updates::run( $show, sub { ($code) = @_ }, '/bin/true' );
-        is_deeply \@calls, [ $show, 'default' ],
-          $show ? 'shown' : 'hidden, and slips open as usual afterwards';
+        is_deeply \@calls, [$show], $show ? 'shown' : 'hidden';
         ok pump( sub { defined $code } ) && $code == 0, 'and it runs';
     }
 };

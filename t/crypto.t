@@ -562,7 +562,7 @@ sub hidden {
     my ( $case, $events ) = @_;
     my @events = split /\n/, -e $events ? read_file($events) : '';
     CORE::unlink($events);
-    my ( $state, $starts, @shown ) = ( 'default', 0 );
+    my ( $state, $starts, @shown ) = ( 'show', 0 );
     for my $event (@events) {
         if ( $event eq 'openssl' ) {
             $starts++;
@@ -572,7 +572,6 @@ sub hidden {
             $state = $event;
         }
     }
-    is $state, 'default', "$case: the default is back afterwards";
     ok( ( grep { $_ eq 'hide' } @events ), "$case: windows are hidden" );
   SKIP: {
         skip 'a script cannot stand in for openssl.exe', 2
@@ -597,9 +596,7 @@ subtest 'REQ-093, REQ-098: openssl runs without a window' => sub {
     local *Win32::SetChildShowWindow = sub {
         my (@args) = @_;
         note_event( $events,
-             !@args                         ? 'default'
-            : @args == 1 && $args[0] eq '0' ? 'hide'
-            :                                 "show @args" );
+            @args == 1 && $args[0] eq '0' ? 'hide' : "show @args" );
         return;
     };
 

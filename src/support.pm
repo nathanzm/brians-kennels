@@ -211,8 +211,8 @@ sub email_support {
     return;
 }    # end email_support
 
-# Helper function used for links and emails. Opens an address in the user's
-# browser or mail program.
+# Helper function used for links, emails and slips. Opens an address or a file
+# in the user's browser or mail program.
 sub open_address {
     my ($address) = @_;
     updates::run( 1, sub { },

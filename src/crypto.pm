@@ -207,21 +207,15 @@ sub run_quietly {
     # Other Windows programs set it to files that don't fit this openssl.
     local $ENV{OPENSSL_CONF} = File::Spec->devnull;
 
-    # wperl has no console, so openssl would flash one. Without an argument,
-    # the default comes back, which opening the slip needs. Windows only.
-    my $show_window =
-      defined &Win32::SetChildShowWindow
-      ? \&Win32::SetChildShowWindow
-      : sub { };
+    # wperl has no console, so openssl would flash one.
+    Win32::SetChildShowWindow(0) if defined &Win32::SetChildShowWindow;
 
     STDOUT->flush;
     STDERR->flush;
     my $null  = POSIX::open( File::Spec->devnull, POSIX::O_RDWR() );
     my @saved = map { POSIX::dup($_) } 0 .. 2;
     POSIX::dup2( $null, $_ ) for 0 .. 2;
-    $show_window->(0);
     my $result = $code->();
-    $show_window->();
     POSIX::dup2( $saved[$_] // $null, $_ ) for 0 .. 2;
     POSIX::close($_) for grep { defined } @saved, $null;
     return $result;
