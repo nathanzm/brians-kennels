@@ -709,7 +709,7 @@ subtest 'REQ-092, REQ-048: Email Support' => sub {
 
     ( my $path = "$folder/$made[0]" ) =~ tr{/}{\\};
     is_deeply $runs[0]{command},
-      [ 'C:/Windows/explorer.exe', '/select,', $path ],
+      [ 'C:/Windows/explorer.exe', qq{/select,"$path"} ],
       'first the file is shown in its folder';
     is_deeply $runs[0]{files}, \@made, 'once it is there';
 
