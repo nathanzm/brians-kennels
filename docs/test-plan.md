@@ -14,7 +14,7 @@ Use made-up entries, never real customer data.
 - [ ] **Manual 1, start:** install on a computer without Perl and start the program from the Start menu.
 - [ ] **Manual 2, print:** add an entry and print it. The slip opens in the browser with the entry's values.
 - [ ] **Manual 3, upgrade:** install the previous release, add an entry and change the password. Install the new release over it. The setup says that it upgrades, and from which version to which. The entry and the password still work, and `strawberry-perl` is the only Perl folder left.
-- [ ] **Manual 4, uninstall:** uninstall. `gdrive\database.csv` and `gdrive\config` are still there. Install again: the entry is back.
+- [ ] **Manual 4, uninstall:** uninstall and press Enter when asked about deleting the customer data. `gdrive\database.csv` and `gdrive\config` are still there. Install again: the entry is back. Uninstall again and answer Yes to both questions about the data: the `Brian's Kennels` folder is gone.
 
 ## Test cases
 Sections match [requirements.md](requirements.md). Tests are named by file and title.
@@ -164,9 +164,11 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | [REQ-069](requirements.md#req-069) | `installer.t`: customer data survives upgrades and uninstalls | Unit |
 | [REQ-069](requirements.md#req-069) | Manual 3 | Manual |
 | [REQ-070](requirements.md#req-070) | `installer.t`: customer data survives upgrades and uninstalls | Unit |
+| [REQ-070](requirements.md#req-070) | `installer.t`: the user can have the data deleted too | Unit |
 | [REQ-070](requirements.md#req-070) | `ci_installer.bat`: uninstalling keeps the records and the password file | Integration |
 | [REQ-070](requirements.md#req-070) | Manual 4 | Manual |
-| [REQ-071](requirements.md#req-071) | `installer.t`: an upgrade removes the previous Perl | Unit |
+| [REQ-071](requirements.md#req-071) | `installer.t`: the previous version leaves no program files | Unit |
+| [REQ-071](requirements.md#req-071) | `ci_installer.bat`: only the data is left after uninstalling | Integration |
 | [REQ-071](requirements.md#req-071) | Manual 3 | Manual |
 | [REQ-072](requirements.md#req-072) | `installer.t`: a newer version is not replaced | Unit |
 | [REQ-073](requirements.md#req-073) | `installer.t`: every change has to build a working installer | Unit |

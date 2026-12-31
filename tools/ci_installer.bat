@@ -18,7 +18,9 @@ start "" /wait "%TEMP%\inno.exe" %SILENT% /ALLUSERS || (echo Inno Setup didn't i
 
 call tools\build_installer.bat || exit /b 1
 
-echo Installing the program
+echo Installing the program over 1.0's files
+mkdir "%APP%\media" "%APP%\tools" || exit /b 1
+for %%f in (functions.pm gui.pm main.pl license.txt tools\MDBPlus.exe) do echo old>"%APP%\%%f"
 start "" /wait "tools\Setup Brian's Kennels.exe" %SILENT% "/LOG=%TEMP%\setup.log" || (type "%TEMP%\setup.log" & echo The installer failed. & exit /b 1)
 
 pushd "%APP%" || (echo The installer installed nothing. & exit /b 1)
@@ -40,7 +42,7 @@ popd
 echo Uninstalling
 start "" /wait "%APP%\unins000.exe" %SILENT%
 for /l %%i in (1,1,60) do if exist "%APP%\unins000.exe" %SYS%\ping.exe -n 2 127.0.0.1 >nul
-if exist "%APP%\src\main.pl" (echo The program is still there. & exit /b 1)
+dir /b "%APP%" | %SYS%\findstr.exe /v /x "backup gdrive log" && (echo These program files are still there. & exit /b 1)
 if not exist "%APP%\gdrive\database.csv" (echo The records are gone. & exit /b 1)
 if not exist "%APP%\gdrive\config" (echo The admin password is gone. & exit /b 1)
 

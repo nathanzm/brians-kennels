@@ -44,6 +44,20 @@ subtest 'REQ-069, REQ-070: customer data survives upgrades and uninstalls' =>
     );
   };
 
+subtest 'REQ-070: the user can have the data deleted too' => sub {
+    my $script = join '', @script;
+    my ($ask)  = $script =~ /^procedure CurUninstallStepChanged(.*?^end;)/ms;
+    my @no =
+      $ask =~
+      /SuppressibleMsgBox\([^\n]*, MB_YESNO or MB_DEFBUTTON2, IDNO\) = IDYES/g;
+    is scalar(@no), 2, 'after two questions, whose default is No';
+    like $ask, qr/customer records.*backups.*logs.*admin password/,
+      'which say what is deleted';
+    my @deleted = $ask =~ /DelTree\(ExpandConstant\('\{app\}\\(\w+)'\)/g;
+    is_deeply [ sort @deleted ], [qw(backup gdrive log)],
+      'and only the folders with data are';
+};
+
 subtest 'REQ-068: everything the app needs is installed, and nothing else' =>
   sub {
     my ($perl) = map { /set PATH=%~dp0([^\\]+)/ } lines(q{Brian's Kennels.bat});
@@ -64,15 +78,17 @@ subtest 'REQ-068: everything the app needs is installed, and nothing else' =>
     );
   };
 
-subtest 'REQ-071: an upgrade removes the previous Perl' => sub {
+subtest 'REQ-071: the previous version leaves no program files' => sub {
+    my %deleted =
+      map { /^Type: filesandordirs; Name: "\{app\}\\(.*)"$/ ? ( $1 => 1 ) : () }
+      @script;
+    ok $deleted{$_}, "$_ of 1.0 is deleted"
+      for qw(functions.pm gui.pm main.pl license.txt tools);
     my ($perl) = map { /set PATH=%~dp0([^\\]+)/ } lines(q{Brian's Kennels.bat});
-    ok(
-        (
-            grep { $_ eq qq{Type: filesandordirs; Name: "{app}\\$perl*"\n} }
-              @script
-        ),
-        'every version of its folder is deleted before the new one is copied'
-    );
+    ok $deleted{$_}, "$_ is deleted before the new one is copied"
+      for 'src', 'media', "$perl*";
+    ok !( grep { /gdrive|backup|log|\\[*]/ } keys %deleted ),
+      'the records, their backups and the logs are not';
 };
 
 subtest 'batch files have Windows line ends' => sub {

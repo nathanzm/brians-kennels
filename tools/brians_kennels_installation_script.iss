@@ -39,8 +39,21 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [InstallDelete]
-; Perl from an earlier version, whose files would otherwise stay or mix with the new ones.
+; An earlier version's program files, which would otherwise stay or mix with the
+; new ones. The uninstaller only removes folders that this setup creates.
 Type: filesandordirs; Name: "{app}\strawberry-perl*"
+Type: filesandordirs; Name: "{app}\src"
+Type: filesandordirs; Name: "{app}\media"
+; 1.0 had these.
+Type: filesandordirs; Name: "{app}\functions.pm"
+Type: filesandordirs; Name: "{app}\gui.pm"
+Type: filesandordirs; Name: "{app}\main.pl"
+Type: filesandordirs; Name: "{app}\license.txt"
+Type: filesandordirs; Name: "{app}\tools"
+
+[UninstallDelete]
+; The program creates it.
+Type: files; Name: "{app}\running.lock"
 
 [Files]
 ; Only the files actually needed to run the app are listed explicitly here
@@ -71,7 +84,8 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilen
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: shellexec postinstall skipifsilent
 
 [Dirs]
-Name: "{app}"; Permissions: users-full
+; After an upgrade, too, the uninstaller deletes it if nothing is left in it.
+Name: "{app}"; Permissions: users-full; Flags: uninsalwaysuninstall
 
 [Code]
 var
@@ -132,5 +146,20 @@ begin
       end;
     wpFinished:
       WizardForm.FinishedLabel.Caption := FinishedText;
+  end;
+end;
+
+// The uninstaller keeps the customer's data unless the user says twice that it
+// can go. Only the program's own folders are deleted, in case it was installed
+// into a folder with other files.
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+begin
+  if (CurUninstallStep = usUninstall)
+    and (SuppressibleMsgBox('Do you also want to delete all customer records, their backups, the logs and the admin password?' + #13#10#13#10 + 'Other computers that share these records lose them too.', mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES)
+    and (SuppressibleMsgBox('Are you sure? All customer data will be deleted, and this cannot be undone.', mbError, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES) then
+  begin
+    DelTree(ExpandConstant('{app}\gdrive'), True, True, True);
+    DelTree(ExpandConstant('{app}\backup'), True, True, True);
+    DelTree(ExpandConstant('{app}\log'), True, True, True);
   end;
 end;

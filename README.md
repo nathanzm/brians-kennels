@@ -25,7 +25,7 @@ To use the same records on two or more computers, keep the `gdrive` folder of al
 ## Guarantees
 
 - Your records stay on your computer. The program never connects to a network.
-- Upgrading and uninstalling keep your customer records and your admin password.
+- Upgrading and uninstalling keep your customer records and your admin password. When you uninstall, you can choose to delete them, the backups and the logs too.
 - Every save first keeps a copy of the previous records in the `backup` folder. The most recent copies are kept and older ones are deleted.
 - The records are an ordinary CSV file, `gdrive\database.csv`, that any spreadsheet program can read. It isn't encrypted, so anyone who can use the computer can read it. The admin password only protects the admin features inside the program.
 - The `log` folder holds the customer details you worked on, for troubleshooting. Look through a log before sending it to anyone.

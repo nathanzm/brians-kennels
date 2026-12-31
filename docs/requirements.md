@@ -152,8 +152,8 @@ None. One kennel's records are small, and a progress bar shows longer steps.
 | <a name="req-067"></a>REQ-067 | The system SHALL delete the last slip from disk when it closes. | |
 | <a name="req-068"></a>REQ-068 | The installer SHALL contain everything the program needs. | Including Perl |
 | <a name="req-069"></a>REQ-069 | The installer SHALL keep existing records and the admin password when it upgrades. | |
-| <a name="req-070"></a>REQ-070 | The uninstaller SHALL keep the records and the admin password. | |
-| <a name="req-071"></a>REQ-071 | The installer SHALL remove the previous Perl when it upgrades. | |
+| <a name="req-070"></a>REQ-070 | The uninstaller SHALL keep the records and the admin password, unless the user confirms twice that all data can be deleted. | Both questions default to No. The backups and logs are deleted too. On shared records, the other computers lose them as well |
+| <a name="req-071"></a>REQ-071 | The installer SHALL remove the previous version's program files when it upgrades. | Including its Perl |
 | <a name="req-072"></a>REQ-072 | The installer SHALL refuse to replace a newer version of the program. | The same version can be installed again, to repair it |
 | <a name="req-073"></a>REQ-073 | The project SHALL accept a change only when a working installer can be built from it. | Checked on Windows for every pull request. Working means that the file is a Windows program, installs, starts the program and uninstalls. The installer can be downloaded from the check |
 | <a name="req-074"></a>REQ-074 | A release tag SHALL create an unpublished release with the installer built from that tag. | For example, `v1.1`. A person does the manual checks with that installer and then publishes the release |
