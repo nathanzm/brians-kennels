@@ -532,10 +532,11 @@ subtest 'REQ-090: when a check last succeeded' => sub {
       ( localtime( timelocal( 0, 0, 12, @today ) - 86_400 ) )[ 3 .. 5 ];
     my $old   = (localtime)[5] - 1;
     my %cases = (
-        'today, 9:14' => timelocal( 0, 14, 9, @today ),
-        strftime( '%B ', 0, 0, 12, @yesterday )
-          . "$yesterday[0], 9:14" => timelocal( 0, 14, 9, @yesterday ),
-        'March 5, 9:05' => timelocal( 0, 5, 9, 5, 2, $old ),
+        'today at 09:14 AM' => timelocal( 0, 14, 9, @today ),
+        strftime( '%m/%d/%Y', 0, 0, 12, @yesterday )
+          . ' at 09:14 AM' => timelocal( 0, 14, 9, @yesterday ),
+        "03/05/@{[ $old + 1900 ]} at 02:05 PM" =>
+          timelocal( 0, 5, 14, 5, 2, $old ),
     );
     for my $want ( sort keys %cases ) {
         local $updates::last_success = $cases{$want};

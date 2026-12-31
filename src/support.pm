@@ -153,12 +153,11 @@ sub last_check {
     defined $time
       or return 'No update check has worked since the program was opened.';
 
-    my @then = localtime $time;
-    my $day =
-      strftime( '%Y%m%d', @then ) eq strftime( '%Y%m%d', localtime )
-      ? 'today'
-      : strftime( '%B', @then ) . " $then[3]";
-    return sprintf 'Last checked for updates: %s, %d:%02d', $day, @then[ 2, 1 ];
+    # the same formats as the date and clock in the main window
+    my $day = strftime( '%m/%d/%Y', localtime $time );
+    $day = 'today' if $day eq strftime( '%m/%d/%Y', localtime );
+    return "Last checked for updates: $day at "
+      . strftime( '%I:%M %p', localtime $time );
 }
 
 # email_support
