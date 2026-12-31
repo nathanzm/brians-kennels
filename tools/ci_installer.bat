@@ -10,6 +10,8 @@ set SYS=%SystemRoot%\System32
 set SILENT=/VERYSILENT /SUPPRESSMSGBOXES /NORESTART
 set APP=%ProgramFiles(x86)%\Brian's Kennels
 cd /d "%~dp0.." || exit /b 1
+for /f "tokens=3" %%v in ('%SYS%\findstr.exe /b /c:"#define MyAppVersion" tools\brians_kennels_installation_script.iss') do set VERSION=%%~v
+set SETUP=tools\Brians-Kennels-Setup-%VERSION%.exe
 
 echo Installing Inno Setup
 %SYS%\curl.exe -fsSLo "%TEMP%\inno.exe" %INNO_URL% || exit /b 1
@@ -21,7 +23,7 @@ call tools\build_installer.bat || exit /b 1
 echo Installing the program over 1.0's files
 mkdir "%APP%\media" "%APP%\tools" || exit /b 1
 for %%f in (functions.pm gui.pm main.pl license.txt tools\MDBPlus.exe) do echo old>"%APP%\%%f"
-start "" /wait "tools\Setup Brian's Kennels.exe" %SILENT% "/LOG=%TEMP%\setup.log" || (type "%TEMP%\setup.log" & echo The installer failed. & exit /b 1)
+start "" /wait "%SETUP%" %SILENT% "/LOG=%TEMP%\setup.log" || (type "%TEMP%\setup.log" & echo The installer failed. & exit /b 1)
 
 pushd "%APP%" || (echo The installer installed nothing. & exit /b 1)
 
@@ -46,6 +48,6 @@ dir /b "%APP%" | %SYS%\findstr.exe /v /x "backup gdrive log" && (echo These prog
 if not exist "%APP%\gdrive\database.csv" (echo The records are gone. & exit /b 1)
 if not exist "%APP%\gdrive\config" (echo The admin password is gone. & exit /b 1)
 
-for /f "tokens=3" %%v in ('%SYS%\findstr.exe /b /c:"#define MyAppVersion" tools\brians_kennels_installation_script.iss') do >>"%GITHUB_OUTPUT%" echo version=%%~v
+>>"%GITHUB_OUTPUT%" echo version=%VERSION%
 echo The installer works.
 exit /b 0

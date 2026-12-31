@@ -148,6 +148,20 @@ qr/ PERL_SHA% .*? rmdir [ ]\/s[ ]\/q[ ]%PERL_FOLDER% .*? mkdir[ ]%PERL_FOLDER% /
     is_deeply \@bad, [], 'which give a SHA-256 for every module';
 };
 
+subtest 'the setup has a file name that GitHub keeps' => sub {
+    my ($name) = map { /^OutputBaseFilename=(.*)$/ } @script;
+    like $name, qr/-\{#MyAppVersion\}$/, 'with the version';
+    ( my $prefix = $name ) =~ s/\{.*//;
+    like $prefix, qr/^[\w-]+$/, 'without characters that it replaces with dots';
+    for my $path (
+        '.github/workflows/ci.yml', '.github/workflows/release.yml',
+        'tools/ci_installer.bat',   'README.md'
+      )
+    {
+        like join( '', lines($path) ), qr/\Q$prefix\E/, "$path uses it";
+    }
+};
+
 subtest 'REQ-073: every change has to build a working installer' => sub {
     my $ci = join '', lines('.github/workflows/ci.yml');
     like $ci, qr/^  pull_request:$/m, 'on every pull request';
@@ -158,7 +172,7 @@ subtest 'REQ-073: every change has to build a working installer' => sub {
     my $at    = -1;
     for my $step (
         'call tools\build_installer.bat || exit /b 1',
-        q{start "" /wait "tools\Setup Brian's Kennels.exe"},
+        'start "" /wait "%SETUP%"',
         q{call "Brian's Kennels.bat"},
         'taskkill',
         'start "" /wait "%APP%\unins000.exe"',
@@ -181,7 +195,7 @@ subtest 'REQ-074, REQ-075, REQ-076: a version tag makes a draft release' =>
 qr/needs: installer.*release[.]yml.*version: \$\{\{ needs[.]installer[.]outputs[.]version/s,
       'only if that works, and only for its version';
     like join( '', lines('tools/ci_installer.bat') ),
-      qr/MyAppVersion.*GITHUB_OUTPUT%" echo version=/,
+      qr/MyAppVersion.*set VERSION=.*GITHUB_OUTPUT%" echo version=%VERSION%/s,
       'which comes from the installer script';
   };
 

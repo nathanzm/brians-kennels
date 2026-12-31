@@ -16,7 +16,7 @@ jobs:
     with:
       runs-on: windows-2025
       run: tools\ci_installer.bat
-      files: tools/Setup*.exe
+      files: tools/Brians-Kennels-Setup-*.exe
   release:
     needs: installer
     permissions:

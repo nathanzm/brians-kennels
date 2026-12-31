@@ -52,7 +52,7 @@ cover -report text
 3. Do the manual checks in the [test plan](docs/test-plan.md) with the draft's installer.
 4. Write the release notes, with the known issues, and publish the draft.
 
-`tools\build_installer.bat` builds the same `tools/Setup Brian's Kennels.exe` on your own computer. It needs 64-bit Windows 10 or later, a folder whose path has no spaces, and the 64-bit [Inno Setup 7](https://jrsoftware.org/isinfo.php). It downloads Strawberry Perl, its project's patched Tk and the CPAN modules in `packages-cpan-windows.txt` and `packages-cpan.txt`, checks each against its SHA-256, replaces the `strawberry-perl` folder of an earlier build, compiles the modules, checks that the program loads, and runs Inno Setup. Never commit the result.
+`tools\build_installer.bat` builds the same `tools/Brians-Kennels-Setup-<version>.exe` on your own computer. It needs 64-bit Windows 10 or later, a folder whose path has no spaces, and the 64-bit [Inno Setup 7](https://jrsoftware.org/isinfo.php). It downloads Strawberry Perl, its project's patched Tk and the CPAN modules in `packages-cpan-windows.txt` and `packages-cpan.txt`, checks each against its SHA-256, replaces the `strawberry-perl` folder of an earlier build, compiles the modules, checks that the program loads, and runs Inno Setup. Never commit the result.
 
 ## CI (required to merge)
 `.github/workflows/ci.yml` calls two workflows in `nathanzm/.github` at `@main`, so this repo pins no actions. Its required checks:
