@@ -480,7 +480,7 @@ subtest 'REQ-098: a file that does not fit on the disk is not left' => sub {
 ##
 sub note_event {
     my ( $file, $event ) = @_;
-    open my $fh, '>>', $file or die "$file: $!";
+    open my $fh, '>>:raw', $file or die "$file: $!";
     print {$fh} "$event\n" or die "$file: $!";
     close $fh              or die "$file: $!";
     return;
