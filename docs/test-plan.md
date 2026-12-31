@@ -284,7 +284,7 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | [REQ-106](requirements.md#req-106) | `updates.t`: a download that fails | Unit |
 | [REQ-106](requirements.md#req-106) | `updates.t`: a setup that fails | Unit |
 | [REQ-106](requirements.md#req-106) | `updates.t`: closing the program ends curl | Unit |
-| [REQ-106](requirements.md#req-106) | `updates.t`: the program is closed during the $when | Unit |
+| [REQ-106](requirements.md#req-106) | `updates.t`: the program is closed during the offer, the download and the installation | Unit |
 | [REQ-106](requirements.md#req-106) | Manual 5 | Manual |
 | [REQ-107](requirements.md#req-107) | `updates.t`: a download that fails | Unit |
 | [REQ-107](requirements.md#req-107) | `updates.t`: a setup that fails | Unit |
@@ -298,7 +298,7 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | [REQ-110](requirements.md#req-110) | `main.t`: an update, in the real program | Integration |
 | [REQ-110](requirements.md#req-110) | `updates.t`: an installation | Unit |
 | [REQ-110](requirements.md#req-110) | `updates.t`: closing with unsaved changes can be refused | Unit |
-| [REQ-110](requirements.md#req-110) | `updates.t`: the program is closed during the $when | Unit |
+| [REQ-110](requirements.md#req-110) | `updates.t`: the program is closed during the offer, the download and the installation | Unit |
 | [REQ-110](requirements.md#req-110) | `ci_installer.bat`: the setup updates the running program | Integration |
 | [REQ-110](requirements.md#req-110) | Manual 5 | Manual |
 | [REQ-111](requirements.md#req-111) | `storage.t`: the shared files keep their format | Integration |
