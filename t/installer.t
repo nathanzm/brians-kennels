@@ -107,7 +107,7 @@ subtest 'REQ-072: a newer version is not replaced' => sub {
     like $check, qr/Uninstall\\\Q$id\E_is1', 'DisplayVersion'/,
       'the installed version is looked up';
     like $check,
-qr/ComparePackedVersion\(NewVersion, InstalledVersion\) < 0.*Result := False/s,
+      qr/ComparePackedVersion\(NewVersion, InstalledVersion\) < 0.*Result := False/s,
       'and stops an older installer';
 };
 
@@ -115,10 +115,10 @@ subtest 'REQ-077: an upgrade and a reinstallation are called that' => sub {
     my $script  = join '', @script;
     my ($check) = $script =~ /^function InitializeSetup: Boolean;(.*?^end;)/ms;
     like $check,
-qr/ComparePackedVersion\(NewVersion, InstalledVersion\) > 0 then.*?Action := 'Upgrade';.*?from version ' \+ Installed \+ ' to /s,
+      qr/ComparePackedVersion\(NewVersion, InstalledVersion\) > 0 then.*?Action := 'Upgrade';.*?from version ' \+ Installed \+ ' to /s,
       'an older version is upgraded, and both versions are named';
     like $check,
-qr/SamePackedVersion\(NewVersion, InstalledVersion\) then.*?Action := 'Reinstall';.*?Version ' \+ Installed \+ ' is already installed/s,
+      qr/SamePackedVersion\(NewVersion, InstalledVersion\) then.*?Action := 'Reinstall';.*?Version ' \+ Installed \+ ' is already installed/s,
       'the same version is reinstalled, and named';
     my ($pages) =
       $script =~ /^procedure CurPageChanged\(CurPageID: Integer\);(.*?^end;)/ms;
@@ -139,7 +139,7 @@ subtest 'REQ-068: the build puts everything the app needs in that Perl' => sub {
     my ($perl) = $build =~ /^set PERL_FOLDER=(.*)$/m;
     ok $flags{"$perl\\*"}, 'it fills the folder that is installed';
     like $build,
-qr/ PERL_SHA% .*? rmdir [ ]\/s[ ]\/q[ ]%PERL_FOLDER% .*? mkdir[ ]%PERL_FOLDER% /sx,
+      qr/ PERL_SHA% .*? rmdir [ ]\/s[ ]\/q[ ]%PERL_FOLDER% .*? mkdir[ ]%PERL_FOLDER% /sx,
       'which it empties first, once the new Perl is downloaded and checked';
     my @lists = qw(packages-cpan-windows.txt packages-cpan.txt);
     like $build, qr/in \(@lists\) do/, 'from both lists';
@@ -178,7 +178,7 @@ subtest 'REQ-074, REQ-075, REQ-076: a version tag makes a draft release' =>
     like $release, qr/run: tools\\ci_installer[.]bat/,
       'with an installer that is built and checked like any change';
     like $release,
-qr/needs: installer.*release[.]yml.*version: \$\{\{ needs[.]installer[.]outputs[.]version/s,
+      qr/needs: installer.*release[.]yml.*version: \$\{\{ needs[.]installer[.]outputs[.]version/s,
       'only if that works, and only for its version';
     like join( '', lines('tools/ci_installer.bat') ),
       qr/MyAppVersion.*GITHUB_OUTPUT%" echo version=/,
