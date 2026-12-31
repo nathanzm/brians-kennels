@@ -12,6 +12,9 @@ Each row holds one requirement with one keyword, so it can be tested on its own.
   - A **stay** has an in date and, once the pet has left, an out date. A pet whose latest stay has no out date is **boarded**.
   - A **slip** is the printed page that goes with a boarded pet.
   - The **records** are all entries together, stored on disk in the database.
+  - An **update** is a release that's newer than the installed version.
+  - A **support file** is a copy of the records and the logs that helps the maintainer find a problem.
+  - The **maintainer** publishes the releases and answers requests for help.
   - Two computers or more **share** records when a file-syncing program keeps their data folders the same.
 - **Out of scope:** billing, reservations, syncing the files itself, and encrypting the records.
 
@@ -97,6 +100,33 @@ Each row holds one requirement with one keyword, so it can be tested on its own.
 | <a name="req-043"></a>REQ-043 | The system SHALL ask the user to finish unsaved changes when another computer asks for a save. | It then saves |
 | <a name="req-044"></a>REQ-044 | The system SHALL refuse to run twice at once on the same computer. | It shows the window of the one that's running |
 
+### 2.7 Updates
+*As staff, I want fixes to arrive with as few steps as possible, so that a known problem is fixed in a timely manner and features can be upgraded.*
+
+| ID | Requirement | Notes |
+|---|---|---|
+| <a name="req-078"></a>REQ-078 | The system SHALL check for an update when it starts. | |
+| <a name="req-079"></a>REQ-079 | The system SHALL check for an update once an hour while it stays open. | A front-desk computer may run for weeks |
+| <a name="req-080"></a>REQ-080 | The system SHALL offer only the release that's marked as the latest on GitHub, and only when it's an update. | The maintainer chooses which release is marked. A pre-release can't be. 1.10 is newer than 1.9 |
+| <a name="req-081"></a>REQ-081 | The system SHALL offer an update only when there are no unsaved changes and no other question is open. | |
+| <a name="req-082"></a>REQ-082 | The update message SHOULD urge the user to install the update now instead of later. | The message names the new version. It says that the records and settings are kept, and that Windows may ask for permission and an administrator's password. "Update Now" is the default; the other choice is "Later" |
+| <a name="req-083"></a>REQ-083 | The system SHALL install an update only after the user agrees. | |
+| <a name="req-084"></a>REQ-084 | The system SHALL offer an update again at the next check when it wasn't installed. | After "Later", a cancelled download or a failure |
+| <a name="req-085"></a>REQ-085 | The system SHALL let the user cancel the download of an update. | A progress bar shows how far it is |
+| <a name="req-086"></a>REQ-086 | The system SHALL install an update without asking anything else once it's downloaded. | The setup only shows its progress. Windows itself asks for permission |
+| <a name="req-087"></a>REQ-087 | The system SHALL open again by itself once an update is installed. | |
+
+### 2.8 Support
+*As staff, I want to ask for help with as few steps as possible, so that a problem is solved quickly.*
+
+| ID | Requirement | Notes |
+|---|---|---|
+| <a name="req-088"></a>REQ-088 | The system SHALL show the installed version under Help > About. | |
+| <a name="req-089"></a>REQ-089 | The system SHOULD show the installed version's release notes under Help > About. | They're part of the signed setup and aren't loaded from GitHub, so they also work without internet |
+| <a name="req-090"></a>REQ-090 | The system SHOULD show under Help > About when an update check last succeeded. | Otherwise nobody would notice when checks keep failing |
+| <a name="req-091"></a>REQ-091 | The system SHALL show the support email address under Help > Contact Support. | support@nathanzmorse.com. It can be copied, for computers without a mail program |
+| <a name="req-092"></a>REQ-092 | The system SHALL let the user send a support file to the maintainer. | With as few steps as possible. It holds the records and all logs, but not the backups |
+
 ## 3. Non-functional requirements
 
 ### 3.1 Security
@@ -105,13 +135,25 @@ Each row holds one requirement with one keyword, so it can be tested on its own.
 | <a name="req-045"></a>REQ-045 | The system SHALL store the admin password only as a salted, slow hash. | PBKDF2, HMAC-SHA-512, 210,000 rounds |
 | <a name="req-046"></a>REQ-046 | The system SHALL hide passwords while they're typed. | |
 | <a name="req-047"></a>REQ-047 | The system SHALL refuse to load records whose columns aren't the expected ones. | Also when they change while running |
+| <a name="req-093"></a>REQ-093 | The system SHALL run a downloaded setup only when the maintainer's signature on it is valid. | An SSH signature with an Ed25519 key that's only used for releases. The program contains the public key |
+| <a name="req-094"></a>REQ-094 | The system SHALL NOT offer an update whose release lacks the setup or its signature. | It's logged |
+| <a name="req-095"></a>REQ-095 | The system SHALL warn the user, and ask them to report it, when an update's setup or signature is missing or its signature isn't valid. | It can be a mistake in the release or an attack. The message says that nothing was installed, and how to contact the maintainer |
+| <a name="req-096"></a>REQ-096 | The system SHALL keep a downloaded setup where other Windows users can't change it. | The user's own temp folder, so that nobody can swap it after the check. Administrators still could |
+| <a name="req-097"></a>REQ-097 | The system SHALL NOT show any text it loads from GitHub, except a version number. | That text isn't signed. The release notes in the program come with the setup |
+| <a name="req-098"></a>REQ-098 | The system SHALL encrypt every support file so that only the maintainer can open it. | With a public key. Only the maintainer has the private one |
+| <a name="req-099"></a>REQ-099 | The system SHALL NOT write the contents of a support file to disk unencrypted. | The zip is built in memory. The records and logs it's made from aren't encrypted |
+| <a name="req-100"></a>REQ-100 | The system SHALL NOT put the admin password or its hash in a support file. | |
+| <a name="req-101"></a>REQ-101 | The private keys for releases and support files SHALL NOT be stored on GitHub. | So that someone who takes over the GitHub account can't run code on the kennel's computers or open support files. Both have a passphrase |
 
 ### 3.2 Privacy
-The records and logs hold customers' names, addresses and phone numbers. They're kept until the user deletes them, or, for backups and logs, until newer ones replace them.
+The records and logs hold customers' names, addresses and phone numbers. They're kept until the user deletes them, or, for backups and logs, until newer ones replace them. A support file stays on the user's computer for a day, and with the maintainer until the problem is solved.
 
 | ID | Requirement | Notes |
 |---|---|---|
-| <a name="req-048"></a>REQ-048 | The system SHALL NOT send anything over a network. | |
+| <a name="req-048"></a>REQ-048 | The system SHALL NOT send anything over a network, except requests to GitHub to look for and download updates. | A support file is sent by the user, with their own mail program |
+| <a name="req-102"></a>REQ-102 | An update request SHALL NOT contain anything about the records, the user or the computer. | As with any website, GitHub still sees the internet address and the time, and that the request is about this program |
+| <a name="req-103"></a>REQ-103 | The system SHALL say what a support file contains before it creates one. | The details of all customers. It's in the Contact Support window, so it isn't an extra step |
+| <a name="req-104"></a>REQ-104 | The system SHALL delete a support file from the user's computer once it's a day old. | While the program is open, or when it starts next. A day leaves time to send it |
 
 ### 3.3 Logging
 | ID | Requirement | Notes |
@@ -120,6 +162,7 @@ The records and logs hold customers' names, addresses and phone numbers. They're
 | <a name="req-050"></a>REQ-050 | The system SHALL log every error. | If the log can't be written, the program says so and doesn't start |
 | <a name="req-051"></a>REQ-051 | The system SHALL keep only the most recent logs. | 21, counting the current one |
 | <a name="req-052"></a>REQ-052 | The system SHALL NOT log a password or its hash. | |
+| <a name="req-105"></a>REQ-105 | The system SHALL log every check for an update and each step of installing one. | Up to the start of the setup |
 
 ### 3.4 Reliability
 | ID | Requirement | Notes |
@@ -136,6 +179,11 @@ The records and logs hold customers' names, addresses and phone numbers. They're
 | <a name="req-062"></a>REQ-062 | The system SHALL keep the previous records until the new ones are completely written. | A crash or a full disk during a save loses only the change being saved |
 | <a name="req-063"></a>REQ-063 | The system SHALL leave out empty rows when it loads the records. | Only commas, or only in and out dates. Spreadsheet programs add the former |
 | <a name="req-064"></a>REQ-064 | The system SHALL finish an action before it handles the next click or loads changes from another computer. | A running search can still be cancelled |
+| <a name="req-106"></a>REQ-106 | The system SHALL keep the installed version working when an update can't be downloaded, verified or started. | Also when the user answers No to Windows' question. If the setup itself breaks off, running it again repairs the program |
+| <a name="req-107"></a>REQ-107 | The system SHALL tell the user when an update they agreed to fails. | And how to contact the maintainer |
+| <a name="req-108"></a>REQ-108 | The system SHALL work without an internet connection. | A failed check is only logged |
+| <a name="req-109"></a>REQ-109 | The system SHALL NOT interrupt or delay the user's work to check for updates. | |
+| <a name="req-110"></a>REQ-110 | The system SHALL NOT let the user cancel an update once its installation has started. | The setup removes the old version first, so stopping halfway could leave a broken program |
 
 ### 3.5 Performance
 None. One kennel's records are small, and a progress bar shows longer steps.
@@ -145,6 +193,7 @@ None. One kennel's records are small, and a progress bar shows longer steps.
 |---|---|---|
 | <a name="req-065"></a>REQ-065 | The system SHALL run on 64-bit Windows. | |
 | <a name="req-066"></a>REQ-066 | The system MAY run on Linux, for development and testing. | Ubuntu 24.04; opening the slip works only on Windows |
+| <a name="req-111"></a>REQ-111 | A 1.x release SHALL NOT change the format of the files that computers share. | Records, password, slip template and marker files. The computers don't all update at the same time |
 
 ### 3.7 Operations
 | ID | Requirement | Notes |
@@ -156,7 +205,7 @@ None. One kennel's records are small, and a progress bar shows longer steps.
 | <a name="req-071"></a>REQ-071 | The installer SHALL remove the previous version's program files when it upgrades. | Including its Perl |
 | <a name="req-072"></a>REQ-072 | The installer SHALL refuse to replace a newer version of the program. | The same version can be installed again, to repair it |
 | <a name="req-073"></a>REQ-073 | The project SHALL accept a change only when a working installer can be built from it. | Checked on Windows for every pull request. Working means that the file is a Windows program, installs, starts the program and uninstalls. The installer can be downloaded from the check |
-| <a name="req-074"></a>REQ-074 | A release tag SHALL create an unpublished release with the installer built from that tag. | For example, `v1.1`. A person does the manual checks with that installer and then publishes the release |
+| <a name="req-074"></a>REQ-074 | A release tag SHALL create an unpublished release with the installer built from that tag. | For example, `v1.1`. A person does the manual checks with that installer, signs it and then publishes the release |
 | <a name="req-075"></a>REQ-075 | A release tag SHALL be refused when it differs from the installer's version. | |
 | <a name="req-076"></a>REQ-076 | A release tag SHALL be refused when its code isn't merged. | So that nothing is released without passing the checks |
-| <a name="req-077"></a>REQ-077 | The installer SHALL say whether it upgrades or reinstalls the program, and name the versions, before it replaces an installed version. | |
+| <a name="req-077"></a>REQ-077 | The installer SHALL say whether it upgrades or reinstalls the program, and name the versions, before it replaces an installed version, unless the program started it for an update. | The update message has already named the new version |
