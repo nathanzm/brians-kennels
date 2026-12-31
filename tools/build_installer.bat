@@ -1,5 +1,5 @@
 @echo off
-rem Builds "Setup Brian's Kennels.exe" on 64-bit Windows 10 or later: downloads
+rem Builds the setup program on 64-bit Windows 10 or later: downloads
 rem Perl and the CPAN modules the program needs, checks each download against
 rem its SHA-256, and runs Inno Setup 7. The folder's path can't have spaces.
 setlocal
@@ -45,7 +45,7 @@ cd ..
 echo Building the installer
 "%ISCC%" /Q tools\brians_kennels_installation_script.iss || exit /b 1
 rmdir /s /q "%DOWNLOAD%"
-echo Done: tools\Setup Brian's Kennels.exe
+echo Done: the setup program is in the tools folder.
 exit /b 0
 
 rem Installs one module. Arguments: its SHA-256 and its URL.

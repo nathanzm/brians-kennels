@@ -24,7 +24,8 @@ LicenseFile={#SourcePath}\..\license.txt
 ; Uncomment the following line to run in non administrative install mode (install for current user only.)
 ;PrivilegesRequired=lowest
 OutputDir={#SourcePath}
-OutputBaseFilename=Setup Brian's Kennels
+; GitHub turns spaces and apostrophes in the names of release files into dots.
+OutputBaseFilename=Brians-Kennels-Setup-{#MyAppVersion}
 SetupIconFile={#SourcePath}\..\media\brianskennels.ico
 ; For Windows' list of installed programs.
 UninstallDisplayIcon={app}\media\brianskennels.ico
