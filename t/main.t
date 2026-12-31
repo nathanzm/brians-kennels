@@ -101,6 +101,24 @@ q{$gui::mw->after(1500, sub { open my $f, '>', functions::TEMP_PRINTOUT; close $
     like $log, qr/Monitoring database/, 'the run is logged';
 };
 
+subtest 'REQ-111: closing the window while a message is open' => sub {
+    my ( $code, $home, $log ) = run_app(
+        sub { },
+        q{$gui::mw->after(1500, sub {
+            $gui::mw->after(50, sub {
+                print 'Message open: ', !!$gui::mw->grabCurrent, "\n";
+                $gui::mw->protocol('WM_DELETE_WINDOW')->Call;
+                print "Still running\n";
+            });
+            functions::search_entries();
+        });
+        $gui::mw->after(4000, sub {
+            $gui::mw->protocol('WM_DELETE_WINDOW')->Call });}
+    );
+    like $log, qr/Message open: 1\nStill running/, 'does nothing';
+    is $code, 0, 'and closes the program once the message is answered';
+};
+
 my $close_soon = q{$gui::mw->after(1500, sub { $gui::mw->destroy });};
 
 subtest 'REQ-058: starting after a crash' => sub {
@@ -263,6 +281,7 @@ subtest 'REQ-078: the program looks for an update when it starts' => sub {
       'https://api.github.com/repos/nathanzm/brians-kennels/releases/latest',
       'of the latest release';
     unlike $log, qr/error/i, 'REQ-108: whose failure is not an error';
+    ok !-e "$FAKE/update", 'and nothing is left in the temp folder';
 };
 
 subtest 'REQ-083: closing the program while an update is offered' => sub {

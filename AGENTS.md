@@ -14,6 +14,7 @@ Keep these current in the same change as the code. Write them in the present ten
 - **Security first, then privacy.** Validate all input at trust boundaries, use least privilege, no secrets in the repo, and keep dependencies to a minimum. If a change would weaken security or privacy, stop and raise it.
 - **Never commit or open real customer data.** `gdrive/customer_database.csv`, `backup/` and `log/` may hold it. `gdrive/database.csv` stays empty except for its header.
 - **Simplicity first.** The least code that meets the requirements: no speculative features, layers or configuration.
+- **Everything the program writes stays in its own folder**, so that it can manage and delete it. The one exception is a downloaded update and the files for checking its signature: they're in the user's temp folder, because every Windows user can write to the program's folder (REQ-096). The program deletes them when it closes, or at its next check.
 - **Change `src/` as little as possible.** It's working code. Fix what needs fixing and leave the rest.
 - **Requirements drive tests.** Each requirement has tests that cite its `REQ-` ID. Tests check behavior, not implementation details.
 
@@ -47,10 +48,10 @@ cover -report text
 - Code style: perltidy's defaults, with spaces. Split long strings and comments, because perltidy moves those that pass column 80 to the left. Every import has a short comment that says what it's for. Comments in `src/` follow the style of `functions.pm`, also in new files: block headers with Description, Precondition, Postcondition, Inputs and Outputs for subs, a "Helper function ..." comment for small ones, and its section banners. Subs in `t/` have `##` headers with Args and Returns. Text files use LF line endings, except batch files, which use CRLF: with LF, Windows can miss their labels.
 
 ## Release
-1. Set the version in `MyAppVersion` in `tools/brians_kennels_installation_script.iss` and in `VERSION` in `src/updates.pm`, write `src/release_notes.txt` with the known issues, and merge it. The program shows these notes, so they can't change after the tag.
+1. Set the version in `MyAppVersion` in `tools/brians_kennels_installation_script.iss` and in `VERSION` in `src/updates.pm`, and merge it.
 2. Tag that commit on `main` with `v<version>` and push the tag. `release.yml` builds the installer and makes a draft release with it. It refuses a tag that isn't merged or doesn't match `MyAppVersion`.
 3. Do the manual checks in the [test plan](docs/test-plan.md) with the draft's installer, except Manual 5, which needs a published release.
-4. Sign the setup that you tested, under its own file name, and add the `.sig` file to the draft:
+4. Put the setup that you tested in the repo's folder (never commit it), sign it there under its own file name, and add the `.sig` file to the draft:
 
    ```sh
    f=Brians-Kennels-Setup-<version>.exe
@@ -59,8 +60,8 @@ cover -report text
        print crypto::signature_ok( ( $ARGV[0] ) x 2 ) ? "ok\n" : "WRONG\n"' "$f"
    ```
 
-   The last command, run from the repo's folder, checks the signature the way the program does. Only go on if it says `ok`. The key belongs to `src/release_key.pub` and is never on GitHub. With a missing or wrong signature, every installed program warns its user, and a published release can't be changed.
-5. Add the release notes and publish the draft. Installed programs offer the release that's marked as latest. To hold one back, publish it as a pre-release.
+   The last command checks the signature the way the program does. Only go on if it says `ok`. The key belongs to `src/release_key.pub` and is never on GitHub. With a missing or wrong signature, every installed program warns its user, and a published release can't be changed.
+5. Write the release notes, with the known issues, and publish the draft. The program links to them. Installed programs offer the release that's marked as latest. To hold one back, publish it as a pre-release.
 6. Do Manual 5 of the test plan right away. If the update doesn't work, mark the previous release as latest again.
 
 `tools\build_installer.bat` builds the same `tools/Brians-Kennels-Setup-<version>.exe` on your own computer. It needs 64-bit Windows 10 or later, a folder whose path has no spaces, and the 64-bit [Inno Setup 7](https://jrsoftware.org/isinfo.php). It downloads Strawberry Perl, its project's patched Tk and the CPAN modules in `packages-cpan-windows.txt` and `packages-cpan.txt`, checks each against its SHA-256, replaces the `strawberry-perl` folder of an earlier build, compiles the modules, checks that the program loads, and runs Inno Setup. Never commit the result.

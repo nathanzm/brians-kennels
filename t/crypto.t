@@ -308,6 +308,15 @@ subtest 'REQ-093: a failed write is told from a wrong signature' => sub {
         like $printed, qr/\A[^\n]*(?:\Q$none\E|write|such file)[^\n]*\n\z/i,
           'one line says why';
     }
+  SKIP: {
+        skip 'needs /dev/full', 2 if !-e '/dev/full';
+        mkdir $none or die "$none: $!";
+        symlink '/dev/full', "$none/$_" for qw(key message signature);
+        ( $returned, $value, $printed ) = quietly(
+            sub { return crypto::signature_ok( "$dir/setup.bin", $name ) } );
+        ok $returned && !$value, 'a full disk: refused';
+        like $printed, qr/\A[^\n]*\Q$none\E[^\n]*\n\z/, 'and one line says why';
+    }
 };
 
 subtest 'REQ-093: a file that cannot be read is an error' => sub {

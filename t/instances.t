@@ -199,6 +199,27 @@ subtest 'REQ-043: unsaved work is asked about first' => sub {
     is slurp($mine), 'SAVED', 'and saves once the work is saved or dropped';
 };
 
+subtest 'REQ-064: a request waits until an open message or list is closed' =>
+  sub {
+    clear_shown();
+    fill( 'last name' => 'New' );
+    spew( $mine, 'SAVE_REQUEST' );
+    $gui::mw->deiconify;
+    $gui::mw->update;
+    $gui::title_frame->grab;    # inside the window, as an open list has it
+    ok repeats( \&functions::monitor_instance ), 'checking goes on';
+    is_deeply [ shown() ], [], 'no message comes in between';
+    is slurp($mine),          'SAVE_REQUEST',    'and the request stays';
+    is $gui::mw->grabCurrent, $gui::title_frame, 'the list keeps the input';
+    $gui::title_frame->grabRelease;
+    functions::monitor_instance();
+    is last_title(), 'Unsaved Entry Detected by Admin!', 'it comes afterwards';
+    answer('Yes');
+    functions::clear_all_fields();
+    functions::monitor_instance();
+    is slurp($mine), 'SAVED', 'and is answered';
+  };
+
 subtest 'an unknown request is ignored' => sub {
     my @log;
     local $SIG{__WARN__} = sub { push @log, @_ };
@@ -221,6 +242,17 @@ subtest 'REQ-059: losing the marker file offers a retry' => sub {
         no warnings 'redefine';
         local *File::Modified::changed = sub { die "gone\n" };
         ok exits( \&functions::monitor_instance ), 'or the app closes';
+    }
+
+    # Another message is open, and quitting would hang the program.
+    {
+        no warnings 'redefine';
+        local *File::Modified::changed = sub { die "gone\n" };
+        clear_shown();
+        $gui::title_frame->grab;
+        ok repeats( \&functions::monitor_instance ), 'it looks again later';
+        is_deeply [ shown() ], [], 'REQ-111: not while a message is open';
+        $gui::title_frame->grabRelease;
     }
 
     # The marker can vanish between the check and the read.

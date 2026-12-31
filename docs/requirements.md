@@ -122,7 +122,7 @@ Each row holds one requirement with one keyword, so it can be tested on its own.
 | ID | Requirement | Notes |
 |---|---|---|
 | <a name="req-088"></a>REQ-088 | The system SHALL show the installed version under Help > About. | |
-| <a name="req-089"></a>REQ-089 | The system SHOULD show the installed version's release notes under Help > About. | They're part of the signed setup and aren't loaded from GitHub, so they also work without internet |
+| <a name="req-089"></a>REQ-089 | The system SHOULD link to the installed version's release notes under Help > About. | On GitHub, in the user's browser |
 | <a name="req-090"></a>REQ-090 | The system SHOULD show under Help > About when an update check last succeeded. | Otherwise nobody would notice when checks keep failing |
 | <a name="req-091"></a>REQ-091 | The system SHALL show the support email address under Help > Contact Support. | support@nathanzmorse.com. It can be copied, for computers without a mail program |
 | <a name="req-092"></a>REQ-092 | The system SHALL let the user send a support file to the maintainer. | With as few steps as possible. It holds the records and all logs, but not the backups |
@@ -139,7 +139,7 @@ Each row holds one requirement with one keyword, so it can be tested on its own.
 | <a name="req-094"></a>REQ-094 | The system SHALL NOT offer an update whose release lacks the setup or its signature. | It's logged |
 | <a name="req-095"></a>REQ-095 | The system SHALL warn the user, and ask them to report it, when an update's setup or signature is missing or its signature isn't valid. | It can be a mistake in the release or an attack. The message says that nothing was installed, and how to contact the maintainer |
 | <a name="req-096"></a>REQ-096 | The system SHALL keep a downloaded setup where other Windows users can't change it. | The user's own temp folder, so that nobody can swap it after the check. Administrators still could |
-| <a name="req-097"></a>REQ-097 | The system SHALL NOT show any text it loads from GitHub, except a version number. | That text isn't signed. The release notes in the program come with the setup |
+| <a name="req-097"></a>REQ-097 | The system SHALL NOT show any text it loads from GitHub, except a version number. | That text isn't signed |
 | <a name="req-098"></a>REQ-098 | The system SHALL encrypt every support file so that only the maintainer can open it. | With a public key. Only the maintainer has the private one |
 | <a name="req-099"></a>REQ-099 | The system SHALL NOT write the contents of a support file to disk unencrypted. | The zip is built in memory. The records and logs it's made from aren't encrypted |
 | <a name="req-100"></a>REQ-100 | The system SHALL NOT put the admin password or its hash in a support file. | |
@@ -150,10 +150,10 @@ The records and logs hold customers' names, addresses and phone numbers. They're
 
 | ID | Requirement | Notes |
 |---|---|---|
-| <a name="req-048"></a>REQ-048 | The system SHALL NOT send anything over a network, except requests to GitHub to look for and download updates. | A support file is sent by the user, with their own mail program |
+| <a name="req-048"></a>REQ-048 | The system SHALL NOT send anything over a network, except requests to GitHub to look for and download updates. | The user sends support files with their own mail program, and opens the release notes in their browser |
 | <a name="req-102"></a>REQ-102 | An update request SHALL NOT contain anything about the records, the user or the computer. | As with any website, GitHub still sees the internet address and the time, and that the request is about this program |
 | <a name="req-103"></a>REQ-103 | The system SHALL say what a support file contains before it creates one. | The details of all customers. It's in the Contact Support window, so it isn't an extra step |
-| <a name="req-104"></a>REQ-104 | The system SHALL delete a support file from the user's computer once it's a day old. | While the program is open, or when it starts next. A day leaves time to send it |
+| <a name="req-104"></a>REQ-104 | The system SHALL delete a support file from the user's computer once it's a day old. | While the program is open, or when it starts next. A day leaves time to send it. Uninstalling deletes it too |
 
 ### 3.3 Logging
 | ID | Requirement | Notes |
@@ -184,6 +184,7 @@ The records and logs hold customers' names, addresses and phone numbers. They're
 | <a name="req-108"></a>REQ-108 | The system SHALL work without an internet connection. | A failed check is only logged |
 | <a name="req-109"></a>REQ-109 | The system SHALL NOT interrupt or delay the user's work to check for updates. | |
 | <a name="req-110"></a>REQ-110 | The system SHALL NOT let the user cancel an update once its installation has started. | The setup removes the old version first, so stopping halfway could leave a broken program |
+| <a name="req-111"></a>REQ-111 | The system SHALL NOT close while a message is open. | It shows the message instead. Otherwise the program would go on running without a window. Only an update may close it then |
 
 ### 3.5 Performance
 None. One kennel's records are small, and a progress bar shows longer steps.
@@ -193,7 +194,7 @@ None. One kennel's records are small, and a progress bar shows longer steps.
 |---|---|---|
 | <a name="req-065"></a>REQ-065 | The system SHALL run on 64-bit Windows. | |
 | <a name="req-066"></a>REQ-066 | The system MAY run on Linux, for development and testing. | Ubuntu 24.04; opening the slip works only on Windows |
-| <a name="req-111"></a>REQ-111 | A 1.x release SHALL NOT change the format of the files that computers share. | Records, password, slip template and marker files. The computers don't all update at the same time |
+| <a name="req-112"></a>REQ-112 | A 1.x release SHALL NOT change the format of the files that computers share. | Records, password, slip template and marker files. The computers don't all update at the same time |
 
 ### 3.7 Operations
 | ID | Requirement | Notes |

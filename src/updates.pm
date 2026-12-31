@@ -54,6 +54,9 @@ my $busy     = 0;     # 1 from the start of a check to the end of its update
 my $last_key = 0;     # time of the last key press
 my $curl_pid;         # process ID of curl while it runs
 
+# 1 if the user agreed to an offer that was too old, until it's looked up again
+my $agreed_late = 0;
+
 # # # # # # # # #
 #   Functions   #
 # # # # # # # # #
@@ -132,7 +135,8 @@ sub ask_github {
 #	curl has ended.
 #
 # Postcondition:
-#	The result is logged, and the time of a check that worked is kept.
+#	The result is logged, and the time of a check that worked is kept. If
+#	the user already agreed to an update and there's none, they're told.
 #
 # Inputs:
 #	String path of the file with GitHub's answer.
@@ -153,7 +157,9 @@ sub finish_check {
     else {
         print "The check got no usable answer.\n";
     }
-    $busy = 0;
+    report_failure() if $agreed_late;
+    $agreed_late = 0;
+    $busy        = 0;
     return;
 }    # end finish_check
 
@@ -264,8 +270,8 @@ sub offer {
     my $focus = $gui::mw->focusLastfor;
     $gui::mw->focus;
     eval { $gui::title_frame->grab };
+    $agreed_late = 0;
 
-    my $outdated;    # true if the user agreed too late
     my $version = $release->{version};
     if ( !$release->{complete} ) {
         print "Version $version lacks its setup or its signature.\n";
@@ -287,15 +293,15 @@ sub offer {
         );
         print "The user's answer: $answer\n";
         if ( $answer eq 'Update Now' ) {
-            $outdated = is_outdated();
-            download($release) if !$outdated;
+            $agreed_late = is_outdated();
+            download($release) if !$agreed_late;
         }
     }
 
     $gui::title_frame->grabRelease;
     $focus->focus;
     $busy = 0;
-    ask_github() if $outdated;
+    ask_github() if $agreed_late;
     return;
 }    # end offer
 
@@ -374,7 +380,6 @@ sub download {
     if ( !$ended ) {
         print "The user cancelled the download.\n";
         stop();
-        empty_folder();
     }
     elsif ( $code || ( -s $setup // 0 ) != $release->{size} ) {
         print "The download isn't complete.\n";
@@ -440,14 +445,15 @@ sub install {
 # stop
 #
 # Description:
-#	Ends curl if it's running. A running setup goes on.
+#	Ends curl if it's running, and deletes the folder for downloads. A
+#	running setup goes on, and is deleted by the next check.
 #
 # Precondition:
 #	None.
 #
 # Postcondition:
-#	curl has ended, so its files can be deleted. The program's exit code
-#	is unchanged.
+#	Nothing is left of the downloads, except a running setup. The
+#	program's exit code is unchanged.
 #
 # Inputs:
 #	None.
@@ -456,12 +462,15 @@ sub install {
 #	None.
 #
 sub stop {
-    return if !$curl_pid;
-    print "Stopping curl.\n";
-    local $? = 0;            # the program's exit code while it closes
-    kill 'KILL', $curl_pid;
-    waitpid $curl_pid, 0;    # its files can't be deleted before it ended
-    undef $curl_pid;
+    if ($curl_pid) {
+        print "Stopping curl.\n";
+        local $? = 0;            # the program's exit code while it closes
+        kill 'KILL', $curl_pid;
+        waitpid $curl_pid, 0;    # its files can't be deleted before it ended
+        undef $curl_pid;
+    }
+    empty_folder();
+    rmdir $folder;
     return;
 }    # end stop
 

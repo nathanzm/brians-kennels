@@ -35,7 +35,6 @@ my $REPO;
 BEGIN { $REPO = "$FindBin::Bin/.." }
 
 use TestApp;                                 # the app in a temporary folder
-use File::Copy qw(copy);                     # copies the release notes
 use File::Find qw(find);                     # lists every file
 use File::Path qw(make_path remove_tree);    # creates and removes folders
 use File::Temp qw(tempdir);                  # temporary folders
@@ -48,8 +47,6 @@ load_app( row( 0 => 'Adams', 1 => 'Ann', 2 => 'Rex' ) );
 require updates;
 require support;
 my $default_folder = $support::folder;
-copy( "$REPO/src/release_notes.txt", "$ROOT/src/release_notes.txt" )
-  or die "release_notes.txt: $!";
 
 my $root    = tempdir( CLEANUP => 1 );
 my $openssl = '/usr/bin/openssl';
@@ -377,10 +374,10 @@ sub email {
 ##
 # fresh
 #
-# Gives the program an empty desktop, a database and two logs.
+# Gives the program an empty support folder, a database and two logs.
 #
 # Returns:
-#   (string) the desktop folder
+#   (string) the support folder
 ##
 sub fresh {
     remove_tree( "$ROOT/log", "$ROOT/gdrive/database.csv" );
@@ -486,8 +483,6 @@ subtest 'REQ-088, REQ-091: the Help menu' => sub {
 #                                    About                                     #
 ################################################################################
 
-my $notes_file = "$ROOT/src/release_notes.txt";
-
 ##
 # about
 #
@@ -502,81 +497,36 @@ sub about {
     return window( \&support::show_about, $look, 'Ok' );
 }
 
-##
-# notes_fields
-#
-# Args:
-#   $dialog (widget): the About window
-#
-# Returns:
-#   (list) its text fields
-##
-sub notes_fields {
-    my ($dialog) = @_;
-    return grep { $_->isa('Tk::Text') } widgets($dialog);
-}
-
-subtest 'REQ-088, REQ-089: the version and the release notes' => sub {
-    my %cases = (
-        "the program's notes" => get("$REPO/src/release_notes.txt"),
-        'long notes'          => "Brian's Kennels 1.2\n\n"
-          . join( '', map { "  - change $_, \"quoted\" \$x \\n\n" } 1 .. 200 ),
+subtest 'REQ-088, REQ-089: the version and its release notes' => sub {
+    @runs = ();
+    my $seen = about(
+        sub {
+            my ($dialog) = @_;
+            my ($link)   = grep {
+                     $_->isa('Tk::Label')
+                  && $_->cget('-text') eq "What's new in this version"
+            } widgets($dialog);
+            ok $link, 'a link to what is new' or return;
+            is scalar @runs, 0, 'nothing is opened before a click';
+            $dialog->Popup;
+            $link->eventGenerate('<Button-1>');
+            $dialog->update;
+        }
     );
-    for my $case ( sort keys %cases ) {
-        put( $notes_file, $cases{$case} );
-        my $seen = about(
-            sub {
-                my ($dialog) = @_;
-                my @fields = notes_fields($dialog);
-                is scalar @fields, 1, "$case: one text field";
-                return if !@fields;
-                my $field = $fields[0];
-                my $shown = value($field);
-                is $shown =~ s/\n+\z//r,
-                  $cases{$case} =~ s/\r//gr =~ s/\n+\z//r,
-                  "$case: unchanged";
-                ok( ( grep { $_->isa('Tk::Scrollbar') } widgets($dialog) ),
-                    "$case: with a scroll bar" );
-                can_meddle($dialog);
-                meddle($field);
-                is value($field), $shown, "$case: the user can't change them";
-            }
-        );
-        is $seen->{title}, 'About', "$case: the title";
-        like $seen->{text}, qr/Brian's Kennels 1[.]2\b/, "$case: the version";
-        is_deeply $seen->{buttons}, ['Ok'], "$case: an Ok button";
-    }
-};
-
-subtest 'REQ-089: notes that cannot be read' => sub {
-    local $updates::last_success = undef;
-    for my $case (qw(missing unreadable)) {
-        remove_tree($notes_file);
-        make_path($notes_file) if $case eq 'unreadable';
-        my ( $seen, $shown );
-        logged(
-            sub {
-                $seen = about(
-                    sub {
-                        $shown = join ' ',
-                          map { value($_) } notes_fields( $_[0] );
-                    }
-                );
-            }
-        );
-        like "$seen->{text} $shown", qr/The release notes can't be shown[.]/,
-          "$case: it says so";
-        like $seen->{text}, qr/Brian's Kennels 1[.]2\b/,
-          "$case: the version is still there";
-        like $seen->{text}, qr/No update check has worked/,
-          "$case: and the last check";
-        is_deeply $seen->{buttons}, ['Ok'], "$case: and Ok";
-    }
-    remove_tree($notes_file);
+    is $seen->{title}, 'About', 'the title';
+    like $seen->{text}, qr/Brian's Kennels 1[.]2\b/, 'the version';
+    is_deeply $seen->{buttons}, ['Ok'], 'an Ok button';
+    is scalar @runs, 1, 'a click opens one address';
+    is_deeply $runs[0]{command},
+      [
+        ( $ENV{SystemRoot} // '' ) . '/System32/rundll32.exe',
+        'url.dll,FileProtocolHandler',
+        'https://github.com/nathanzm/brians-kennels/releases/tag/v1.2'
+      ],
+      'the page of the installed version, in the browser';
 };
 
 subtest 'REQ-090: when a check last succeeded' => sub {
-    put( $notes_file, "Brian's Kennels 1.2\n" );
     my @today = (localtime)[ 3 .. 5 ];
     my @yesterday =
       ( localtime( timelocal( 0, 0, 12, @today ) - 86_400 ) )[ 3 .. 5 ];
@@ -637,13 +587,12 @@ subtest 'REQ-091, REQ-103: what the window says' => sub {
     );
     is $seen->{title}, 'Contact Support', 'the title';
     for my $paragraph (
-          'Email Support saves a support file on your desktop and opens a new '
-        . 'email. Drag the file into the email, describe the problem and send '
-        . 'it.',
+          'Email Support creates a support file, shows it in its folder and '
+        . 'opens a new email. Drag the file into the email, describe the '
+        . 'problem and send it.',
         "The file holds all customer records and the program's logs, with "
         . "names, addresses and phone numbers. It's encrypted, so only the "
-        . 'developer can open it. The program deletes it from your desktop '
-        . 'after a day.'
+        . 'developer can open it. The program deletes it after a day.'
       )
     {
         like $seen->{text}, qr/\Q$paragraph\E/, substr $paragraph, 0, 30;
@@ -777,7 +726,7 @@ subtest 'REQ-092, REQ-048: Email Support' => sub {
       or diag $mailto;
     is decode( $subject // '' ), "Brian's Kennels 1.2: help", 'the subject';
     is decode( $body // '' ),
-      'Please drag the support file from your desktop into this email, and '
+'Please drag the support file from the folder that opened into this email, and '
       . 'describe the problem here:', 'the text';
     unlike decode("@{ $runs[1]{command} }"), qr/Zyxwv|Quux/,
       'REQ-102: no customer data in it';
@@ -861,11 +810,6 @@ subtest 'REQ-092, REQ-099: a support file that cannot be made' => sub {
 
     my $reason = qr/openssl|encrypt|folder|Brians-Kennels-Support/i;
     fresh();
-    $support::folder = "$root/no such folder";
-    fails( 'no folder', $reason );
-    ok !-e $support::folder, 'and none is made';
-
-    fresh();
     $support::folder = "$root/a file";
     put( $support::folder, "text\n" );
     fails( 'a file where the folder should be', $reason );
@@ -927,79 +871,35 @@ sub old_file {
 
 my $OLD = 'Brians-Kennels-Support-2020-01-02-030405.cms';
 
-subtest 'REQ-092: support files go to the desktop' => sub {
-    local $ENV{HOME} = "$root/home";
-    local $ENV{USERPROFILE};
-    delete $ENV{USERPROFILE};
-    no warnings qw(once redefine);
-    {
-        local *Win32::GetFolderPath;
-        is support::desktop_folder(), "$root/home",
-          'without the Windows function, the home folder';
-    }
-
-    my ( $desktop, @asked );
-    local *Win32::CSIDL_DESKTOPDIRECTORY = sub () { return 16 };
-    local *Win32::GetFolderPath          = sub {
-        @asked = @_;
-        return $desktop;
-    };
-    local $ENV{USERPROFILE} = "$root/profile";
-    $desktop = "$root/OneDrive/Desktop";
-    is support::desktop_folder(), $desktop, 'the desktop that Windows names';
-    is_deeply \@asked, [16], 'which is asked for the desktop folder';
-    for my $nothing ( undef, '' ) {
-        $desktop = $nothing;
-        is support::desktop_folder(), "$root/profile",
-          'the profile folder when Windows names none';
-    }
+subtest 'REQ-092: support files have a folder of their own' => sub {
+    is $default_folder, "$ROOT/src/../support", 'next to the program';
+    fresh();
+    $support::folder = "$root/new";
+    my ($message) = email();
+    is $message, undef,                      'which is made when it is needed';
+    is scalar( there($support::folder) ), 1, 'for the first file';
 };
 
-subtest 'REQ-104: only support files that are a day old go' => sub {
-    is $default_folder, support::desktop_folder(),
-      'they are looked for where they are made';
+subtest 'REQ-104: support files that are a day old go' => sub {
 
     # A name that would confuse a file pattern.
-    my $folder = "$root/desk top [1] {a} *";
+    local $support::folder = "$root/a folder [1] {a} *";
+    my $folder = $support::folder;
     mkdir $folder or die "$folder: $!";
-    local $support::folder = $folder;
-
     old_file("$folder/$OLD");
-    old_file("$folder/Brians-Kennels-Support-2099-12-31-235959.cms");
-    my @kept = (
-        "$OLD.bak",
-        "$OLD\n",
-        "copy of $OLD",
-        ' ' . $OLD,
-        'Brians-Kennels-Support.cms',
-        'Brians-Kennels-Support-2020-01-02.cms',
-        'Brians-Kennels-Support-2020-1-02-030405.cms',
-        'Brians-Kennels-Support-2020-01-02-03040.cms',
-        'Brians-Kennels-Support-2020-01-02-030405xcms',
-        'Brians-Kennels-Support-2020-01-02-030405.zip',
-        'Brians-Kennels-Support-2020-01-02-030405 (1).cms',
-        'Brians-Kennels-Setup-1.2.exe',
-        'customers.csv',
-    );
-    old_file("$folder/$_") for @kept;
     my $young = 'Brians-Kennels-Support-2020-01-02-030406.cms';
     old_file( "$folder/$young", 23 );
-    my $sub = 'Brians-Kennels-Support-2020-01-02-030407.cms';
-    mkdir "$folder/$sub" or die $!;
-    old_file("$folder/$sub/$OLD");
-    aged( "$folder/$sub", 25 );
     mkdir "$folder/sub" or die $!;
     old_file("$folder/sub/$OLD");
+    aged( "$folder/sub", 25 );
 
     logged( sub { support::delete_old_files() } );
-    is_deeply [ there($folder) ], [ sort @kept, $young, $sub, 'sub' ],
-      'the two old ones are gone, everything else stays';
-    ok -e "$folder/$sub/$OLD" && -e "$folder/sub/$OLD",
-      'also what is in folders';
+    is_deeply [ there($folder) ], [ sort $young, 'sub' ],
+      'the old one is gone, a newer one and a folder stay';
 };
 
 subtest 'REQ-104: what cannot be deleted does no harm' => sub {
-    local $support::folder = "$root/no desktop";
+    local $support::folder = "$root/no folder";
     ok eval {
         logged( sub { support::delete_old_files() } );
         1;

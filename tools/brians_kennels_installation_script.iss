@@ -53,8 +53,9 @@ Type: filesandordirs; Name: "{app}\license.txt"
 Type: filesandordirs; Name: "{app}\tools"
 
 [UninstallDelete]
-; The program creates it.
+; The program creates them. Support files are encrypted copies.
 Type: files; Name: "{app}\running.lock"
+Type: filesandordirs; Name: "{app}\support"
 
 [Files]
 ; Only the files actually needed to run the app are listed explicitly here

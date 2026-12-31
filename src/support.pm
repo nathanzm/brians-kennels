@@ -9,14 +9,11 @@ use gui;        # the window that the dialogs belong to
 use updates;    # the version, the last check and starting programs
 
 use crypto;               # reads files and encrypts the support file
+use Cwd 'abs_path';       # gives Explorer a plain path
 use FindBin;              # finds the program's own folder
 use IO::Compress::Zip;    # zips the support file in memory
 use POSIX 'strftime';     # formats dates and times
 use Tk::DialogBox;        # the About and Contact Support windows
-use Tk::ROText;           # shows the release notes
-
-# the desktop's folder; only Windows has this module
-eval { require Win32 };
 
 # # # # # # # # #
 #   Constants   #
@@ -25,43 +22,35 @@ eval { require Win32 };
 # the address for help, also used by the update messages
 use constant ADDRESS => 'support@nathanzmorse.com';
 
-# The names of support files, and how long one is kept.
-use constant FILE_NAME => qr{
-    \ABrians-Kennels-Support-\d{4}-\d\d-\d\d-\d{6}\.cms\z
-}xa;
+# the installed version's page on GitHub, with its release notes
+use constant RELEASE_NOTES =>
+  'https://github.com/nathanzm/brians-kennels/releases/tag/v';
+
+# how long a support file is kept
 use constant KEEP_SECONDS => 24 * 60 * 60;
 
 # # # # # # # # #
 #   Variables   #
 # # # # # # # # #
 
-# Where support files are saved.
-our $folder = desktop_folder();
+# Where support files are saved. Nothing else is in this folder.
+our $folder = "$FindBin::Bin/../support";
 
 # # # # # # # # #
 #   Functions   #
 # # # # # # # # #
 
-# Helper function used for finding the Windows desktop. Returns its folder,
-# or the home folder if there's none.
-sub desktop_folder {
-    defined &Win32::GetFolderPath or return $ENV{HOME};
-    return Win32::GetFolderPath( Win32::CSIDL_DESKTOPDIRECTORY() )
-      || $ENV{USERPROFILE};
-}
-
 # show_about
 #
 # Description:
-#	Shows the version, its release notes and when an update check last
-#	worked.
+#	Shows the version, a link to its release notes and when an update
+#	check last worked.
 #
 # Precondition:
 #	The main window exists.
 #
 # Postcondition:
-#	The window is closed again. If the release notes can't be read, it
-#	says so, and the reason is logged.
+#	The window is closed again.
 #
 # Inputs:
 #	None.
@@ -73,22 +62,11 @@ sub show_about {
     my $dialog = window( 'About', 'Ok' );
     add_text( $dialog, "Brian's Kennels " . updates::VERSION() );
 
-    my $notes = eval { crypto::read_bytes("$FindBin::Bin/release_notes.txt") };
-    if ( defined $notes ) {
-        my $field = $dialog->Subwidget('top')->Scrolled(
-            'ROText',
-            -scrollbars => 'oe',
-            -font       => 'entries_font',
-            -width      => 90,
-            -height     => 15,
-            -wrap       => 'word'
-        )->pack( -fill => 'both', -expand => 1, -padx => 10, -pady => 5 );
-        $field->insert( 'end', $notes );
-    }
-    else {
-        print "The release notes can't be read: $@";
-        add_text( $dialog, "The release notes can't be shown." );
-    }
+    # A label that looks and works like a link.
+    my $link = add_text( $dialog, "What's new in this version" );
+    $link->configure( -foreground => 'blue', -cursor => 'hand2' );
+    $link->bind( '<Button-1>',
+        sub { open_address( RELEASE_NOTES . updates::VERSION() ) } );
 
     add_text( $dialog, last_check() );
     $dialog->Show;
@@ -117,14 +95,13 @@ sub show_about {
 sub show_contact {
     my $dialog = window( 'Contact Support', 'Email Support', 'Close' );
     add_text( $dialog,
-            'Email Support saves a support file on your desktop and opens a '
-          . 'new email. Drag the file into the email, describe the problem '
-          . 'and send it.' );
+            'Email Support creates a support file, shows it in its folder and '
+          . 'opens a new email. Drag the file into the email, describe the '
+          . 'problem and send it.' );
     add_text( $dialog,
             "The file holds all customer records and the program's logs, with "
           . "names, addresses and phone numbers. It's encrypted, so only the "
-          . 'developer can open it. The program deletes it from your desktop '
-          . 'after a day.' );
+          . 'developer can open it. The program deletes it after a day.' );
 
     my $address = ADDRESS;
     $dialog->add(
@@ -156,17 +133,17 @@ sub window {
     return $dialog;
 }
 
-# Helper function used for adding a paragraph to such a window.
+# Helper function used for adding a paragraph to such a window. Returns its
+# widget.
 sub add_text {
     my ( $dialog, $text ) = @_;
-    $dialog->add(
+    return $dialog->add(
         'Label',
         -text       => $text,
         -font       => 'entries_font',
         -wraplength => 600,
         -justify    => 'left'
     )->pack( -anchor => 'w', -padx => 10, -pady => 5 );
-    return;
 }
 
 # Helper function used for the About window. Returns a sentence about when
@@ -217,28 +194,33 @@ sub email_support {
         return;
     }
 
-    # explorer.exe only understands backslashes. Its exit code means nothing.
-    ( my $path = $file ) =~ tr{/}{\\};
-    my $windows = $ENV{SystemRoot} // '';
-    updates::run( 1, sub { }, "$windows/explorer.exe", '/select,', $path );
+    # explorer.exe needs a plain path with backslashes. Its exit code means
+    # nothing.
+    ( my $path = abs_path($file) ) =~ tr{/}{\\};
+    updates::run( 1, sub { }, ( $ENV{SystemRoot} // '' ) . '/explorer.exe',
+        '/select,', $path );
 
     my $subject = "Brian's Kennels " . updates::VERSION() . ': help';
-    my $body    = 'Please drag the support file from your desktop into this '
-      . 'email, and describe the problem here:';
-    updates::run(
-        1,
-        sub { },
-        "$windows/System32/rundll32.exe",
-        'url.dll,FileProtocolHandler',
-        'mailto:'
+    my $body = 'Please drag the support file from the folder that opened into '
+      . 'this email, and describe the problem here:';
+    open_address( 'mailto:'
           . ADDRESS
           . '?subject='
           . encode($subject)
           . '&body='
-          . encode($body)
-    );
+          . encode($body) );
     return;
 }    # end email_support
+
+# Helper function used for links and emails. Opens an address in the user's
+# browser or mail program.
+sub open_address {
+    my ($address) = @_;
+    updates::run( 1, sub { },
+        ( $ENV{SystemRoot} // '' ) . '/System32/rundll32.exe',
+        'url.dll,FileProtocolHandler', $address );
+    return;
+}
 
 # Helper function used for the email's address. Returns ASCII text
 # percent-encoded.
@@ -286,6 +268,7 @@ sub create_file {
     }
     $writer->close;
 
+    mkdir $folder;    # stays if it's there already
     my $file = "$folder/Brians-Kennels-Support-"
       . strftime( '%Y-%m-%d-%H%M%S.cms', localtime );
     crypto::encrypt( $zip, $file );
@@ -301,8 +284,7 @@ sub create_file {
 #	None.
 #
 # Postcondition:
-#	Only files with a support file's name are deleted. Failures are only
-#	logged.
+#	Failures are only logged.
 #
 # Inputs:
 #	None.
@@ -311,15 +293,10 @@ sub create_file {
 #	None.
 #
 sub delete_old_files {
-    my @names;
-    if ( opendir my $dir, $folder ) {
-        @names = grep { $_ =~ FILE_NAME } readdir $dir;
-    }
-    else {
-        print "$folder can't be searched for old support files: $!\n";
-    }
 
-    for my $name (@names) {
+    # The folder is missing until the first support file is made.
+    opendir my $dir, $folder or return;
+    for my $name ( readdir $dir ) {
         my $file    = "$folder/$name";
         my $changed = ( lstat $file )[9];
         next if !-f _ || time - $changed <= KEEP_SECONDS;

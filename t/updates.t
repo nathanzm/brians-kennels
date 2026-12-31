@@ -1302,10 +1302,12 @@ subtest 'REQ-080, REQ-084: an offer answered after an hour' => sub {
                 $planned = @hourly;
                 return 'Update Now';
             }
-        )
+        ),
+        note_and('Ok')
     );
     my @calls = curl_calls();
-    is_deeply [ shown() ], ['Update Available'], 'nothing more is shown';
+    is_deeply [ shown() ], [ 'Update Available', 'Update Failed' ],
+      'REQ-107: a user who agreed is told that there is no update';
     is scalar(@calls), 2, 'a new check, and no download';
     like $calls[-1][-1], qr{/releases/latest\z}, 'of the latest release';
     is scalar( setup_calls() ), 0,        'nothing is installed';
@@ -1317,6 +1319,17 @@ subtest 'REQ-080, REQ-084: an offer answered after an hour' => sub {
         progress( sub { 1 }, 'Cancel' ) );
     is_deeply [ shown() ], [ 'Update Available', 'Updating' ],
       'not yet an hour: downloaded';
+
+    forget();
+    publish('1.3');
+    check( note_and( sub { $ahead += 3600; return 'Update Now' } ),
+        note_and('Later') );
+    is_deeply [ shown() ], [ 'Update Available', 'Update Available' ],
+      'a release that is still there is offered again';
+    forget();
+    unserve();
+    check();
+    is_deeply [ shown() ], [], 'and later checks fail silently as usual';
 };
 
 subtest 'REQ-106: closing the program ends curl' => sub {
@@ -1327,7 +1340,8 @@ subtest 'REQ-106: closing the program ends curl' => sub {
     ok pump( sub { curl_pids() } ), 'a check is going on';
     my ($pid) = curl_pids();
     updates::stop();
-    ok stopped(), 'and is ended';
+    ok stopped(),            'and is ended';
+    ok !-e $updates::folder, 'with nothing left in the temp folder';
     rest(1);
     ok !alive($pid), 'for good';
 };

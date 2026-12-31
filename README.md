@@ -20,14 +20,14 @@ Start **Brian's Kennels** from the Start menu.
 
 The admin password starts as `admin`. Change it right after installing: **Admin > Change Password**.
 
-**Help > About** shows the version, what's new, and when the program last looked for updates. **Help > Contact Support** creates an encrypted support file and opens an email to send it with.
+**Help > About** shows the version, a link to what's new, and when the program last looked for updates. **Help > Contact Support** creates an encrypted support file and opens an email to send it with.
 
 To use the same records on two or more computers, keep the `gdrive` folder of all installations in sync with a file-syncing program. The program tells you when another computer changed something.
 
 ## Guarantees
 
 - Your records stay on your computer unless you send them. The program connects only to GitHub, to look for updates and download them. GitHub sees your internet address and the time, as with any website, but nothing about you, your customers or your records.
-- **Help > Contact Support** can create a support file with all your customer records and logs. It's encrypted so that only the developer can open it, and it goes nowhere until you send it yourself. The program deletes it from your desktop after a day.
+- **Help > Contact Support** can create a support file with all your customer records and logs. It's encrypted so that only the developer can open it, and it goes nowhere until you send it yourself. The program deletes it after a day.
 - An update is only installed when you agree to it and it's signed with the developer's key.
 - Upgrading and uninstalling keep your customer records and your admin password. When you uninstall, you can choose to delete them, the backups and the logs too.
 - Every save first keeps a copy of the previous records in the `backup` folder. The most recent copies are kept and older ones are deleted.

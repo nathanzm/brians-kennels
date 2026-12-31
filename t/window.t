@@ -22,6 +22,23 @@ my $close = sub { $mw->protocol('WM_DELETE_WINDOW')->Call };
 #                                   Closing                                    #
 ################################################################################
 
+subtest 'REQ-111: a message keeps the program open' => sub {
+    my $message = $gui::mw->Toplevel;
+    $gui::mw->deiconify;
+    $message->update;
+    $message->grab;
+    ok !exits($close), 'closing does nothing while one is open';
+    $message->grabRelease;
+    $message->destroy;
+    ok exits($close), 'and works again afterwards';
+
+    # As an open list or calendar does, and updates.pm between its messages.
+    $gui::title_frame->grab;
+    is $gui::mw->grabCurrent, $gui::title_frame, 'a part of the window';
+    ok exits($close), 'does not keep it open';
+    $gui::title_frame->grabRelease;
+};
+
 subtest 'REQ-060, REQ-061: closing the window' => sub {
     {
         local $functions::currently_saving = 1;

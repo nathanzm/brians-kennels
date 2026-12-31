@@ -15,6 +15,7 @@ gdrive/*.instance
 backup/
 database.new
 running.lock
+/support/
 log/
 temp.htm
 

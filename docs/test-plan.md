@@ -15,8 +15,8 @@ Use made-up entries, never real customer data.
 - [ ] **Manual 2, print:** add an entry and print it. The slip opens in the browser with the entry's values.
 - [ ] **Manual 3, upgrade:** install the previous release, add an entry and change the password. Install the new release over it. The setup says that it upgrades, and from which version to which. The entry and the password still work, and `strawberry-perl` is the only Perl folder left.
 - [ ] **Manual 4, uninstall:** uninstall and answer No when asked about deleting the customer data. `gdrive\database.csv` and `gdrive\config` are still there. Install again: the entry is back. Uninstall again and answer Yes to both questions about the data: the `Brian's Kennels` folder is gone.
-- [ ] **Manual 5, update, right after publishing:** install the release, and make the installed program think that it's older: change `VERSION` in its `src\updates.pm` to an earlier version. Start it with a standard Windows account. It offers the update. Choose Update Now, and No when Windows asks: the program stays open and says that the update wasn't installed. Start it again and choose Yes: it closes and opens again by itself, and Help > About shows the new version. The entry and the password still work. Do it once more with the window minimized during the download.
-- [ ] **Manual 6, support:** Help > About shows the version and the notes. Help > Contact Support, then Email Support: the file is on the desktop and shown in its folder, and a new email opens with the address, subject and text. This opens the file with the maintainer's private key, and the zip has the records and the logs:
+- [ ] **Manual 5, update, right after publishing:** install the release, and make the installed program think that it's older: change `VERSION` in its `src\updates.pm` to an earlier version. Start it with a standard Windows account. It offers the update. Choose Update Now, and No when Windows asks: the program stays open and says that the update wasn't installed. Start it again and choose Yes: it closes and opens again by itself, and Help > About shows the new version. The entry and the password still work. Change `VERSION` again, and repeat it with the window minimized during the download.
+- [ ] **Manual 6, support:** Help > About shows the version, and its link opens the release notes in the browser. Help > Contact Support, then Email Support: the file is in the program's `support` folder, which opens with the file selected, and a new email opens with the address, subject and text. This opens the file with the maintainer's private key, and the zip has the records and the logs:
 
       openssl cms -decrypt -binary -inform DER -in <file> -inkey brians_kennels_support.key -out support.zip
 
@@ -149,12 +149,10 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | [REQ-087](requirements.md#req-087) | `ci_installer.bat`: the setup updates the running program | Integration |
 | [REQ-087](requirements.md#req-087) | Manual 5 | Manual |
 | [REQ-088](requirements.md#req-088) | `support.t`: the Help menu | Unit |
-| [REQ-088](requirements.md#req-088) | `support.t`: the version and the release notes | Unit |
+| [REQ-088](requirements.md#req-088) | `support.t`: the version and its release notes | Unit |
 | [REQ-088](requirements.md#req-088) | Manual 5 | Manual |
 | [REQ-088](requirements.md#req-088) | Manual 6 | Manual |
-| [REQ-089](requirements.md#req-089) | `installer.t`: the release notes are installed with the program | Unit |
-| [REQ-089](requirements.md#req-089) | `support.t`: the version and the release notes | Unit |
-| [REQ-089](requirements.md#req-089) | `support.t`: notes that cannot be read | Unit |
+| [REQ-089](requirements.md#req-089) | `support.t`: the version and its release notes | Unit |
 | [REQ-089](requirements.md#req-089) | Manual 6 | Manual |
 | [REQ-090](requirements.md#req-090) | `support.t`: when a check last succeeded | Unit |
 | [REQ-091](requirements.md#req-091) | `support.t`: the Help menu | Unit |
@@ -167,7 +165,7 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | [REQ-092](requirements.md#req-092) | `support.t`: an empty or missing log folder | Unit |
 | [REQ-092](requirements.md#req-092) | `support.t`: a support file that cannot be made | Unit |
 | [REQ-092](requirements.md#req-092) | `support.t`: a folder and an email that cannot be opened | Unit |
-| [REQ-092](requirements.md#req-092) | `support.t`: support files go to the desktop | Unit |
+| [REQ-092](requirements.md#req-092) | `support.t`: support files have a folder of their own | Unit |
 | [REQ-092](requirements.md#req-092) | Manual 6 | Manual |
 
 ### 3. Non-functional requirements
@@ -217,6 +215,7 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | [REQ-063](requirements.md#req-063) | `storage.t`: empty rows are left out | Integration |
 | [REQ-064](requirements.md#req-064) | `storage.t`: nothing else happens during a save or a sort | Integration |
 | [REQ-064](requirements.md#req-064) | `instances.t`: changes wait until an open message is closed | Integration |
+| [REQ-064](requirements.md#req-064) | `instances.t`: a request waits until an open message or list is closed | Integration |
 | [REQ-064](requirements.md#req-064) | `fuzz.t`: random actions never damage the records | Fuzz |
 | [REQ-065](requirements.md#req-065) | `ci_installer.bat`: the program starts and closes | Integration |
 | [REQ-065](requirements.md#req-065) | Manual 1 | Manual |
@@ -287,7 +286,8 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | [REQ-102](requirements.md#req-102) | `updates.t`: what a check asks | Unit |
 | [REQ-103](requirements.md#req-103) | `support.t`: what the window says | Unit |
 | [REQ-103](requirements.md#req-103) | Manual 6 | Manual |
-| [REQ-104](requirements.md#req-104) | `support.t`: only support files that are a day old go | Unit |
+| [REQ-104](requirements.md#req-104) | `installer.t`: uninstalling deletes support files | Unit |
+| [REQ-104](requirements.md#req-104) | `support.t`: support files that are a day old go | Unit |
 | [REQ-104](requirements.md#req-104) | `support.t`: what cannot be deleted does no harm | Unit |
 | [REQ-104](requirements.md#req-104) | `support.t`: every check for an update deletes them | Unit |
 | [REQ-105](requirements.md#req-105) | `updates.t`: a check without internet | Unit |
@@ -318,4 +318,6 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | [REQ-110](requirements.md#req-110) | `updates.t`: the program is closed during the offer, the download and the installation | Unit |
 | [REQ-110](requirements.md#req-110) | `ci_installer.bat`: the setup updates the running program | Integration |
 | [REQ-110](requirements.md#req-110) | Manual 5 | Manual |
-| [REQ-111](requirements.md#req-111) | `storage.t`: the shared files keep their format | Integration |
+| [REQ-111](requirements.md#req-111) | `main.t`: closing the window while a message is open | Integration |
+| [REQ-111](requirements.md#req-111) | `window.t`: a message keeps the program open | Unit |
+| [REQ-112](requirements.md#req-112) | `storage.t`: the shared files keep their format | Integration |

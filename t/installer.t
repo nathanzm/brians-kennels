@@ -87,6 +87,13 @@ subtest 'REQ-068: everything the app needs is installed, and nothing else' =>
     );
   };
 
+subtest 'REQ-104: uninstalling deletes support files' => sub {
+    ok(
+        ( grep { /^Type: filesandordirs; Name: "\{app\}\\support"$/ } @script ),
+        'with their folder'
+    );
+};
+
 subtest 'REQ-071: the previous version leaves no program files' => sub {
     my %deleted =
       map { /^Type: filesandordirs; Name: "\{app\}\\(.*)"$/ ? ( $1 => 1 ) : () }
@@ -335,19 +342,6 @@ subtest 'REQ-080: the program and its setup have the same version' => sub {
       map { /^use constant VERSION\s*=>\s*'(.*)';/ } lines('src/updates.pm');
     ok defined $setup, 'the setup has a version';
     is $program, $setup, 'and the program knows it';
-};
-
-subtest 'REQ-089: the release notes are installed with the program' => sub {
-    my ($version) = map { /^#define MyAppVersion "(.*)"$/ } @script;
-    open my $fh, '<:raw', "$repo/src/release_notes.txt"
-      or die "release_notes.txt: $!";
-    local $/ = undef;
-    my $notes = <$fh>;
-    close $fh or die "release_notes.txt: $!";
-    like $notes, qr/\ABrian's Kennels \Q$version\E\r?\n/,
-      'for the version of the setup';
-    unlike $notes, qr/[^\x20-\x7e\r\n]/, 'in plain ASCII';
-    ok $flags{'src\*'}, 'with the other files of src';
 };
 
 done_testing;

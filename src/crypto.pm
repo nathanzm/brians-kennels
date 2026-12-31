@@ -241,12 +241,12 @@ sub read_bytes {
 }
 
 # Helper function used for the files that openssl reads. Dies if one can't be
-# opened. A failed write isn't checked: openssl refuses a short file.
+# opened or written; a failed write only shows when the file is closed.
 sub write_bytes {
     my ( $path, $bytes ) = @_;
     open my $fh, '>:raw', $path or die "$path: $!\n";
     print {$fh} $bytes;
-    close $fh;
+    close $fh or die "$path: $!\n";
     return;
 }
 

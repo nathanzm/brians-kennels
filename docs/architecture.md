@@ -13,14 +13,14 @@ One Perl/Tk process per computer, which starts other programs only for updates, 
 | `src/support.pm` | The Help menu's windows and the support file |
 | `src/crypto.pm` | Checks a setup's signature and encrypts support files, with `openssl` |
 | `src/release_key.pub`, `src/support_key.pem` | The maintainer's public keys: for the signatures of releases, and for encrypting support files |
-| `src/release_notes.txt` | What's new, shown under Help > About |
 | `gdrive/database.csv` | The records: a header and one row per pet |
 | `gdrive/config` | The hash of the admin password |
 | `gdrive/template.htm` | The slip, with placeholders for the entry's values |
 | `gdrive/running_<host>.instance` | Tells the other computers that the program runs, and is the mailbox for save requests |
 | `backup/`, `log/` | Earlier copies of the records, and one log per run |
 | `database.new` | The new records while they're being written |
-| `brians-kennels-update` in the user's temp folder | GitHub's answer and the downloaded setup |
+| `brians-kennels-update` in the user's temp folder | GitHub's answer and the downloaded setup. Deleted when the program closes, or by the next check if the setup is still running |
+| `support/` | Support files, each for a day |
 | `running.lock` | Locked while the program runs, so that a second start on the same computer is noticed |
 | `Brian's Kennels.bat` | Starts the program with the installed Perl |
 | `tools/brians_kennels_installation_script.iss` | Inno Setup script for the Windows installer |
@@ -35,7 +35,7 @@ One Perl/Tk process per computer, which starts other programs only for updates, 
 3. **Print:** the entry gets a new in date and is saved. Its values replace the template's placeholders in `temp.htm`, which Windows opens in the default browser.
 4. **Share:** every two seconds the program checks whether the CSV or its marker file changed. A changed CSV is reloaded. The admin's program writes a save request into the marker file of every other computer. Each of those programs loads newer records if there are any, saves only entries that aren't on disk yet, and answers in its marker file.
 5. **Update:** `curl` asks GitHub for the release that's marked as latest. If its version is newer, the program offers it at a moment without unsaved changes or open messages. It then downloads the signature and the setup to the user's temp folder, checks the signature, and starts the setup silently. The setup closes the program, replaces it and opens it again. If the setup ends without closing the program, the update failed, and the user goes on working.
-6. **Support file:** the records and the logs go into a zip in memory, through a pipe to `openssl`, and encrypted to the desktop. The user attaches it to an email.
+6. **Support file:** the records and the logs go into a zip in memory, through a pipe to `openssl`, and encrypted into the `support` folder. The user attaches the file to an email.
 
 ## Trust boundaries and threat model
 | Boundary | Untrusted input | Threats | Mitigation |
@@ -64,7 +64,7 @@ One Perl/Tk process per computer, which starts other programs only for updates, 
 - **Releases are signed with an SSH key instead of a code signing certificate:** it's free, and the program checks it itself. Windows still says that the publisher is unknown.
 - **The signature is made for the setup's file name**, which has the version in it, so an old setup can't be passed off as a new version. Only its last 64 bytes are read from the signature file; everything else is what the program expects.
 - **GitHub's "latest" mark decides what is offered**, so the maintainer can hold back or withdraw a release without a new version of the program.
-- **1.x never changes the format of the shared files** (REQ-111), because computers that share records update at different times.
+- **1.x never changes the format of the shared files** (REQ-112), because computers that share records update at different times.
 - **The release's installer is built on GitHub, from the tag:** it comes from a clean computer and exactly the released code, by the same script that every pull request has to pass. A person checks and publishes it, because printing and the look of the program can't be checked there.
 
 ## Dependencies

@@ -1011,7 +1011,13 @@ sub monitor_instance {
             my $admin_command = <$fh>;
             close($fh);
 
-            if ( $admin_command eq 'SAVE_REQUEST' ) {
+            # An open message or list has the grab. The message below would take
+            # it away from an open list, and clicks would stop working. So the
+            # request waits until it's closed.
+            if ( $admin_command eq 'SAVE_REQUEST' and $gui::mw->grabCurrent ) {
+                print "SAVE_REQUEST waits for an open message or list.\n";
+            }
+            elsif ( $admin_command eq 'SAVE_REQUEST' ) {
                 print "SAVE_REQUEST found.\n";
                 if ( unsaved_entries() == 1 ) {
 
@@ -1123,6 +1129,13 @@ sub monitor_instance {
         my $error = $_;
 
         print "Error occurred in monitor_instance: $error\n";
+
+        # Quitting from here while another message is open would leave the
+        # program running without a window. Look again once it's closed.
+        if ( $gui::mw->grabCurrent ) {
+            $gui::mw->after( REPEAT_MILLISECONDS, \&monitor_instance );
+            return;
+        }
         my $failed_monitoring_dialog = $gui::mw->Dialog(
             -font  => 'entries_font',
             -title => 'Program Instance Monitoring Error!',
