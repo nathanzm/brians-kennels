@@ -672,6 +672,47 @@ subtest 'REQ-055, REQ-065, REQ-068, REQ-078: a new installation works' =>
     }
   );
 
+
+# DEBUG
+{
+    my $exp = "$ENV{SystemRoot}/explorer.exe";
+    print "\nDEBUG\n";
+    spawn( $exp, backslashes($tmp) );
+    sleep 10;
+    mkdir "$app/support";
+    write_file( "$app/support/new.cms", 'x' );
+    my $new = backslashes("$app/support/new.cms");
+    my $old = backslashes("$app/src/main.pl");
+    my $n   = 0;
+    for my $case (
+        [ 'new quoted',       $new, 0 ], [ 'new quoted again', $new, 0 ],
+        [ 'new space',        $new, 1 ], [ 'new space again',  $new, 1 ],
+        [ 'new quoted 3',     $new, 0 ], [ 'old quoted',       $old, 0 ],
+        [ 'old quoted again', $old, 0 ], [ 'old space',        $old, 1 ],
+        [ 'old quoted 3',     $old, 0 ], [ 'new hidden',       $new, 2 ],
+        [ 'new shown',        $new, 3 ], [ 'new shown + mail', $new, 4 ],
+        [ 'new quoted 4',     $new, 0 ],
+      )
+    {
+        my ( $name, $path, $how ) = @{$case};
+        Win32::SetChildShowWindow( $how == 2 ? 0 : 1 ) if $how >= 2;
+        spawn( $exp, $how == 1 ? ( '/select,', $path ) : qq{/select,"$path"} );
+        spawn( "$system/rundll32.exe", 'url.dll,FileProtocolHandler', 'mailto:a@example.com' ) if $how == 4;
+        Win32::SetChildShowWindow();
+        for my $wait ( 2, 4, 6 ) {
+            sleep $wait;
+            print "$name +$wait: ", join( ' | ', map { ( $_->{address} =~ s{.*/}{}r ) . ' -> ' . ( $_->{file} =~ s{.*/}{}r ) } folders() ), "\n";
+        }
+        for my $f ( folders() ) { $f->{window}->Quit if $f->{address} =~ m{/(?:support|src)\z} }
+        sleep 3;
+    }
+    run( 30, "$system/taskkill.exe", qw(/f /im OpenWith.exe) );
+    $_->{window}->Quit for folders();
+    remove_tree("$app/support");
+    print "END DEBUG\n";
+}
+# END DEBUG
+
 subtest 'REQ-044: a second start shows the running program' => checked(
     sub {
         my $log = inside('nothing');

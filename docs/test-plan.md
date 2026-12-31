@@ -19,7 +19,7 @@ Nothing is tested twice: what's the same on every system is tested on Linux, whe
 Only what no test in CI can do. Use made-up entries, never real customer data.
 
 - [ ] **Manual 1, slip:** install the setup, add an entry and print it on paper. The slip is complete and easy to read. *By hand, because only a person can judge that.*
-- [ ] **Manual 2, support file:** Help > Contact Support, then Email Support. A new email opens with the address, the subject and the text. This opens the file with the maintainer's private key. *By hand, because GitHub's computers have no mail program, and that key must never be on GitHub. Everything else is tested with a test key.*
+- [ ] **Manual 2, support file:** Help > Contact Support, then Email Support. The support folder opens with the new file selected, and a new email opens with the address, the subject and the text. This opens the file with the maintainer's private key. *By hand, because GitHub's computers have no mail program, Explorer doesn't reliably select files for the administrator that runs the tests there, and that key must never be on GitHub. Everything else is tested with a test key.*
 
       openssl cms -decrypt -binary -inform DER -in <file> -inkey brians_kennels_support.key -out support.zip
 
