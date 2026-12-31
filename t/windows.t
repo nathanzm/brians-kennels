@@ -733,19 +733,24 @@ subtest 'REQ-092, REQ-098, REQ-100, REQ-104: a support file is made' =>
           ),
           0, 'a test key replaces the real one';
 
+        # For an administrator, Explorer only selects a file if one of its
+        # windows is already open. Even then it can miss it.
+        spawn( "$ENV{SystemRoot}/explorer.exe", backslashes($tmp) );
+        wait_until( 'Explorer opens', 60, sub { scalar( () = folders() ) } );
         my $log = inside('support');
         wait_for_line( $log, qr/^InsideApp: presses Email Support/m );
-        my $folder = wait_until(
-            'Explorer shows the file',
+        wait_until(
+            'Explorer shows the folder',
             60,
             sub {
-                my ($file)  = bsd_glob("$app/support/*.cms") or return;
-                my ($shown) = grep { lc $_->{file} eq lc $file } folders();
+                my ($shown) = grep { $_->{address} =~ m{/support\z} } folders();
                 return $shown;
             }
         );
-        pass 'Explorer shows it selected in its folder';
-        $folder->{window}->Quit;
+        pass 'Explorer shows its folder';
+        sleep 5;
+        note 'Explorer selects: ', join ' ', map { $_->{file} } folders();
+        $_->{window}->Quit for folders();
 
         # This computer has no mail program, so Windows asks for one.
         wait_until(

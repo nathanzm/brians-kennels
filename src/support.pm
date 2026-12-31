@@ -193,8 +193,8 @@ sub email_support {
         return;
     }
 
-    # explorer.exe needs a plain path with backslashes, and only selects the
-    # file without a space before the path. Its exit code means nothing.
+    # explorer.exe needs a plain path with backslashes, in quotes of its own.
+    # Its exit code means nothing.
     ( my $path = abs_path($file) ) =~ tr{/}{\\};
     updates::run( 1, sub { }, ( $ENV{SystemRoot} // '' ) . '/explorer.exe',
         qq{/select,"$path"} );
