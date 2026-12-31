@@ -51,7 +51,7 @@ cover -report text
 ## Release
 1. Set the version in `MyAppVersion` in `tools/brians_kennels_installation_script.iss` and in `VERSION` in `src/updates.pm`, and merge it.
 2. Tag that commit on `main` with `v<version>` and push the tag. `release.yml` builds the installer and makes a draft release with it. It refuses a tag that isn't merged or doesn't match `MyAppVersion`.
-3. Do the manual checks in the [test plan](docs/test-plan.md) with the draft's installer, except Manual 5, which needs a published release.
+3. Do the manual checks in the [test plan](docs/test-plan.md) with the draft's installer, except Manual 3, which needs a published release.
 4. Put the setup that you tested in the repo's folder (never commit it), sign it there under its own file name, and add the `.sig` file to the draft:
 
    ```sh
@@ -63,7 +63,7 @@ cover -report text
 
    The last command checks the signature the way the program does. Only go on if it says `ok`. The key belongs to `src/release_key.pub` and is never on GitHub. With a missing or wrong signature, every installed program warns its user, and a published release can't be changed.
 5. Write the release notes, with the known issues, and publish the draft. The program links to them. Installed programs offer the release that's marked as latest. To hold one back, publish it as a pre-release.
-6. Do Manual 5 of the test plan right away. If the update doesn't work, mark the previous release as latest again.
+6. Do Manual 3 of the test plan right away. If the update doesn't work, mark the previous release as latest again.
 
 `tools\build_installer.bat` builds the same `tools/Brians-Kennels-Setup-<version>.exe` on your own computer. It needs 64-bit Windows 10 or later, a folder whose path has no spaces, and the 64-bit [Inno Setup 7](https://jrsoftware.org/isinfo.php). It downloads Strawberry Perl, its project's patched Tk and the CPAN modules in `packages-cpan-windows.txt` and `packages-cpan.txt`, checks each against its SHA-256, replaces the `strawberry-perl` folder of an earlier build, compiles the modules, checks that the program loads, and runs Inno Setup. Never commit the result.
 

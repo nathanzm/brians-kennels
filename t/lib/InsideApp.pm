@@ -31,6 +31,7 @@ my %actions = (
     'look'      => \&look,
     'print'     => \&add_and_print,
     'support'   => \&support::show_contact,
+    'about'     => \&follow_link,
     'fetch'     => \&fetch_setup,
     'minimized' => sub { $gui::mw->after( 10_000, \&restore ) },
 );
@@ -88,6 +89,32 @@ sub add_and_print {
       ( q{O'Brien & <Sons>}, "Ren\xe9e", 'Rex "The Dog"' );
     functions::save_entry();
     functions::print_entry();
+    note_step('done');
+    return;
+}
+
+##
+# follow_link
+#
+# Clicks the link in the About window, and closes that window.
+##
+sub follow_link {
+    $gui::mw->after(
+        1000,
+        sub {
+            my $about = $gui::mw->grabCurrent->toplevel;
+            $about->Walk(
+                sub {
+                    my ($widget) = @_;
+                    return if $widget->class ne 'Label';
+                    note_step( 'About says ' . $widget->cget('-text') );
+                    $widget->eventGenerate('<Button-1>');
+                }
+            );
+            $about->Subwidget('B_Ok')->invoke;
+        }
+    );
+    support::show_about();
     note_step('done');
     return;
 }

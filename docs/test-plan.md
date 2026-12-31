@@ -16,16 +16,14 @@ Nothing is tested twice: what's the same on every system is tested on Linux, whe
 - Tests are written against the requirements, not the implementation. Every `REQ-` ID has at least one automated test: `plan.t` fails if one is missing, or if the table below doesn't match the tests.
 
 ## Manual checks per release
-Use made-up entries, never real customer data.
+Only what no test in CI can do. Use made-up entries, never real customer data.
 
-- [ ] **Manual 1, start:** install on a computer without Perl and start the program from the Start menu.
-- [ ] **Manual 2, print:** add an entry and print it. The slip opens in the browser with the entry's values.
-- [ ] **Manual 3, upgrade:** install the previous release, add an entry and change the password. Install the new release over it. The setup says that it upgrades, and from which version to which. The entry and the password still work, and `strawberry-perl` is the only Perl folder left.
-- [ ] **Manual 4, uninstall:** uninstall and answer No when asked about deleting the customer data. `gdrive\database.csv` and `gdrive\config` are still there. Install again: the entry is back. Uninstall again and answer Yes to both questions about the data: the `Brian's Kennels` folder is gone.
-- [ ] **Manual 5, update, right after publishing:** install the release, and make the installed program think that it's older: change `VERSION` in its `src\updates.pm` to an earlier version. Start it with a standard Windows account. It offers the update. Choose Update Now, and No when Windows asks: the program stays open and says that the update wasn't installed. Start it again and choose Yes: it closes and opens again by itself, and Help > About shows the new version. Its link opens the release notes in the browser. The entry and the password still work. Change `VERSION` again, and repeat it with the window minimized during the download.
-- [ ] **Manual 6, support:** Help > About shows the version and says that it checked for updates today. Help > Contact Support, then Email Support: the file is in the program's `support` folder, which opens with the file selected, and a new email opens with the address, subject and text. This opens the file with the maintainer's private key, and the zip has the records and the logs:
+- [ ] **Manual 1, slip:** install the setup, add an entry and print it on paper. The slip is complete and easy to read. *By hand, because only a person can judge that.*
+- [ ] **Manual 2, support file:** Help > Contact Support, then Email Support. A new email opens with the address, the subject and the text. This opens the file with the maintainer's private key, and the zip has the records and the logs. *By hand, because the private key must never be on GitHub, whose computers have no mail program either.*
 
       openssl cms -decrypt -binary -inform DER -in <file> -inkey brians_kennels_support.key -out support.zip
+
+- [ ] **Manual 3, update, right after publishing:** make the installed program think that it's older: change `VERSION` in its `src\updates.pm` to an earlier version. Start it with a standard Windows account. Choose Update Now, and No when Windows asks: the program stays open and says that the update wasn't installed. Start it again and choose Yes: it closes, opens again by itself, and Help > About shows the new version. *By hand, because it needs the published release with its real signature, and no program can answer Windows' question.*
 
 ## Test cases
 Sections match [requirements.md](requirements.md). Tests are named by file and title.
@@ -82,7 +80,6 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | [REQ-021](requirements.md#req-021) | `printing.t`: printing from the admin list | Unit | Linux |
 | [REQ-021](requirements.md#req-021) | `printing.t`: a missing in date does not hide a new stay | Unit | Linux |
 | [REQ-021](requirements.md#req-021) | `fuzz.t`: random actions never damage the records | Fuzz | Linux |
-| [REQ-021](requirements.md#req-021) | Manual 2 | Manual | Windows |
 | [REQ-022](requirements.md#req-022) | `printing.t`: printing asks before it adds a stay to an open one | Unit | Linux |
 | [REQ-022](requirements.md#req-022) | `printing.t`: a pet listed with two open stays is asked about once | Unit | Linux |
 | [REQ-023](requirements.md#req-023) | `printing.t`: one slip for several pets of one owner | Unit | Linux |
@@ -93,6 +90,7 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | [REQ-028](requirements.md#req-028) | `printing.t`: chosen services are marked | Unit | Linux |
 | [REQ-029](requirements.md#req-029) | `printing.t`: the slip shows text as entered | Unit | Linux |
 | [REQ-029](requirements.md#req-029) | `windows.t`: a slip opens in the browser | Integration | Windows |
+| [REQ-029](requirements.md#req-029) | Manual 1 | Manual | Windows |
 | [REQ-030](requirements.md#req-030) | `admin.t`: admin mode needs the password | Unit | Linux |
 | [REQ-031](requirements.md#req-031) | `admin.t`: the admin sees who is boarded | Unit | Linux |
 | [REQ-031](requirements.md#req-031) | `admin.t`: in dates sort by date | Unit | Linux |
@@ -136,11 +134,9 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | [REQ-081](requirements.md#req-081) | `updates.t`: nothing is offered in a minimized window | Unit | Linux |
 | [REQ-081](requirements.md#req-081) | `updates.t`: no offer right after a key press | Unit | Linux |
 | [REQ-082](requirements.md#req-082) | `updates.t`: the offer | Unit | Linux |
-| [REQ-082](requirements.md#req-082) | Manual 5 | Manual | Windows |
 | [REQ-083](requirements.md#req-083) | `main.t`: closing the program while an update is offered | Integration | Linux |
 | [REQ-083](requirements.md#req-083) | `updates.t`: the offer | Unit | Linux |
 | [REQ-083](requirements.md#req-083) | `windows.t`: Later installs nothing | Integration | Windows |
-| [REQ-083](requirements.md#req-083) | Manual 5 | Manual | Windows |
 | [REQ-084](requirements.md#req-084) | `updates.t`: the offer | Unit | Linux |
 | [REQ-084](requirements.md#req-084) | `updates.t`: an offer that waited an hour is not followed | Unit | Linux |
 | [REQ-084](requirements.md#req-084) | `updates.t`: an offer answered after an hour | Unit | Linux |
@@ -152,20 +148,18 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | [REQ-086](requirements.md#req-086) | `updates.t`: an installation | Unit | Linux |
 | [REQ-086](requirements.md#req-086) | `updates.t`: only the setup shows a window | Unit | Linux |
 | [REQ-086](requirements.md#req-086) | `windows.t`: the program installs an update | Integration | Windows |
-| [REQ-086](requirements.md#req-086) | Manual 5 | Manual | Windows |
+| [REQ-086](requirements.md#req-086) | Manual 3 | Manual | Windows |
 | [REQ-087](requirements.md#req-087) | `installer.t`: the program opens again after an update | Unit | Linux |
 | [REQ-087](requirements.md#req-087) | `windows.t`: the program installs an update | Integration | Windows |
-| [REQ-087](requirements.md#req-087) | Manual 5 | Manual | Windows |
+| [REQ-087](requirements.md#req-087) | Manual 3 | Manual | Windows |
 | [REQ-088](requirements.md#req-088) | `support.t`: the Help menu | Unit | Linux |
 | [REQ-088](requirements.md#req-088) | `support.t`: the version and its release notes | Unit | Linux |
-| [REQ-088](requirements.md#req-088) | Manual 5 | Manual | Windows |
-| [REQ-088](requirements.md#req-088) | Manual 6 | Manual | Windows |
+| [REQ-088](requirements.md#req-088) | `windows.t`: About links to the release notes | Integration | Windows |
 | [REQ-089](requirements.md#req-089) | `support.t`: the version and its release notes | Unit | Linux |
-| [REQ-089](requirements.md#req-089) | Manual 6 | Manual | Windows |
+| [REQ-089](requirements.md#req-089) | `windows.t`: About links to the release notes | Integration | Windows |
 | [REQ-090](requirements.md#req-090) | `support.t`: when a check last succeeded | Unit | Linux |
 | [REQ-091](requirements.md#req-091) | `support.t`: the Help menu | Unit | Linux |
 | [REQ-091](requirements.md#req-091) | `support.t`: what the window says | Unit | Linux |
-| [REQ-091](requirements.md#req-091) | Manual 6 | Manual | Windows |
 | [REQ-092](requirements.md#req-092) | `storage.t`: the log is written as the program runs | Integration | Linux |
 | [REQ-092](requirements.md#req-092) | `support.t`: what the file holds | Unit | Linux |
 | [REQ-092](requirements.md#req-092) | `support.t`: the log of the running program | Unit | Linux |
@@ -175,7 +169,7 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | [REQ-092](requirements.md#req-092) | `support.t`: a folder and an email that cannot be opened | Unit | Linux |
 | [REQ-092](requirements.md#req-092) | `support.t`: support files have a folder of their own | Unit | Linux |
 | [REQ-092](requirements.md#req-092) | `windows.t`: a support file is made | Integration | Windows |
-| [REQ-092](requirements.md#req-092) | Manual 6 | Manual | Windows |
+| [REQ-092](requirements.md#req-092) | Manual 2 | Manual | Windows |
 
 ### 3. Non-functional requirements
 | Requirement | Test | Kind | Runs on |
@@ -235,27 +229,22 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | [REQ-064](requirements.md#req-064) | `storage.t`: a save during a save is refused | Integration | Linux |
 | [REQ-065](requirements.md#req-065) | `installer.t`: batch files have Windows line ends | Unit | Linux |
 | [REQ-065](requirements.md#req-065) | `windows.t`: a new installation works | Integration | Windows |
-| [REQ-065](requirements.md#req-065) | Manual 1 | Manual | Windows |
 | [REQ-066](requirements.md#req-066) | `main.t`: a normal run | Integration | Linux |
 | [REQ-067](requirements.md#req-067) | `main.t`: a normal run | Integration | Linux |
 | [REQ-067](requirements.md#req-067) | `windows.t`: a slip opens in the browser | Integration | Windows |
 | [REQ-068](requirements.md#req-068) | `installer.t`: everything the app needs is installed, and nothing else | Unit | Linux |
 | [REQ-068](requirements.md#req-068) | `installer.t`: the build puts everything the app needs in that Perl | Unit | Linux |
 | [REQ-068](requirements.md#req-068) | `windows.t`: a new installation works | Integration | Windows |
-| [REQ-068](requirements.md#req-068) | Manual 1 | Manual | Windows |
 | [REQ-069](requirements.md#req-069) | `installer.t`: customer data survives upgrades and uninstalls | Unit | Linux |
 | [REQ-069](requirements.md#req-069) | `windows.t`: the program installs an update | Integration | Windows |
 | [REQ-069](requirements.md#req-069) | `windows.t`: the upgrade from 1.0 and 1.1 | Integration | Windows |
-| [REQ-069](requirements.md#req-069) | Manual 3 | Manual | Windows |
 | [REQ-070](requirements.md#req-070) | `installer.t`: customer data survives upgrades and uninstalls | Unit | Linux |
 | [REQ-070](requirements.md#req-070) | `installer.t`: the user can have the data deleted too | Unit | Linux |
 | [REQ-070](requirements.md#req-070) | `windows.t`: the records and the password survive uninstalling | Integration | Windows |
 | [REQ-070](requirements.md#req-070) | `windows.t`: all data is deleted after two questions | Integration | Windows |
 | [REQ-070](requirements.md#req-070) | `windows.t`: the upgrade from 1.0 and 1.1 | Integration | Windows |
-| [REQ-070](requirements.md#req-070) | Manual 4 | Manual | Windows |
 | [REQ-071](requirements.md#req-071) | `installer.t`: the previous version leaves no program files | Unit | Linux |
 | [REQ-071](requirements.md#req-071) | `windows.t`: the upgrade from 1.0 and 1.1 | Integration | Windows |
-| [REQ-071](requirements.md#req-071) | Manual 3 | Manual | Windows |
 | [REQ-072](requirements.md#req-072) | `installer.t`: a newer version is not replaced | Unit | Linux |
 | [REQ-072](requirements.md#req-072) | `windows.t`: an older setup changes nothing | Integration | Windows |
 | [REQ-073](requirements.md#req-073) | `installer.t`: every change has to build a working installer | Unit | Linux |
@@ -266,7 +255,6 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | [REQ-077](requirements.md#req-077) | `installer.t`: an upgrade and a reinstallation are called that | Unit | Linux |
 | [REQ-077](requirements.md#req-077) | `installer.t`: an update is installed without a question | Unit | Linux |
 | [REQ-077](requirements.md#req-077) | `windows.t`: the upgrade from 1.0 and 1.1 | Integration | Windows |
-| [REQ-077](requirements.md#req-077) | Manual 3 | Manual | Windows |
 | [REQ-093](requirements.md#req-093) | `crypto.t`: a valid signature is accepted | Unit | Linux, Windows |
 | [REQ-093](requirements.md#req-093) | `crypto.t`: anything else is refused | Unit | Linux, Windows |
 | [REQ-093](requirements.md#req-093) | `crypto.t`: a failed write is told from a wrong signature | Unit | Linux, Windows |
@@ -279,7 +267,7 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | [REQ-093](requirements.md#req-093) | `updates.t`: an installation | Unit | Linux |
 | [REQ-093](requirements.md#req-093) | `windows.t`: the installed openssl signs and encrypts | Integration | Windows |
 | [REQ-093](requirements.md#req-093) | `windows.t`: a setup signed by another never starts | Integration | Windows |
-| [REQ-093](requirements.md#req-093) | Manual 5 | Manual | Windows |
+| [REQ-093](requirements.md#req-093) | Manual 3 | Manual | Windows |
 | [REQ-094](requirements.md#req-094) | `updates.t`: a usable answer | Unit | Linux |
 | [REQ-094](requirements.md#req-094) | `updates.t`: a release without its files is not offered | Unit | Linux |
 | [REQ-095](requirements.md#req-095) | `updates.t`: a release without its files is not offered | Unit | Linux |
@@ -289,7 +277,6 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | [REQ-096](requirements.md#req-096) | `updates.t`: the version and where things are | Unit | Linux |
 | [REQ-096](requirements.md#req-096) | `updates.t`: a check without internet | Unit | Linux |
 | [REQ-096](requirements.md#req-096) | `updates.t`: an installation | Unit | Linux |
-| [REQ-096](requirements.md#req-096) | Manual 5 | Manual | Windows |
 | [REQ-097](requirements.md#req-097) | `updates.t`: an unusable answer is refused | Unit | Linux |
 | [REQ-097](requirements.md#req-097) | `updates.t`: random answers never break anything | Unit | Linux |
 | [REQ-097](requirements.md#req-097) | `updates.t`: the offer | Unit | Linux |
@@ -301,7 +288,7 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | [REQ-098](requirements.md#req-098) | `support.t`: what the file holds | Unit | Linux |
 | [REQ-098](requirements.md#req-098) | `windows.t`: the installed openssl signs and encrypts | Integration | Windows |
 | [REQ-098](requirements.md#req-098) | `windows.t`: a support file is made | Integration | Windows |
-| [REQ-098](requirements.md#req-098) | Manual 6 | Manual | Windows |
+| [REQ-098](requirements.md#req-098) | Manual 2 | Manual | Windows |
 | [REQ-099](requirements.md#req-099) | `crypto.t`: the plain text is never in a file | Unit | Linux, Windows |
 | [REQ-099](requirements.md#req-099) | `crypto.t`: a file that cannot be encrypted is not written | Unit | Linux, Windows |
 | [REQ-099](requirements.md#req-099) | `support.t`: a support file that cannot be made | Unit | Linux |
@@ -311,7 +298,6 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | [REQ-102](requirements.md#req-102) | `storage.t`: only curl uses the network, to reach GitHub | Integration | Linux |
 | [REQ-102](requirements.md#req-102) | `updates.t`: what a check asks | Unit | Linux |
 | [REQ-103](requirements.md#req-103) | `support.t`: what the window says | Unit | Linux |
-| [REQ-103](requirements.md#req-103) | Manual 6 | Manual | Windows |
 | [REQ-104](requirements.md#req-104) | `installer.t`: uninstalling deletes support files | Unit | Linux |
 | [REQ-104](requirements.md#req-104) | `support.t`: support files that are a day old go | Unit | Linux |
 | [REQ-104](requirements.md#req-104) | `support.t`: what cannot be deleted does no harm | Unit | Linux |
@@ -327,11 +313,11 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | [REQ-106](requirements.md#req-106) | `updates.t`: closing the program ends curl | Unit | Linux |
 | [REQ-106](requirements.md#req-106) | `updates.t`: the program is closed during the offer, the download and the installation | Unit | Linux |
 | [REQ-106](requirements.md#req-106) | `windows.t`: a setup signed by another never starts | Integration | Windows |
-| [REQ-106](requirements.md#req-106) | Manual 5 | Manual | Windows |
+| [REQ-106](requirements.md#req-106) | Manual 3 | Manual | Windows |
 | [REQ-107](requirements.md#req-107) | `updates.t`: a minimized window comes back for a message | Unit | Linux |
 | [REQ-107](requirements.md#req-107) | `updates.t`: a download that fails | Unit | Linux |
 | [REQ-107](requirements.md#req-107) | `updates.t`: a setup that fails | Unit | Linux |
-| [REQ-107](requirements.md#req-107) | Manual 5 | Manual | Windows |
+| [REQ-107](requirements.md#req-107) | Manual 3 | Manual | Windows |
 | [REQ-108](requirements.md#req-108) | `updates.t`: an unusable answer is refused | Unit | Linux |
 | [REQ-108](requirements.md#req-108) | `updates.t`: a check without internet | Unit | Linux |
 | [REQ-108](requirements.md#req-108) | `updates.t`: a check that fails is only logged | Unit | Linux |
@@ -343,7 +329,6 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | [REQ-110](requirements.md#req-110) | `updates.t`: an installation | Unit | Linux |
 | [REQ-110](requirements.md#req-110) | `updates.t`: closing with unsaved changes can be refused | Unit | Linux |
 | [REQ-110](requirements.md#req-110) | `updates.t`: the program is closed during the offer, the download and the installation | Unit | Linux |
-| [REQ-110](requirements.md#req-110) | Manual 5 | Manual | Windows |
 | [REQ-111](requirements.md#req-111) | `main.t`: closing the window while a message is open | Integration | Linux |
 | [REQ-111](requirements.md#req-111) | `window.t`: a message keeps the program open | Unit | Linux |
 | [REQ-112](requirements.md#req-112) | `storage.t`: the shared files keep their format | Integration | Linux |

@@ -258,6 +258,49 @@ sub close_program {
     die "the program didn't close\n";
 }
 
+##
+# wait_for_browser
+#
+# Waits until a browser was started to show something.
+#
+# Args:
+#   $what (string): a part of its address
+##
+sub wait_for_browser {
+    my ($what) = @_;
+    wait_until(
+        "a browser shows $what",
+        60,
+        sub {
+            return grep {
+                $_->{name} =~ /^(?:msedge|chrome|firefox|iexplore)/i
+                  && index( $_->{line}, $what ) >= 0
+            } processes();
+        }
+    );
+    pass "a browser shows $what";
+    return;
+}
+
+##
+# folders
+#
+# Returns:
+#   (list) for each of Explorer's windows, a hash with the window, its address
+#          and the path of the selected file
+##
+sub folders {
+    my $open = Win32::OLE->new('Shell.Application')->Windows;
+    return map {
+        my $item = eval { $_->{Document}->SelectedItems->Item(0) };
+        {
+            window  => $_,
+            address => $_->{LocationURL},
+            file    => $item ? slashes( $item->{Path} ) : '',
+        }
+    } grep { defined } Win32::OLE::in($open);
+}
+
 ################################################################################
 #                                 The program                                  #
 ################################################################################
@@ -568,10 +611,14 @@ sub checked {
         eval { $code->(); close_program(); 1 } or fail("it stopped: $@");
 
         my @open = map { $_->[1] } windows();
+        push @open, map { "$_->{address} with $_->{file}" } folders();
+        push @open, map { "$_->{name}: $_->{line}" }
+          grep { !$known{ $_->{pid} } } processes();
         eval { close_program() };
         my @new = grep { !$old{$_} } logs();
         is_deeply [ grep { /error/i } map { split /\n/, log_text($_) } @new ],
           [], 'no log has an error';
+
         for my $process ( grep { !$known{ $_->{pid} } } processes() ) {
             next
               if $process->{name} !~
@@ -584,7 +631,8 @@ sub checked {
 
         # Nobody can look at this computer afterwards.
         return if Test::More->builder->is_passing;
-        diag 'Open windows: ', join '; ', grep { length } @open;
+        diag join "\n", 'Windows, folders and processes:',
+          grep { length } @open;
         for my $file ( grep { -e } $output, $setup_log, @new ) {
             my @lines = split /\n/, log_text($file);
             splice @lines, 0, -60 if @lines > 60;
@@ -651,22 +699,46 @@ subtest 'REQ-029, REQ-067: a slip opens in the browser' => checked(
         like $html, qr/O'Brien &#38; &#60;Sons&#62;, Ren&#233;e/,
           'with the names as they were entered';
         like $html, qr/REX "THE DOG"/, 'and the pet';
-        my $browser = wait_until(
-            'a program shows the slip',
-            60,
-            sub {
-                my ($shown) = grep { /temp[.]htm/i && !/perl|cmd/i } (
-                    ( map { $_->[1] } windows() ),
-                    ( map { "$_->{name} $_->{line}" } processes() )
-                );
-                return $shown;
-            }
-        );
-        like $browser, qr/edge|chrome|firefox|explore/i, 'in a browser';
+        wait_for_browser('temp.htm');
         close_program();
         ok !-e $slip, 'and is deleted when the program closes';
     }
 );
+
+subtest 'REQ-088, REQ-089: About links to the release notes' => checked(
+    sub {
+        my $log  = inside('about');
+        my $text = wait_for_line( $log, qr/^InsideApp: done/m );
+        like $text, qr/^InsideApp: About says Brian's Kennels \Q$version\E$/m,
+          'it shows the version';
+        wait_for_browser("/nathanzm/brians-kennels/releases/tag/v$version");
+    }
+);
+
+##
+# add_mail_program
+#
+# Makes Windows open emails with a script that only saves the address it gets.
+#
+# Args:
+#   $file (string): where it saves that
+##
+sub add_mail_program {
+    my ($file) = @_;
+    write_file( "$tmp/mail.pl",
+            'open my $file, ">", shift or die; print {$file} shift;'
+          . ' close $file or die;' );
+    my $command = join ' ',
+      map { '\\"' . backslashes($_) =~ s/\\/\\\\/gr . '\\"' } $^X,
+      "$tmp/mail.pl", $file, '%1';
+    my $key = 'HKEY_CURRENT_USER\Software\Classes\mailto';
+    write_file( "$tmp/mail.reg",
+            "REGEDIT4\r\n\r\n[$key]\r\n\"URL Protocol\"=\"\"\r\n"
+          . "\r\n[$key\\shell\\open\\command]\r\n\@=\"$command\"\r\n" );
+    run( 30, "$system/reg.exe", 'import', backslashes("$tmp/mail.reg") ) == 0
+      or die "no mail program can be added\n";
+    return;
+}
 
 subtest 'REQ-092, REQ-098, REQ-100, REQ-104: a support file is made' =>
   checked(
@@ -683,30 +755,27 @@ subtest 'REQ-092, REQ-098, REQ-100, REQ-104: a support file is made' =>
           ),
           0, 'a test key replaces the real one';
 
+        my $mailbox = "$tmp/mail.txt";
+        add_mail_program($mailbox);
         my $log = inside('support');
         wait_for_line( $log, qr/^InsideApp: presses Email Support/m );
         my $folder = wait_until(
             'Explorer shows the file',
             60,
             sub {
-                my ($file) = bsd_glob("$app/support/*.cms") or return;
-                for my $window (
-                    grep { defined } Win32::OLE::in(
-                        Win32::OLE->new('Shell.Application')->Windows
-                    )
-                  )
-                {
-                    my $item =
-                      eval { $window->{Document}->SelectedItems->Item(0) }
-                      or next;
-                    return $window
-                      if lc slashes( $item->{Path} ) eq lc $file;
-                }
-                return;
+                my ($file)  = bsd_glob("$app/support/*.cms") or return;
+                my ($shown) = grep { lc $_->{file} eq lc $file } folders();
+                return $shown;
             }
         );
         pass 'Explorer shows it selected in its folder';
-        $folder->Quit;
+        $folder->{window}->Quit;
+        my $mail =
+          wait_until( 'an email opens', 60, sub { read_file($mailbox) } );
+        $mail =~ s/%([0-9A-F]{2})/chr hex $1/gie;
+        like $mail, qr{^mailto:support\@nathanzmorse[.]com[?]subject=Brian's[ ]
+          Kennels[ ]\Q$version\E:[ ]help&body=Please[ ]drag}x,
+          'and an email with the address, a subject and a text';
 
         my ($file) = bsd_glob("$app/support/*.cms");
         is run(
