@@ -534,6 +534,7 @@ sub start_logging {
         open my $log_fh, '>>', $logfile
           or die "Unable to open $logfile for writing: $!\n"
           . "Please check if this file is being used by another program.\n";
+        $log_fh->autoflush(1);    # a support file needs the latest lines
         *STDOUT = $log_fh;
         *STDERR = $log_fh;
         print "Logging started.\n";

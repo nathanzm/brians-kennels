@@ -281,4 +281,20 @@ subtest 'REQ-049, REQ-051: logs' => sub {
     like $errors[4], qr/for writing/,    'and an unwritable log';
 };
 
+subtest 'REQ-092: the log is written as the program runs' => sub {
+    open my $out, '>&', \*STDOUT or die $!;
+    open my $err, '>&', \*STDERR or die $!;
+    unlink glob "$ROOT/log/*";
+    my $error = caught( \&functions::start_logging );
+    print STDOUT "a printed line\n";
+    print STDERR "a warning\n";
+    my ($file) = glob "$ROOT/log/*";
+    my $text = $file ? slurp($file) : '';    # before anything flushes
+    *STDOUT = $out;
+    *STDERR = $err;
+    is $error, '', 'a log is started';
+    like $text, qr/a printed line/, 'what is printed is in it at once';
+    like $text, qr/a warning/,      'and so is a warning';
+};
+
 done_testing;

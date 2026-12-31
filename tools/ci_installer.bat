@@ -1,7 +1,8 @@
 @echo off
 rem For GitHub's Windows runners: installs Inno Setup 7, builds the installer
-rem with build_installer.bat, and checks that it installs, starts the program
-rem and uninstalls. It changes installed programs, so it only runs there.
+rem with build_installer.bat, and checks that it installs, starts the program,
+rem updates it while it runs and uninstalls. It changes installed programs, so it
+rem only runs there.
 setlocal
 if not "%GITHUB_ACTIONS%" == "true" (echo This runs on GitHub only. Use build_installer.bat instead. & exit /b 1)
 set INNO_URL=https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe
@@ -11,7 +12,7 @@ set SILENT=/VERYSILENT /SUPPRESSMSGBOXES /NORESTART
 set APP=%ProgramFiles(x86)%\Brian's Kennels
 cd /d "%~dp0.." || exit /b 1
 for /f "tokens=3" %%v in ('%SYS%\findstr.exe /b /c:"#define MyAppVersion" tools\brians_kennels_installation_script.iss') do set VERSION=%%~v
-set SETUP=tools\Brians-Kennels-Setup-%VERSION%.exe
+set SETUP=%CD%\tools\Brians-Kennels-Setup-%VERSION%.exe
 
 echo Installing Inno Setup
 %SYS%\curl.exe -fsSLo "%TEMP%\inno.exe" %INNO_URL% || exit /b 1
@@ -20,34 +21,67 @@ start "" /wait "%TEMP%\inno.exe" %SILENT% /ALLUSERS || (echo Inno Setup didn't i
 
 call tools\build_installer.bat || exit /b 1
 
+rem The part of the program that needs openssl, with the Perl that was built.
+echo Testing signatures and encryption
+setlocal
+set PATH=%CD%\strawberry-perl\perl\site\bin;%CD%\strawberry-perl\perl\bin;%CD%\strawberry-perl\c\bin;%SYS%
+strawberry-perl\perl\bin\perl.exe -Isrc t\crypto.t || (echo The test failed. & exit /b 1)
+endlocal
+
 echo Installing the program over 1.0's files
 mkdir "%APP%\media" "%APP%\tools" || exit /b 1
 for %%f in (functions.pm gui.pm main.pl license.txt tools\MDBPlus.exe) do echo old>"%APP%\%%f"
-start "" /wait "%SETUP%" %SILENT% "/LOG=%TEMP%\setup.log" || (type "%TEMP%\setup.log" & echo The installer failed. & exit /b 1)
+start "" /wait "%SETUP%" %SILENT% "/LOG=%TEMP%\setup.log" || (echo The installer failed. & goto fail)
 
-pushd "%APP%" || (echo The installer installed nothing. & exit /b 1)
+pushd "%APP%" || (echo The installer installed nothing. & goto fail)
 
-rem While it runs, the program has a marker file, which it removes at the end.
-echo Starting the program
-call "Brian's Kennels.bat"
-for /l %%i in (1,1,60) do if not exist gdrive\*.instance %SYS%\ping.exe -n 2 127.0.0.1 >nul
-%SYS%\ping.exe -n 11 127.0.0.1 >nul
+rem A silent installation opens the program by itself.
+echo Waiting for the program
+set FIRST=
+call :wait_for_program || (echo The program didn't start. & goto fail)
+set FIRST=%LOG%
+
+rem The switches that the program starts an update with.
+echo Updating the program while it runs
+start "" /wait "%SETUP%" /SILENT /NOCANCEL /NORESTART "/LOG=%TEMP%\update.log"
+if not "%ERRORLEVEL%" == "0" (echo The update failed. & goto fail)
+%SYS%\findstr.exe /c:"Removing instance file" "%FIRST%" >nul || (echo The update didn't close the program. & goto fail)
+call :wait_for_program || (echo The program didn't open again. & goto fail)
+
+echo Closing the program
 %SYS%\taskkill.exe /im wperl.exe
 for /l %%i in (1,1,30) do if exist gdrive\*.instance %SYS%\ping.exe -n 2 127.0.0.1 >nul
-for %%f in (log\*.txt) do type %%f >>"%TEMP%\program.log"
-type "%TEMP%\program.log"
-if exist gdrive\*.instance (echo The program didn't close. & exit /b 1)
-%SYS%\findstr.exe /c:"Monitoring database." "%TEMP%\program.log" >nul || (echo The program didn't start. & exit /b 1)
-%SYS%\findstr.exe /i /c:"error" "%TEMP%\program.log" >nul && (echo The program reported an error. & exit /b 1)
+if exist gdrive\*.instance (echo The program didn't close. & goto fail)
+%SYS%\findstr.exe /i /c:"error" log\*.txt >nul && (echo The program reported an error. & goto fail)
 popd
 
 echo Uninstalling
 start "" /wait "%APP%\unins000.exe" %SILENT%
 for /l %%i in (1,1,60) do if exist "%APP%\unins000.exe" %SYS%\ping.exe -n 2 127.0.0.1 >nul
-dir /b "%APP%" | %SYS%\findstr.exe /v /x "backup gdrive log" && (echo These program files are still there. & exit /b 1)
-if not exist "%APP%\gdrive\database.csv" (echo The records are gone. & exit /b 1)
-if not exist "%APP%\gdrive\config" (echo The admin password is gone. & exit /b 1)
+dir /b "%APP%" | %SYS%\findstr.exe /v /x "backup gdrive log" && (echo These program files are still there. & goto fail)
+if not exist "%APP%\gdrive\database.csv" (echo The records are gone. & goto fail)
+if not exist "%APP%\gdrive\config" (echo The admin password is gone. & goto fail)
 
 >>"%GITHUB_OUTPUT%" echo version=%VERSION%
 echo The installer works.
 exit /b 0
+
+rem Waits up to a minute until a run other than FIRST has logged that it's ready,
+rem and sets LOG to that run's log. The window appears just after that line.
+:wait_for_program
+set LOG=
+for /l %%i in (1,1,60) do (
+    for %%f in (log\*.txt) do if not "%%f" == "%FIRST%" %SYS%\findstr.exe /c:"Monitoring database." %%f >nul && set LOG=%%f
+    if not defined LOG %SYS%\ping.exe -n 2 127.0.0.1 >nul
+)
+if not defined LOG exit /b 1
+%SYS%\ping.exe -n 6 127.0.0.1 >nul
+exit /b 0
+
+rem Nobody can look at this computer afterwards, so this prints the logs. The
+rem program is closed first, so that its log shows how it ends.
+:fail
+%SYS%\taskkill.exe /im wperl.exe >nul 2>&1
+%SYS%\ping.exe -n 11 127.0.0.1 >nul
+for %%f in ("%TEMP%\setup.log" "%TEMP%\update.log" "%APP%\log\*.txt") do if exist "%%~f" (echo ---- %%~f & type "%%~f")
+exit /b 1

@@ -66,9 +66,18 @@ subtest 'REQ-068: everything the app needs is installed, and nothing else' =>
         sort '{#MyAppExeName}', 'gdrive\config',
         'gdrive\database.csv',  'gdrive\template.htm',
         'media\*',              'src\*',
-        "$perl\\*",             "$perl\\c\\bin\\*.dll"
+        "$perl\\*",             "$perl\\c\\bin\\*.dll",
+        "$perl\\c\\bin\\openssl.exe"
       ],
-      'the app, its data files and the Perl the launcher uses';
+      'the app, its data files, the Perl the launcher uses and openssl';
+    ok(
+        (
+            grep {
+/\\c\\bin\\openssl[.]exe"; DestDir: "\{app\}\\\Q$perl\E\\c\\bin";/
+            } @script
+        ),
+        'openssl is next to the DLLs it uses'
+    );
     ok(
         (
             grep { /start wperl "%~dp0src\\main\.pl"/ }
@@ -128,6 +137,35 @@ qr/SamePackedVersion\(NewVersion, InstalledVersion\) then.*?Action := 'Reinstall
       'the page before anything changes says it, and so do those after it';
 };
 
+subtest 'REQ-077, REQ-086: an update is installed without a question' => sub {
+    my $script  = join '', @script;
+    my ($check) = $script =~ /^function InitializeSetup: Boolean;(.*?^end;)/ms;
+    my @boxes   = $check =~ /(\w*MsgBox\w*)\(/g;
+    is_deeply \@boxes, ['SuppressibleMsgBox'], 'the setup has one message';
+    like $check,
+      qr/NewVersion, InstalledVersion\) < 0 then\s+begin\s+SuppressibleMsgBox/,
+      'which only an older setup shows';
+    unlike $script, qr/(?<!Suppressible)MsgBox\(|Create\w+Page\(/,
+      'and nothing else asks';
+};
+
+subtest 'REQ-086: the setup can replace the running program' => sub {
+    ok !( grep { /^\s*CloseApplications\s*=\s*(?:no|false|0)\s*$/i } @script ),
+      'it closes the program first';
+};
+
+subtest 'REQ-087: the program opens again after an update' => sub {
+    my @run =
+      map { /^Filename: "\{app\}\\\{#MyAppExeName\}";.*Flags: (.*?)\s*$/ }
+      @script;
+    my @silent = grep { /\bskipifnotsilent\b/ } @run;
+    is scalar(@silent), 1, 'a silent installation starts it';
+    like "@silent", qr/\brunasoriginaluser\b/,
+      'as the user, not as the administrator';
+    is scalar( grep { /\bskipifsilent\b/ } @run ), 1,
+      'and a normal installation still offers to';
+};
+
 subtest 'the list of installed programs shows the icon' => sub {
     my ($icon) =
       map { /^UninstallDisplayIcon=\{app\}\\media\\(\S+)$/ } @script;
@@ -172,8 +210,8 @@ subtest 'REQ-073: every change has to build a working installer' => sub {
     my $at    = -1;
     for my $step (
         'call tools\build_installer.bat || exit /b 1',
+        't\crypto.t',
         'start "" /wait "%SETUP%"',
-        q{call "Brian's Kennels.bat"},
         'taskkill',
         'start "" /wait "%APP%\unins000.exe"',
         'The installer works'
@@ -183,6 +221,32 @@ subtest 'REQ-073: every change has to build a working installer' => sub {
         cmp_ok $next, '>', $at, $step;
         $at = $next;
     }
+  };
+
+subtest 'REQ-086, REQ-087, REQ-110: CI updates the running program' => sub {
+    my $check = join '', lines('tools/ci_installer.bat');
+    unlike $check, qr/^\s*(?:call|start)\b[^\n]*(?:Kennels[.]bat|wperl|main[.]pl)/m,
+      'only the setup starts the program';
+    my $start =
+      quotemeta 'start "" /wait "%SETUP%" /SILENT /NOCANCEL /NORESTART';
+    my $update = qr{^$start(?: "?/LOG=[^"|&\n]*"?)?[ \t]*(?=\|\||&|$)}m;
+    like $check, $update, 'the update has the switches the program uses';
+
+    # The script as it runs: up to its first label, with every call of a
+    # subroutine replaced by what's in it.
+    my ( $main, %subs ) = split /^:(\w+)[ \t]*\n/m, $check;
+    my $flow = $main =~ s/\bcall :(\w+)/$subs{$1} \/\/ ''/ger;
+    $flow =~ s/^rem\b.*\n//mg;
+    my ( $before, $after ) = split $update, $flow, 2;
+    $before //= '';
+    $after  //= '';
+    like $before, qr/start "" \/wait "%SETUP%".*Monitoring database[.]/s,
+      'the first installation, whose program starts up before the update';
+    like $after, qr/Removing instance file.*taskkill/s,
+      'the first program has ended';
+    like $after, qr/(?:[*][.]instance|Monitoring database[.]).*taskkill/s,
+      'the new one is waited for, then closed';
+    like $after, qr/taskkill.*unins000[.]exe"/s, 'and uninstalled';
 };
 
 subtest 'REQ-074, REQ-075, REQ-076: a version tag makes a draft release' =>

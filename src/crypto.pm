@@ -1,0 +1,209 @@
+# crypto.pm: checks the signature of a downloaded setup and encrypts support
+# files, both with the openssl program.
+package crypto;
+
+use strict;
+use warnings;
+
+use Digest::SHA;                     # the hash that a signature covers
+use File::Spec;                      # the null device
+use File::Temp;                      # temporary folder that removes itself
+use FindBin;                         # finds the program's own folder
+use IO::Handle;                      # flushes output
+use MIME::Base64 'decode_base64';    # reads keys and signatures
+use POSIX ();                        # redirects what openssl inherits
+
+# The openssl program, and the folder with release_key.pub and support_key.pem.
+our $openssl = "$FindBin::Bin/../strawberry-perl/c/bin/openssl.exe";
+our $keys    = $FindBin::Bin;
+
+################################################################################
+#                                  Functions                                   #
+################################################################################
+
+##
+# signature_ok
+#
+# Checks a signature made with
+# "ssh-keygen -Y sign -f <key> -n <name> <file>" by the key in release_key.pub.
+#
+# Args:
+#   $file (string): the signed file, whose signature is in "$file.sig"
+#   $name (string): the name that it has to be signed for
+#
+# Returns:
+#   (bool) true only if the signature is valid; anything that goes wrong
+#   makes it false
+##
+sub signature_ok {
+    my ( $file, $name ) = @_;
+    return eval { verify( $file, $name ) } || 0;
+}
+
+##
+# encrypt
+#
+# Writes data to a file that only the owner of the private key of
+# support_key.pem can open: CMS in DER, with AES-256-GCM and RSA-OAEP. The data
+# goes to openssl through a pipe, so it's never on disk unencrypted.
+#
+# Args:
+#   $data (string): the bytes to encrypt
+#   $file (string): the file to write
+#
+# Dies:
+#   If the file can't be written; no file is left then.
+##
+sub encrypt {
+    my ( $data, $file ) = @_;
+
+    # openssl may end before it has read everything.
+    local $SIG{PIPE} = 'IGNORE';
+
+    my @command = (
+        $openssl,
+        qw(cms -encrypt -binary -aes-256-gcm -outform DER -out),
+        $file, '-recip', "$keys/support_key.pem",
+        qw(-keyopt rsa_padding_mode:oaep)
+    );
+    my $done = run_quietly(
+        sub {
+            open my $pipe, '|-', @command or return 0;
+            binmode $pipe;
+            my $sent = print {$pipe} $data;
+
+            # openssl also reports success when the end of a small file doesn't
+            # fit on the disk, so the file is read back.
+            return
+                 close($pipe)
+              && $sent
+              && system( $openssl, qw(cms -cmsout -noout -inform DER -in),
+                $file ) == 0;
+        }
+    );
+    if ( !$done ) {
+        unlink $file;
+        die "openssl couldn't encrypt the data into $file\n";
+    }
+    return;
+}
+
+##
+# verify
+#
+# Does the work of signature_ok, and may die instead of returning false.
+#
+# Args:
+#   $file (string): the signed file
+#   $name (string): the name that it has to be signed for
+#
+# Returns:
+#   (bool) true if the signature is valid
+##
+sub verify {
+    my ( $file, $name ) = @_;
+
+    # An ssh-ed25519 public key is its type and its 32 bytes.
+    my ($public) = read_bytes("$keys/release_key.pub") =~
+      m{\Assh-ed25519[ ]+([A-Za-z0-9+/=]+)}
+      or die "not an ssh-ed25519 key\n";
+    my $prefix = pack 'N/a N', 'ssh-ed25519', 32;
+    my ($key) = decode_base64($public) =~ /\A\Q$prefix\E(.{32})\z/s
+      or die "not an ssh-ed25519 key\n";
+
+    # A signature file ends with the signature's type and its 64 bytes. Only
+    # those bytes are used from it, so nothing else in it has to be trusted.
+    my ($body) = read_bytes("$file.sig") =~ m{
+        \A-----BEGIN[ ]SSH[ ]SIGNATURE-----
+        ([A-Za-z0-9+/=\s]+)
+        -----END[ ]SSH[ ]SIGNATURE-----\s*\z
+    }x or die "not an SSH signature\n";
+    $prefix = pack 'N/a N', 'ssh-ed25519', 64;
+    my ($signature) = decode_base64($body) =~ /\Q$prefix\E(.{64})\z/s
+      or die "not an ssh-ed25519 signature\n";
+
+    # What ssh-keygen signs, and the public key as openssl reads it.
+    my $hash = Digest::SHA->new(512)->addfile( $file, 'b' )->digest;
+    my %part = (
+        key       => pack( 'H*', '302a300506032b6570032100' ) . $key,
+        message   => 'SSHSIG' . pack( '(N/a)4', $name, '', 'sha512', $hash ),
+        signature => $signature,
+    );
+    my $folder = File::Temp->newdir;
+    write_bytes( "$folder/$_", $part{$_} ) for keys %part;
+
+    my @command = (
+        $openssl,   qw(pkeyutl -verify -pubin -keyform DER -rawin),
+        '-inkey',   "$folder/key", '-in', "$folder/message",
+        '-sigfile', "$folder/signature"
+    );
+    return run_quietly( sub { return system(@command) == 0 } );
+}
+
+##
+# run_quietly
+#
+# Runs code that starts openssl, with the environment and the standard files
+# that openssl should get. It inherits descriptors 0 to 2, which needn't be
+# Perl's STDIN, STDOUT and STDERR, and may be closed under wperl. They point at
+# the null device meanwhile, so nothing openssl says is seen.
+#
+# Args:
+#   $code (code ref): starts openssl and returns true if it succeeded
+#
+# Returns:
+#   (bool) what the code returned; false if there's no openssl
+##
+sub run_quietly {
+    my ($code) = @_;
+
+    # Without this, Perl on Windows looks for a missing program with the shell.
+    -f $openssl or return 0;
+
+    # Other Windows programs set it to files that don't fit this openssl.
+    local $ENV{OPENSSL_CONF} = File::Spec->devnull;
+    no warnings 'exec';    # a program that can't start is only a failure
+
+    STDOUT->flush;
+    STDERR->flush;
+    my $null  = POSIX::open( File::Spec->devnull, POSIX::O_RDWR() );
+    my @saved = map { POSIX::dup($_) } 0 .. 2;
+    POSIX::dup2( $null, $_ ) for 0 .. 2;
+    my $result = $code->();
+    POSIX::dup2( $saved[$_] // $null, $_ ) for 0 .. 2;
+    POSIX::close($_) for grep { defined } @saved, $null;
+    return $result;
+}
+
+##
+# read_bytes
+#
+# Args:
+#   $path (string): the file
+#
+# Returns:
+#   (string) its content
+##
+sub read_bytes {
+    my ($path) = @_;
+    open my $fh, '<:raw', $path or die "$path: $!\n";
+    local $/ = undef;
+    return <$fh> // '';
+}
+
+##
+# write_bytes
+#
+# Args:
+#   $path (string): the file
+#   $bytes (string): its content
+##
+sub write_bytes {
+    my ( $path, $bytes ) = @_;
+    open my $fh, '>:raw', $path or die "$path: $!\n";
+    print {$fh} $bytes          or die "$path: $!\n";
+    close $fh                   or die "$path: $!\n";
+    return;
+}
+
+1;
