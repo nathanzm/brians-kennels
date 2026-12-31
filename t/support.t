@@ -797,19 +797,13 @@ subtest 'REQ-092: an empty or missing log folder' => sub {
     $folder = fresh();
     remove_tree("$ROOT/log");
     ($message) = email();
+    is $message, undef, 'missing: no message';
     @made = there($folder);
-    if ($message) {
-        is $message->{title}, 'Support File Failed', 'missing: it says so';
-        is scalar @made,      0, 'missing: and leaves no file';
-        is scalar @runs,      0, 'missing: and opens nothing';
-    }
-    else {
-        is scalar @made, 1, 'missing: a file is made';
-        $got = @made ? unpack_file("$folder/$made[0]") : undef;
-        is_deeply [ sort keys %{ $got // {} } ], ['database.csv'],
-          'missing: with the database';
-        is scalar @runs, 2, 'missing: and sent as usual';
-    }
+    is scalar @made, 1, 'missing: a file is made';
+    $got = @made ? unpack_file("$folder/$made[0]") : undef;
+    is_deeply [ sort keys %{ $got // {} } ], ['database.csv'],
+      'missing: with the database';
+    is scalar @runs, 2, 'missing: and sent as usual';
 };
 
 ##

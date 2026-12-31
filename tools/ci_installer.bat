@@ -41,6 +41,20 @@ echo Waiting for the program
 call :wait_for_program || (echo The program didn't start. & goto fail)
 set FIRST=%LOG%
 
+rem Any exit code will do, so that GitHub being down doesn't fail the build.
+echo Waiting for its check for an update
+for /l %%i in (1,1,60) do %SYS%\findstr.exe /c:"curl ended with code" "%FIRST%" >nul || %SYS%\ping.exe -n 2 127.0.0.1 >nul
+%SYS%\findstr.exe /c:"curl ended with code" "%FIRST%" >nul || (echo The program didn't check for an update. & goto fail)
+%SYS%\findstr.exe /c:"can't be started" "%FIRST%" >nul && (echo The program couldn't start curl. & goto fail)
+
+rem Now with everything as it was installed.
+echo Testing signatures and encryption again
+setlocal
+set PATH=%APP%\strawberry-perl\perl\site\bin;%APP%\strawberry-perl\perl\bin;%APP%\strawberry-perl\c\bin;%SYS%
+set TEST_OPENSSL=%APP%\strawberry-perl\c\bin\openssl.exe
+"%APP%\strawberry-perl\perl\bin\perl.exe" -I"%APP%\src" "%REPO%\t\crypto.t" || (echo The test failed. & goto fail)
+endlocal
+
 rem The switches that the program starts an update with.
 echo Updating the program while it runs
 start "" /wait "%SETUP%" /SILENT /NOCANCEL /NORESTART "/LOG=%TEMP%\update.log"

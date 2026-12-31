@@ -49,17 +49,19 @@ cover -report text
 ## Release
 1. Set the version in `MyAppVersion` in `tools/brians_kennels_installation_script.iss` and in `VERSION` in `src/updates.pm`, write `src/release_notes.txt` with the known issues, and merge it. The program shows these notes, so they can't change after the tag.
 2. Tag that commit on `main` with `v<version>` and push the tag. `release.yml` builds the installer and makes a draft release with it. It refuses a tag that isn't merged or doesn't match `MyAppVersion`.
-3. Do the manual checks in the [test plan](docs/test-plan.md) with the draft's installer.
+3. Do the manual checks in the [test plan](docs/test-plan.md) with the draft's installer, except Manual 5, which needs a published release.
 4. Sign the setup that you tested, under its own file name, and add the `.sig` file to the draft:
 
    ```sh
    f=Brians-Kennels-Setup-<version>.exe
    ssh-keygen -Y sign -f <release key> -n "$f" "$f"
-   ssh-keygen -Y check-novalidate -n "$f" -s "$f.sig" < "$f"
+   perl -Isrc -Mcrypto -e '$crypto::openssl = "/usr/bin/openssl"; $crypto::keys = "src";
+       print crypto::signature_ok( ( $ARGV[0] ) x 2 ) ? "ok\n" : "WRONG\n"' "$f"
    ```
 
-   The key belongs to `src/release_key.pub` and is never on GitHub. Without the signature, every installed program warns its user, and a published release can't be changed.
+   The last command, run from the repo's folder, checks the signature the way the program does. Only go on if it says `ok`. The key belongs to `src/release_key.pub` and is never on GitHub. With a missing or wrong signature, every installed program warns its user, and a published release can't be changed.
 5. Add the release notes and publish the draft. Installed programs offer the release that's marked as latest. To hold one back, publish it as a pre-release.
+6. Do Manual 5 of the test plan right away. If the update doesn't work, mark the previous release as latest again.
 
 `tools\build_installer.bat` builds the same `tools/Brians-Kennels-Setup-<version>.exe` on your own computer. It needs 64-bit Windows 10 or later, a folder whose path has no spaces, and the 64-bit [Inno Setup 7](https://jrsoftware.org/isinfo.php). It downloads Strawberry Perl, its project's patched Tk and the CPAN modules in `packages-cpan-windows.txt` and `packages-cpan.txt`, checks each against its SHA-256, replaces the `strawberry-perl` folder of an earlier build, compiles the modules, checks that the program loads, and runs Inno Setup. Never commit the result.
 

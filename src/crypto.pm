@@ -36,7 +36,8 @@ our $keys    = $FindBin::Bin;
 #	The signature is next to the signed file, with .sig at the end.
 #
 # Postcondition:
-#	None.
+#	If the signature can't be checked, the reason is logged. A signature
+#	that's only wrong isn't.
 #
 # Inputs:
 #	String path of the signed file.
@@ -48,7 +49,9 @@ our $keys    = $FindBin::Bin;
 #
 sub signature_ok {
     my ( $file, $name ) = @_;
-    return eval { verify( $file, $name ) } || 0;
+    my $valid = eval { verify( $file, $name ) };
+    print "The signature can't be checked: $@" if !defined $valid;
+    return $valid;
 }    # end signature_ok
 
 # encrypt
@@ -121,7 +124,7 @@ sub encrypt {
 #
 # Postcondition:
 #	Nothing is left of the temporary files. Dies if a file can't be read
-#	or isn't what it should be.
+#	or written or isn't what it should be, or if there's no openssl.
 #
 # Inputs:
 #	String path of the signed file.
@@ -185,20 +188,21 @@ sub verify {
 #	None.
 #
 # Postcondition:
-#	The descriptors and the environment are as they were.
+#	The descriptors and the environment are as they were. Dies if there's
+#	no openssl.
 #
 # Inputs:
 #	Reference to code that starts openssl and returns true if it
 #	succeeded.
 #
 # Outputs:
-#	Returns what the code returned, or false if there's no openssl.
+#	Returns what the code returned.
 #
 sub run_quietly {
     my ($code) = @_;
 
     # Without this, Perl on Windows looks for a missing program with the shell.
-    -f $openssl or return 0;
+    -f $openssl or die "$openssl is missing\n";
 
     # Other Windows programs set it to files that don't fit this openssl.
     local $ENV{OPENSSL_CONF} = File::Spec->devnull;
@@ -223,20 +227,24 @@ sub run_quietly {
     return $result;
 }    # end run_quietly
 
-# Helper function used for reading keys, signatures and downloads. Returns a
-# file's bytes, and dies if it can't be opened.
+# Helper function used wherever a whole file is read. Returns its bytes, and
+# dies if it can't be opened or read.
 sub read_bytes {
     my ($path) = @_;
     open my $fh, '<:raw', $path or die "$path: $!\n";
     local $/ = undef;
-    return <$fh> // '';
+    my $bytes = <$fh>;
+
+    # A failed read only shows when the file is closed.
+    close $fh or die "$path: $!\n";
+    return $bytes;
 }
 
-# Helper function used for the files that openssl reads. Failures aren't
-# checked: openssl refuses a missing or short file.
+# Helper function used for the files that openssl reads. Dies if one can't be
+# opened. A failed write isn't checked: openssl refuses a short file.
 sub write_bytes {
     my ( $path, $bytes ) = @_;
-    open my $fh, '>:raw', $path;
+    open my $fh, '>:raw', $path or die "$path: $!\n";
     print {$fh} $bytes;
     close $fh;
     return;

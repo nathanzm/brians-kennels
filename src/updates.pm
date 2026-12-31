@@ -37,6 +37,9 @@ use constant CHECK_MILLISECONDS => 3_600_000;
 use constant OFFER_MILLISECONDS => 2000;
 use constant ENDED_MILLISECONDS => 500;
 
+# How long after a key press nothing is offered, because Enter would accept it.
+use constant KEY_SECONDS => 3;
+
 # # # # # # # # #
 #   Variables   #
 # # # # # # # # #
@@ -47,7 +50,8 @@ our $folder = File::Spec->tmpdir . '/brians-kennels-update';
 
 our $last_success;    # time of the last check with a usable answer
 
-my $busy = 0;         # 1 from the start of a check to the end of its update
+my $busy     = 0;     # 1 from the start of a check to the end of its update
+my $last_key = 0;     # time of the last key press
 my $curl_pid;         # process ID of curl while it runs
 
 # # # # # # # # #
@@ -57,8 +61,7 @@ my $curl_pid;         # process ID of curl while it runs
 # check
 #
 # Description:
-#	Starts looking for an update in the background, now and every hour,
-#	and deletes old support files.
+#	Looks for an update now and every hour, and deletes old support files.
 #
 # Caveats:
 #	Looking for an update is skipped while an earlier check or its
@@ -68,7 +71,7 @@ my $curl_pid;         # process ID of curl while it runs
 #	The main window exists.
 #
 # Postcondition:
-#	The next check is planned. finish_check runs once curl ended.
+#	The next check is planned, and key presses are noted.
 #
 # Inputs:
 #	None.
@@ -78,8 +81,32 @@ my $curl_pid;         # process ID of curl while it runs
 #
 sub check {
     $gui::mw->after( CHECK_MILLISECONDS, \&check );
+
+    # Keys that already do something in every widget, such as Tab, are missed.
+    $gui::mw->bind( 'all', '<KeyPress>', sub { $last_key = time } );
     support::delete_old_files();
-    return if $busy;
+    ask_github() if !$busy;
+    return;
+}    # end check
+
+# ask_github
+#
+# Description:
+#	Asks GitHub for the latest release in the background.
+#
+# Precondition:
+#	No other check or update is going on.
+#
+# Postcondition:
+#	finish_check runs once curl ended.
+#
+# Inputs:
+#	None.
+#
+# Outputs:
+#	None.
+#
+sub ask_github {
     $busy = 1;
     print "Checking for an update.\n";
     empty_folder();
@@ -90,7 +117,7 @@ sub check {
         qw(--max-time 30 --max-filesize 1000000)
     );
     return;
-}    # end check
+}    # end ask_github
 
 # finish_check
 #
@@ -154,7 +181,8 @@ sub read_release {
     my ($json) = @_;
     my $answer = eval { JSON::PP->new->utf8->decode($json) };
     ref($answer) eq 'HASH'
-      && ( $answer->{tag_name} // '' ) =~ /^v([0-9]+(?:\.[0-9]+){1,2})\z/
+      && ( $answer->{tag_name} // '' ) =~
+      /^v([0-9]{1,4}(?:\.[0-9]{1,4}){1,2})\z/
       or die "not a release\n";
     my $version = $1;
 
@@ -185,6 +213,12 @@ sub setup_name {
     return "Brians-Kennels-Setup-$version.exe";
 }
 
+# Helper function used for offers. Returns true if the last answer from GitHub
+# is so old that the release may have been withdrawn.
+sub is_outdated {
+    return time - $last_success >= CHECK_MILLISECONDS / 1000;
+}
+
 # offer
 #
 # Description:
@@ -192,12 +226,17 @@ sub setup_name {
 #	soon as that doesn't disturb the user. Then it installs the update if
 #	the user agrees.
 #
+# Caveats:
+#	If that takes too long, GitHub is asked again instead.
+#
 # Precondition:
-#	The release is newer than the installed version.
+#	The release is newer than the installed version, and comes from the
+#	last answer.
 #
 # Postcondition:
-#	If the user is busy, this function is repeated later. Otherwise the
-#	next check can start, unless the update closed the program.
+#	If the user is busy or can't see the window, this function is repeated
+#	later. Otherwise the next check can start, unless the update closed
+#	the program.
 #
 # Inputs:
 #	Reference to a hash from read_release.
@@ -211,18 +250,22 @@ sub offer {
     # An open message has the grab.
     if (   $functions::currently_saving
         || $gui::mw->grabCurrent
+        || !$gui::mw->viewable
+        || time - $last_key <= KEY_SECONDS
         || functions::unsaved_entries() )
     {
         $gui::mw->after( OFFER_MILLISECONDS, sub { offer($release) } );
         return;
     }
+    return ask_github() if is_outdated();
 
     # Keep clicks and keys away from the form between two messages, too. The
-    # grab fails when the window can't be seen, and so can't be clicked.
+    # update goes on if the grab fails.
     my $focus = $gui::mw->focusLastfor;
     $gui::mw->focus;
     eval { $gui::title_frame->grab };
 
+    my $outdated;    # true if the user agreed too late
     my $version = $release->{version};
     if ( !$release->{complete} ) {
         print "Version $version lacks its setup or its signature.\n";
@@ -243,12 +286,16 @@ sub offer {
             'Later'
         );
         print "The user's answer: $answer\n";
-        download($release) if $answer eq 'Update Now';
+        if ( $answer eq 'Update Now' ) {
+            $outdated = is_outdated();
+            download($release) if !$outdated;
+        }
     }
 
     $gui::title_frame->grabRelease;
     $focus->focus;
     $busy = 0;
+    ask_github() if $outdated;
     return;
 }    # end offer
 
@@ -625,15 +672,17 @@ sub show_until {
 #
 # Caveats:
 #	Tk goes on waiting for the answer forever if the program exits while a
-#	message is open. So closing the program ends the message first.
+#	message is open. So closing the program ends the message first. On
+#	Windows, Tk also waits until the message can be seen, which it can't
+#	while the main window is minimized.
 #
 # Precondition:
 #	The message comes from the function message and wasn't shown yet.
 #
 # Postcondition:
-#	The message is destroyed. The program is closed if the user or the
-#	setup wanted to close it, unless there are unsaved changes and the
-#	user cancels.
+#	The main window isn't minimized any more, and the message is
+#	destroyed. The program is closed if the user or the setup wanted to
+#	close it, unless there are unsaved changes and the user cancels.
 #
 # Inputs:
 #	Widget of the message.
@@ -646,6 +695,7 @@ sub show {
     my $closing = 0;     # 1 once the program should close
     $gui::mw->protocol(
         'WM_DELETE_WINDOW' => sub { $closing = 1; $dialog->Exit } );
+    $gui::mw->deiconify;
     my $answer = $dialog->Show;
     $dialog->destroy;
     $gui::mw->protocol( 'WM_DELETE_WINDOW' => \&gui::close_window );

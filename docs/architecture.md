@@ -60,7 +60,7 @@ One Perl/Tk process per computer, which starts other programs only for updates, 
 - **`gui.pm` corrects two CPAN widgets while loading**, `Tk::MListbox` and `Tk::ChooseDate`, so the program works with their public releases.
 - **The installer creates the records and the password file only when they're missing**, and leaves them on uninstall unless the user wants them deleted (REQ-069, REQ-070). It starts a new uninstall list on every upgrade, because the one written by 1.0 names both files. That list doesn't know the previous version's files, so the installer deletes those first (REQ-071).
 - **The setup does the update:** the program only downloads, checks and starts it. So an update is installed the same way as by hand, and a later version may be a completely different program.
-- **`curl` and `openssl` run as separate programs:** the window never waits for them, and no Perl modules are needed. Windows has `curl`, and `openssl` comes with Perl.
+- **`curl` and `openssl` run as separate programs:** the window doesn't wait for `curl`, and only shortly for `openssl`, and no Perl modules are needed. Windows has `curl`, and `openssl` comes with Perl.
 - **Releases are signed with an SSH key instead of a code signing certificate:** it's free, and the program checks it itself. Windows still says that the publisher is unknown.
 - **The signature is made for the setup's file name**, which has the version in it, so an old setup can't be passed off as a new version. Only its last 64 bytes are read from the signature file; everything else is what the program expects.
 - **GitHub's "latest" mark decides what is offered**, so the maintainer can hold back or withdraw a release without a new version of the program.

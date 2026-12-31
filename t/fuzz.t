@@ -40,6 +40,10 @@ github();
 use_fakes();
 delete $ENV{PERL5OPT};    # the stand-ins need none of the test's modules
 
+# As after the start: an update waits while the window can't be seen.
+$gui::mw->deiconify;
+$gui::mw->update;
+
 # A support file can be made, and goes to a folder of the test.
 require support;
 $support::folder = "$FAKE/desktop";

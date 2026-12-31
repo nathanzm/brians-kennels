@@ -18,14 +18,17 @@ use File::Temp qw(tempdir);    # a folder to work in
 use FindBin;                   # finds the repo's folders
 use Test::More;                # test functions
 
-use lib "$FindBin::Bin/../src";
+# Last, so that -I can name another program's folder, such as the installed one.
+BEGIN { push @INC, "$FindBin::Bin/../src" }
 use crypto ();                 # what's tested
 
-my $data = "$FindBin::Bin/data";
-my $openssl =
-  $^O eq 'MSWin32'
-  ? "$FindBin::Bin/../strawberry-perl/c/bin/openssl.exe"
-  : '/usr/bin/openssl';
+my $data    = "$FindBin::Bin/data";
+my $openssl = $ENV{TEST_OPENSSL}
+  || (
+    $^O eq 'MSWin32'
+    ? "$FindBin::Bin/../strawberry-perl/c/bin/openssl.exe"
+    : '/usr/bin/openssl'
+  );
 my $name = 'Brians-Kennels-Setup-1.2.exe';    # what data/setup.bin.sig signs
 
 my $root = tempdir( CLEANUP => 1 );
@@ -160,19 +163,22 @@ sub signed {
 ##
 # verdict
 #
-# Checks that signature_ok answers, without dying or printing anything.
+# Checks that signature_ok answers, without dying. It prints nothing for a
+# valid signature, and at most one line, the reason, for a refused one.
 #
 # Args:
 #   $dir (string): a folder of signed()
 #   $want (boolean): the answer it has to give
 #   $case (string): the test's name
 #   $for (string, optional): the name to check the signature for
+#   $reason (regex, optional): what the one line has to say; without it, a
+#            refusal may also print nothing
 #
 # Returns:
 #   nothing
 ##
 sub verdict {
-    my ( $dir, $want, $case, $for ) = @_;
+    my ( $dir, $want, $case, $for, $reason ) = @_;
     my ( $returned, $value, $printed ) = quietly(
         sub {
             return crypto::signature_ok( "$dir/setup.bin", $for // $name );
@@ -180,7 +186,16 @@ sub verdict {
     );
     ok $returned, "$case: no error" or diag $value;
     is !!( $returned && $value ), !!$want, $case;
-    is $printed,                  '',      "$case: nothing is printed";
+    if ($want) {
+        is $printed, '', "$case: nothing is printed";
+    }
+    elsif ($reason) {
+        like $printed, qr/\A[^\n]*(?:$reason)[^\n]*\n\z/i,
+          "$case: one line says why";
+    }
+    else {
+        like $printed, qr/\A(?:[^\n]+\n)?\z/, "$case: at most one line";
+    }
     return;
 }
 
@@ -216,7 +231,8 @@ subtest 'REQ-093: anything else is refused' => sub {
 
     $dir = signed();
     unlink "$dir/setup.bin" or die "setup.bin: $!";
-    verdict( $dir, 0, 'the file is missing' );
+    verdict( $dir, 0, 'the file is missing',
+        undef, qr/setup[.]bin|no such file/i );
 
     $dir = signed();
     copy( "$data/other_key.pub", "$dir/release_key.pub" ) or die "key: $!";
@@ -241,11 +257,12 @@ subtest 'REQ-093: anything else is refused' => sub {
     for my $case ( sort keys %bad ) {
         $dir = signed();
         write_file( "$dir/setup.bin.sig", $bad{$case} );
-        verdict( $dir, 0, "the signature is $case" );
+        verdict( $dir, 0, "the signature is $case", undef, qr/signature/ );
     }
     $dir = signed();
     unlink "$dir/setup.bin.sig" or die "setup.bin.sig: $!";
-    verdict( $dir, 0, 'the signature is missing' );
+    verdict( $dir, 0, 'the signature is missing',
+        undef, qr/setup[.]bin[.]sig/ );
 
     my $key  = read_file("$data/release_key.pub");
     my %keys = (
@@ -258,20 +275,53 @@ subtest 'REQ-093: anything else is refused' => sub {
     for my $case ( sort keys %keys ) {
         $dir = signed();
         write_file( "$dir/release_key.pub", $keys{$case} );
-        verdict( $dir, 0, "the public key is $case" );
+        verdict( $dir, 0, "the public key is $case", undef, qr/key/ );
     }
     $dir = signed();
     unlink "$dir/release_key.pub" or die "release_key.pub: $!";
-    verdict( $dir, 0, 'the public key is missing' );
+    verdict( $dir, 0, 'the public key is missing',
+        undef, qr/release_key[.]pub/ );
 
     $dir             = signed();
     $crypto::openssl = "$dir/no openssl";
-    verdict( $dir, 0, 'openssl is missing' );
+    verdict( $dir, 0, 'openssl is missing', undef, qr/openssl/ );
 
     # Without an extension, Windows has no program to open it with.
     $dir             = signed();
     $crypto::openssl = write_file( "$dir/not a program", "text\n" );
     verdict( $dir, 0, "openssl isn't a program" );
+};
+
+# As on a full disk: openssl's files can't be written.
+subtest 'REQ-093: a failed write is told from a wrong signature' => sub {
+    my $dir  = signed();
+    my $none = "$root/no temporary folder";
+    my $used;
+    no warnings 'redefine';
+    local *File::Temp::newdir = sub { $used = 1; return $none };
+    my ( $returned, $value, $printed ) =
+      quietly( sub { return crypto::signature_ok( "$dir/setup.bin", $name ) } );
+  SKIP: {
+        skip 'no temporary folder is made this way', 3 if !$used;
+        ok $returned, 'no error' or diag $value;
+        ok !$value,   'refused';
+        like $printed, qr/\A[^\n]*(?:\Q$none\E|write|such file)[^\n]*\n\z/i,
+          'one line says why';
+    }
+};
+
+subtest 'REQ-093: a file that cannot be read is an error' => sub {
+    my $bytes = "a\r\nb\0\x1a\xff";
+    is crypto::read_bytes( write_file( "$root/bytes", $bytes ) ), $bytes,
+      'the bytes as they are';
+    is crypto::read_bytes( write_file( "$root/empty", '' ) ), '',
+      'of an empty file, too';
+
+    # A folder can be opened on Linux, but not read.
+    for my $path ( "$root/no file", $root ) {
+        ok !eval { crypto::read_bytes($path); 1 }, "$path: it dies";
+        like $@, qr/\Q$path\E/, "$path: and says which";
+    }
 };
 
 subtest 'REQ-093: checking a signature leaves no temporary file' => sub {

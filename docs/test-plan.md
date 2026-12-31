@@ -5,7 +5,7 @@
 - **Integration**: the tests run the real program with real Tk widgets on a virtual display, and real CSV, marker, log and backup files in a temporary folder. `main.t` starts the program as its own process. Only the answers to dialogs come from the test. GitHub, `curl` and the setup are stand-ins, so no test uses the network; `openssl` is real where a signature or a support file is checked.
 - **Fuzz**: `fuzz.t` does random user actions on made-up entries, with clicks in the middle of them, and checks the records on disk after each one. It runs with the other tests, in a few short sessions with new random seeds. A failure shows the seed that repeats it. Long runs are done locally.
 - **Installer**: `installer.t` checks the installer script's rules. On every pull request, `ci_installer.bat` builds the installer on Windows, runs `crypto.t` with the Perl that it installs, installs it, updates the running program twice (from outside, and by the program itself), and uninstalls it. The build itself stops if a download's hash is wrong or the program doesn't load.
-- **Manual**: the steps below, on 64-bit Windows, before every release.
+- **Manual**: the steps below, on 64-bit Windows, for every release.
 - Tests are written against the requirements, not the implementation. Every `REQ-` ID has at least one test.
 
 ## Manual checks per release
@@ -15,7 +15,7 @@ Use made-up entries, never real customer data.
 - [ ] **Manual 2, print:** add an entry and print it. The slip opens in the browser with the entry's values.
 - [ ] **Manual 3, upgrade:** install the previous release, add an entry and change the password. Install the new release over it. The setup says that it upgrades, and from which version to which. The entry and the password still work, and `strawberry-perl` is the only Perl folder left.
 - [ ] **Manual 4, uninstall:** uninstall and answer No when asked about deleting the customer data. `gdrive\database.csv` and `gdrive\config` are still there. Install again: the entry is back. Uninstall again and answer Yes to both questions about the data: the `Brian's Kennels` folder is gone.
-- [ ] **Manual 5, update:** with a standard Windows account, start a version that's older than the release marked as latest. It offers the update. Choose Update Now, and No when Windows asks: the program stays open and says that the update wasn't installed. Start it again and choose Yes: it closes and opens again by itself as the new version, with the entry and the password.
+- [ ] **Manual 5, update, right after publishing:** install the release, and make the installed program think that it's older: change `VERSION` in its `src\updates.pm` to an earlier version. Start it with a standard Windows account. It offers the update. Choose Update Now, and No when Windows asks: the program stays open and says that the update wasn't installed. Start it again and choose Yes: it closes and opens again by itself, and Help > About shows the new version. The entry and the password still work. Do it once more with the window minimized during the download.
 - [ ] **Manual 6, support:** Help > About shows the version and the notes. Help > Contact Support, then Email Support: the file is on the desktop and shown in its folder, and a new email opens with the address, subject and text. This opens the file with the maintainer's private key, and the zip has the records and the logs:
 
       openssl cms -decrypt -binary -inform DER -in <file> -inkey brians_kennels_support.key -out support.zip
@@ -110,6 +110,7 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | [REQ-044](requirements.md#req-044) | `instances.t`: one instance per computer | Integration |
 | [REQ-044](requirements.md#req-044) | `instances.t`: a second start shows the running window | Integration |
 | [REQ-044](requirements.md#req-044) | `main.t`: a second start on the same computer | Integration |
+| [REQ-078](requirements.md#req-078) | `installer.t`: CI sees that the installed one can check | Unit |
 | [REQ-078](requirements.md#req-078) | `main.t`: the program looks for an update when it starts | Integration |
 | [REQ-079](requirements.md#req-079) | `updates.t`: a check without internet | Unit |
 | [REQ-079](requirements.md#req-079) | `updates.t`: checking does not hold anything up | Unit |
@@ -118,14 +119,20 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | [REQ-080](requirements.md#req-080) | `updates.t`: only a newer version is an update | Unit |
 | [REQ-080](requirements.md#req-080) | `updates.t`: a usable answer | Unit |
 | [REQ-080](requirements.md#req-080) | `updates.t`: what a check asks | Unit |
+| [REQ-080](requirements.md#req-080) | `updates.t`: an offer that waited an hour is not followed | Unit |
+| [REQ-080](requirements.md#req-080) | `updates.t`: an offer answered after an hour | Unit |
 | [REQ-081](requirements.md#req-081) | `fuzz.t`: updates were offered along the way | Fuzz |
 | [REQ-081](requirements.md#req-081) | `updates.t`: an update is offered at a free moment | Unit |
+| [REQ-081](requirements.md#req-081) | `updates.t`: nothing is offered in a minimized window | Unit |
+| [REQ-081](requirements.md#req-081) | `updates.t`: no offer right after a key press | Unit |
 | [REQ-082](requirements.md#req-082) | `updates.t`: the offer | Unit |
 | [REQ-082](requirements.md#req-082) | Manual 5 | Manual |
 | [REQ-083](requirements.md#req-083) | `main.t`: closing the program while an update is offered | Integration |
 | [REQ-083](requirements.md#req-083) | `updates.t`: the offer | Unit |
 | [REQ-083](requirements.md#req-083) | Manual 5 | Manual |
 | [REQ-084](requirements.md#req-084) | `updates.t`: the offer | Unit |
+| [REQ-084](requirements.md#req-084) | `updates.t`: an offer that waited an hour is not followed | Unit |
+| [REQ-084](requirements.md#req-084) | `updates.t`: an offer answered after an hour | Unit |
 | [REQ-085](requirements.md#req-085) | `updates.t`: the download can be cancelled | Unit |
 | [REQ-085](requirements.md#req-085) | `updates.t`: an installation | Unit |
 | [REQ-086](requirements.md#req-086) | `installer.t`: an update is installed without a question | Unit |
@@ -239,9 +246,12 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | [REQ-077](requirements.md#req-077) | Manual 3 | Manual |
 | [REQ-093](requirements.md#req-093) | `crypto.t`: a valid signature is accepted | Unit |
 | [REQ-093](requirements.md#req-093) | `crypto.t`: anything else is refused | Unit |
+| [REQ-093](requirements.md#req-093) | `crypto.t`: a failed write is told from a wrong signature | Unit |
+| [REQ-093](requirements.md#req-093) | `crypto.t`: a file that cannot be read is an error | Unit |
 | [REQ-093](requirements.md#req-093) | `crypto.t`: checking a signature leaves no temporary file | Unit |
 | [REQ-093](requirements.md#req-093) | `crypto.t`: openssl runs without a window | Unit |
 | [REQ-093](requirements.md#req-093) | `crypto.t`: without that function, as on Linux | Unit |
+| [REQ-093](requirements.md#req-093) | `installer.t`: CI tests what is installed | Unit |
 | [REQ-093](requirements.md#req-093) | `main.t`: an update, in the real program | Integration |
 | [REQ-093](requirements.md#req-093) | `updates.t`: a wrong signature | Unit |
 | [REQ-093](requirements.md#req-093) | `updates.t`: an installation | Unit |
@@ -250,6 +260,7 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | [REQ-094](requirements.md#req-094) | `updates.t`: a usable answer | Unit |
 | [REQ-094](requirements.md#req-094) | `updates.t`: a release without its files is not offered | Unit |
 | [REQ-095](requirements.md#req-095) | `updates.t`: a release without its files is not offered | Unit |
+| [REQ-095](requirements.md#req-095) | `updates.t`: a minimized window comes back for a message | Unit |
 | [REQ-095](requirements.md#req-095) | `updates.t`: a wrong signature | Unit |
 | [REQ-096](requirements.md#req-096) | `updates.t`: the version and where things are | Unit |
 | [REQ-096](requirements.md#req-096) | `updates.t`: a check without internet | Unit |
@@ -263,6 +274,7 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | [REQ-098](requirements.md#req-098) | `crypto.t`: a file that does not fit on the disk is not left | Unit |
 | [REQ-098](requirements.md#req-098) | `crypto.t`: openssl runs without a window | Unit |
 | [REQ-098](requirements.md#req-098) | `crypto.t`: without that function, as on Linux | Unit |
+| [REQ-098](requirements.md#req-098) | `installer.t`: CI tests what is installed | Unit |
 | [REQ-098](requirements.md#req-098) | `support.t`: what the file holds | Unit |
 | [REQ-098](requirements.md#req-098) | `ci_installer.bat`: `crypto.t` runs with the Windows Perl | Integration |
 | [REQ-098](requirements.md#req-098) | Manual 6 | Manual |
@@ -281,11 +293,14 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | [REQ-105](requirements.md#req-105) | `updates.t`: a check without internet | Unit |
 | [REQ-105](requirements.md#req-105) | `updates.t`: a setup that fails | Unit |
 | [REQ-106](requirements.md#req-106) | `main.t`: closing the program during a download ends curl | Integration |
+| [REQ-106](requirements.md#req-106) | `main.t`: an update while the window is minimized | Integration |
+| [REQ-106](requirements.md#req-106) | `updates.t`: nothing is offered in a minimized window | Unit |
 | [REQ-106](requirements.md#req-106) | `updates.t`: a download that fails | Unit |
 | [REQ-106](requirements.md#req-106) | `updates.t`: a setup that fails | Unit |
 | [REQ-106](requirements.md#req-106) | `updates.t`: closing the program ends curl | Unit |
 | [REQ-106](requirements.md#req-106) | `updates.t`: the program is closed during the offer, the download and the installation | Unit |
 | [REQ-106](requirements.md#req-106) | Manual 5 | Manual |
+| [REQ-107](requirements.md#req-107) | `updates.t`: a minimized window comes back for a message | Unit |
 | [REQ-107](requirements.md#req-107) | `updates.t`: a download that fails | Unit |
 | [REQ-107](requirements.md#req-107) | `updates.t`: a setup that fails | Unit |
 | [REQ-107](requirements.md#req-107) | Manual 5 | Manual |
@@ -293,9 +308,11 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | [REQ-108](requirements.md#req-108) | `updates.t`: a check without internet | Unit |
 | [REQ-108](requirements.md#req-108) | `updates.t`: a check that fails is only logged | Unit |
 | [REQ-109](requirements.md#req-109) | `updates.t`: checking does not hold anything up | Unit |
+| [REQ-109](requirements.md#req-109) | `updates.t`: no offer right after a key press | Unit |
 | [REQ-109](requirements.md#req-109) | `updates.t`: only the setup shows a window | Unit |
 | [REQ-110](requirements.md#req-110) | `installer.t`: CI updates the running program | Unit |
 | [REQ-110](requirements.md#req-110) | `main.t`: an update, in the real program | Integration |
+| [REQ-110](requirements.md#req-110) | `main.t`: an update while the window is minimized | Integration |
 | [REQ-110](requirements.md#req-110) | `updates.t`: an installation | Unit |
 | [REQ-110](requirements.md#req-110) | `updates.t`: closing with unsaved changes can be refused | Unit |
 | [REQ-110](requirements.md#req-110) | `updates.t`: the program is closed during the offer, the download and the installation | Unit |

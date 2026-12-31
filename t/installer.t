@@ -150,8 +150,21 @@ subtest 'REQ-077, REQ-086: an update is installed without a question' => sub {
 };
 
 subtest 'REQ-086: the setup can replace the running program' => sub {
-    ok !( grep { /^\s*CloseApplications\s*=\s*(?:no|false|0)\s*$/i } @script ),
-      'it closes the program first';
+    my @off =
+      grep { /^\s*CloseApplications\s*=\s*(?!(?:yes|force)\s*$)/i } @script;
+    is_deeply \@off, [], 'it closes the program first';
+    ok !( grep { /^\s*CloseApplicationsFilter/i } @script ),
+      'whatever files of it are open';
+    for my $path (
+        'tools/brians_kennels_installation_script.iss',
+        'tools/build_installer.bat',
+        'tools/ci_installer.bat',
+        'src/updates.pm'
+      )
+    {
+        ok !( grep { /NOCLOSEAPPLICATIONS/i } lines($path) ),
+          "$path doesn't turn that off";
+    }
 };
 
 subtest 'REQ-087: the program opens again after an update' => sub {
@@ -256,6 +269,50 @@ subtest 'REQ-086, REQ-087, REQ-110: CI updates the running program' => sub {
     like $after, qr/taskkill.*unins000[.]exe"/s, 'and uninstalled';
     like $after, qr/\Q$own\E.*unins000[.]exe"/s,
       'the program installs its own update after the direct one';
+};
+
+##
+# installed
+#
+# Returns:
+#   (string) what ci_installer.bat does from the first installation on, without
+#            comments
+##
+sub installed {
+    my ( $main, %subs ) = split /^:(\w+)[ \t]*\n/m,
+      join '', lines('tools/ci_installer.bat');
+    my $flow = $main =~ s/\bcall :(\w+)/$subs{$1} \/\/ ''/ger;
+    $flow =~ s/^rem\b.*\n//mg;
+    my ( undef, $after ) =
+      split /^start "" \/wait "%SETUP%" %SILENT%/m, $flow, 2;
+    return $after // '';
+}
+
+subtest 'REQ-078, REQ-073: CI sees that the installed one can check' => sub {
+    my ($first) = split /^start "" \/wait "%SETUP%" \/SILENT/m, installed();
+    like $first, qr/set FIRST=%LOG%/, 'after the first start';
+    like $first, qr/set FIRST=%LOG%.*curl ended with code.*goto fail/s,
+      "the check's curl has to end, with any code";
+    like $first, qr/set FIRST=%LOG%.*for \/l %%i in \(1,1,60\)/s,
+      'which is waited for up to a minute';
+    like $first, qr/findstr[^\n]*can't be started[^\n]*&&[^\n]*goto fail/,
+      'and curl has to start';
+};
+
+subtest 'REQ-093, REQ-098, REQ-073: CI tests what is installed' => sub {
+    my $after = installed();
+    my ($before_test) = $after =~ /\A(.*?t\\crypto[.]t)/s;
+    ok defined $before_test, 'the signature and encryption test runs again';
+    $before_test //= '';
+    like $after,
+      qr/^set "?TEST_OPENSSL=%APP%\\strawberry-perl\\c\\bin\\openssl[.]exe"?$/m,
+      'with the installed openssl';
+    like $before_test, qr/TEST_OPENSSL=/, 'which is set before it runs';
+    like $before_test, qr/%APP%\\strawberry-perl\\perl\\bin\b/,
+      'with the installed Perl';
+    my $run = qr/^[^\n]*-I"%APP%\\src"[^\n]*t\\crypto[.]t[^\n]*/m;
+    like $after, qr/$run\|\|[^\n]*goto fail/,
+      "and the installed program's modules, and a failure counts";
 };
 
 subtest 'REQ-074, REQ-075, REQ-076: a version tag makes a draft release' =>

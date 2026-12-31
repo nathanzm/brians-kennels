@@ -12,16 +12,18 @@ use lib $FindBin::Bin;    # the program's modules
 use functions;            # loads the window, too
 use updates;              # installs the update
 
-# The setup that CI builds has no signature.
+# The setup that CI builds has no signature. What's published on GitHub mustn't
+# matter, so the program doesn't look for updates.
 {
     no warnings 'redefine';
     *crypto::signature_ok = sub { return 1 };
+    *updates::check       = sub { };
 }
 
 # The program uses slashes in this path.
 ( my $setup = $ENV{UPDATE_SETUP} ) =~ tr{\\}{/};
 
-# By then, the window is open and its first check for an update is over.
+# By then, the window is open.
 $gui::mw->after( 10_000, sub { updates::install($setup) } );
 
 1;

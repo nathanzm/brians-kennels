@@ -199,6 +199,42 @@ PERL
 }
 
 ##
+# minimize_and_close
+#
+# Presses "Update Now", minimizes the window during the download of the setup,
+# which waits until then, and closes the program once the setup runs.
+#
+# Args:
+#   $name (string): the setup's file name
+#
+# Returns:
+#   (string) the code for inside the app
+##
+sub minimize_and_close {
+    my ($name) = @_;
+    return <<"PERL";
+\$gui::mw->repeat(200, sub { press('Update Now', \$gui::mw) });
+my (\$hidden, \$closed);
+\$gui::mw->repeat(300, sub {
+    if (!\$hidden) {
+        open my \$calls, '<', '$FAKE/curl.calls' or return;
+        my \@calls = <\$calls>;
+        return if \@calls < 3;
+        \$hidden = 1;
+        \$gui::mw->withdraw;
+        print "Minimized during the download\\n";
+        unlink '$FAKE/serve/$name.wait';
+    }
+    elsif (!\$closed && -s '$FAKE/setup.pids') {
+        \$closed = 1;
+        print 'Back in view: ', (\$gui::mw->viewable ? 'yes' : 'no'), "\\n";
+        \$gui::mw->protocol('WM_DELETE_WINDOW')->Call;
+    }
+});
+PERL
+}
+
+##
 # gone
 #
 # Args:
@@ -272,6 +308,20 @@ subtest 'REQ-086, REQ-093, REQ-110: an update, in the real program' => sub {
       'and nothing in the window can be changed meanwhile';
     my ($pid) = setup_pids();
     ok $pid && alive($pid), 'the setup goes on after the program';
+    end_setup(0);
+    ok $pid && gone($pid), 'until it is done';
+};
+
+subtest 'REQ-106, REQ-110: an update while the window is minimized' => sub {
+    my $name = new_github();
+    hold( $name, 'wait' );
+    my ( $code, $home, $log ) =
+      run_app( sub { }, minimize_and_close($name) );
+    like $log, qr/Minimized during the download/, 'it was minimized';
+    like $log, qr/Back in view: yes/,             'the window comes back';
+    is $code,                   0, 'and the setup can close the program';
+    is scalar( setup_calls() ), 1, 'the setup runs';
+    my ($pid) = setup_pids();
     end_setup(0);
     ok $pid && gone($pid), 'until it is done';
 };

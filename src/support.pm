@@ -8,7 +8,7 @@ use warnings;
 use gui;        # the window that the dialogs belong to
 use updates;    # the version, the last check and starting programs
 
-use crypto;               # encrypts the support file
+use crypto;               # reads files and encrypts the support file
 use FindBin;              # finds the program's own folder
 use IO::Compress::Zip;    # zips the support file in memory
 use POSIX 'strftime';     # formats dates and times
@@ -73,7 +73,7 @@ sub show_about {
     my $dialog = window( 'About', 'Ok' );
     add_text( $dialog, "Brian's Kennels " . updates::VERSION() );
 
-    my $notes = eval { read_file("$FindBin::Bin/release_notes.txt") };
+    my $notes = eval { crypto::read_bytes("$FindBin::Bin/release_notes.txt") };
     if ( defined $notes ) {
         my $field = $dialog->Subwidget('top')->Scrolled(
             'ROText',
@@ -269,7 +269,7 @@ sub encode {
 #	Returns the path of the new file.
 #
 sub create_file {
-    my $data = read_file("$FindBin::Bin/../gdrive/database.csv");
+    my $data = crypto::read_bytes("$FindBin::Bin/../gdrive/database.csv");
     my $zip;
     my $writer = IO::Compress::Zip->new( \$zip, Name => 'database.csv' );
     $writer->write($data);
@@ -280,7 +280,7 @@ sub create_file {
         @names = grep { -f "$logs/$_" } readdir $dir;
     }
     for my $name ( sort @names ) {
-        $data = read_file("$logs/$name");
+        $data = crypto::read_bytes("$logs/$name");
         $writer->newStream( Name => "log/$name" );
         $writer->write($data);
     }
@@ -291,19 +291,6 @@ sub create_file {
     crypto::encrypt( $zip, $file );
     return $file;
 }    # end create_file
-
-# Helper function used for the support file and the release notes. Returns a
-# file's bytes, and dies if it can't be opened or read.
-sub read_file {
-    my ($path) = @_;
-    open my $fh, '<:raw', $path or die "$path: $!\n";
-    local $/ = undef;
-    my $bytes = <$fh>;
-
-    # A failed read only shows when the file is closed.
-    close $fh or die "$path: $!\n";
-    return $bytes;
-}
 
 # delete_old_files
 #

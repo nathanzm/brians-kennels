@@ -12,19 +12,36 @@ use crypto ();
 
 BEGIN { $ENV{SystemRoot} = 'C:/Windows' }    # where curl is by default
 
-use TestApp;                                 # the app in a temporary folder
-use FakeGitHub;                              # curl, the setup and releases
-use File::Spec;                              # the temp folder
-use JSON::PP ();                             # writes GitHub's answers
-use Scalar::Util 'looks_like_number';        # checks sizes
-use Test::More;                              # test functions
 use Time::HiRes qw(sleep time);              # limits the waits
+
+# The program's clock can be moved ahead, so that nothing has to wait for an
+# hour. Before the modules load. The "time" of this file stays the real one.
+our $ahead;
+
+BEGIN {
+    $ahead = 0;
+    no warnings qw(redefine prototype);
+    *CORE::GLOBAL::time = sub () { return CORE::time() + $main::ahead };
+    my $fine = \&Time::HiRes::time;
+    *Time::HiRes::time = sub () { return $fine->() + $main::ahead };
+}
+
+use TestApp;                             # the app in a temporary folder
+use FakeGitHub;                          # curl, the setup and releases
+use File::Spec;                          # the temp folder
+use JSON::PP ();                         # writes GitHub's answers
+use Scalar::Util 'looks_like_number';    # checks sizes
+use Test::More;                          # test functions
 
 load_app( row( 0 => 'Adams', 1 => 'Ann', 2 => 'Rex' ) );
 require updates;
 my @default = ( $updates::curl, $updates::folder );
 github();
 use_fakes();
+
+# As after the start: an update waits while the window can't be seen.
+$gui::mw->deiconify;
+$gui::mw->update;
 
 # The stand-ins need none of the test's modules, but another run of this test
 # does.
@@ -332,6 +349,48 @@ sub stopped {
 }
 
 ##
+# type
+#
+# Presses a key in a field of the main window, as the user does.
+#
+# Args:
+#   $key (string): its keysym
+##
+sub type {
+    my ($key) = @_;
+    $gui::last_name_entry->focusForce;
+    $gui::mw->update;
+    $gui::last_name_entry->eventGenerate( '<KeyPress>', -keysym => $key );
+    $gui::mw->update;
+    return;
+}
+
+##
+# hiding
+#
+# A reply that notes whether the window can be seen behind the message, and
+# then minimizes it.
+#
+# Args:
+#   $seen (array ref): gets 1 if it can be seen, otherwise 0
+#   $reply (string or code ref): the button to press, or what returns it
+#
+# Returns:
+#   (code ref) the reply
+##
+sub hiding {
+    my ( $seen, $reply ) = @_;
+    return sub {
+        my ($dialog) = @_;
+        $gui::mw->idletasks;
+        push @{$seen}, $gui::mw->viewable ? 1 : 0;
+        $gui::mw->withdraw;
+        $gui::mw->update;
+        return ref $reply ? $reply->($dialog) : note_and($reply)->($dialog);
+    };
+}
+
+##
 # close_now
 #
 # A reply that closes the program, as Windows does, while the message is open.
@@ -460,7 +519,7 @@ subtest 'REQ-080, REQ-094: a usable answer' => sub {
     is $release->{version}, '1.3', 'the version';
     is $release->{size},    1234,  "the setup's size";
     ok $release->{complete}, 'both files are there';
-    for my $tag (qw(v1.10 v1.2.1 v2.0)) {
+    for my $tag (qw(v1.10 v1.2.1 v2.0 v9999.9999.9999)) {
         ($release) = read_answer( { %good, tag_name => $tag } );
         is $release->{version}, substr( $tag, 1 ), $tag;
     }
@@ -504,6 +563,9 @@ subtest 'REQ-097, REQ-108: an unusable answer is refused' => sub {
         'v1.<b>',           'v1..3',
         'v1.3/../../x',     '<script>v1.3</script>',
         "v\x{662}.\x{660}", "v2.\x{660}",
+        'v10000.0',         'v1.10000',
+        'v1.3.10000',       'v00001.3',
+        'v99999999999999999999.1',
     );
     for my $tag (@tags) {
         my ( $release, $error ) = read_answer( { %good, tag_name => $tag } );
@@ -609,7 +671,8 @@ subtest 'REQ-097: random answers never break anything' => sub {
         next if !eval { $release = updates::read_release($bytes); 1 };
         push @bad, $bytes
           if ref $release ne 'HASH'
-          || ( $release->{version} // '' ) !~ /\A[0-9]+(?:\.[0-9]+){1,2}\z/
+          || ( $release->{version} // '' ) !~
+          /\A[0-9]{1,4}(?:\.[0-9]{1,4}){1,2}\z/
           || ( $release->{complete}
             && !looks_like_number( $release->{size} ) );
     }
@@ -793,13 +856,22 @@ subtest 'REQ-081: an update is offered at a free moment' => sub {
         rest(0.5);
         is_deeply [ shown() ], ['Update Available'], 'then it comes';
     }
-    {
-        no warnings qw(once redefine);
-        local *Tk::MainWindow::grabCurrent = sub { return $gui::mw };
-        check();
-        is scalar( shown() ), 0, 'an open message: no offer';
-        answer( note_and('Later') );
-    }
+
+    # One of the program's own kind, which holds the input as when it's shown.
+    my $open = $gui::mw->Dialog(
+        -title   => 'Another Message',
+        -text    => 'Something else',
+        -buttons => ['Ok']
+    );
+    $open->Popup;
+    $gui::mw->update;
+    $open->grab;
+    check();
+    is $gui::mw->grabCurrent, $open, 'a message is open';
+    is scalar( shown() ),     0,     'an open message: no offer';
+    answer( note_and('Later') );
+    $open->grabRelease;
+    $open->destroy;
     pump( sub { @seen }, 5 );
     rest(0.5);
     is_deeply [ shown() ], ['Update Available'], 'then it comes';
@@ -841,6 +913,85 @@ subtest 'REQ-082, REQ-083, REQ-084, REQ-097: the offer' => sub {
     is scalar( grep { $_->[-1] !~ /latest$/ } curl_calls() ), 0,
       'nothing is downloaded without a yes';
     is scalar( setup_calls() ), 0, 'or installed';
+};
+
+subtest 'REQ-081, REQ-106: nothing is offered in a minimized window' => sub {
+    for my $case (
+        [ 'Update Available', 'Later' ],
+        [ 'Update Not Safe',  'Ok', assets => [] ],
+      )
+    {
+        my ( $title, $button, %change ) = @{$case};
+        forget();
+        publish( '1.3', %change );
+        $gui::mw->withdraw;
+        $gui::mw->update;
+        check();
+        rest(2);
+        is scalar( shown() ), 0, "$title: waits while it's minimized";
+        answer( note_and($button) );
+        $gui::mw->deiconify;
+        pump( sub { @seen }, 5 );
+        rest(0.5);
+        is_deeply [ shown() ], [$title], "$title: comes once it's back";
+    }
+};
+
+subtest 'REQ-095, REQ-107: a minimized window comes back for a message' => sub {
+    forget();
+    publish('1.3');
+    my @seen_window;
+    check(
+        hiding( \@seen_window, 'Update Now' ),
+        hiding( \@seen_window, progress() ),
+        hiding( \@seen_window, installing(2) ),
+        hiding( \@seen_window, 'Ok' )
+    );
+    is_deeply [ shown() ],
+      [ 'Update Available', 'Updating', 'Updating', 'Update Failed' ],
+      'all messages of a failed installation';
+    is_deeply \@seen_window, [ 1, 1, 1, 1 ],
+      'the window is back for the download, the installation and the failure';
+
+    forget();
+    publish( '1.3', tamper => 1 );
+    @seen_window = ();
+    $gui::mw->deiconify;
+    $gui::mw->update;
+    check(
+        hiding( \@seen_window, 'Update Now' ),
+        hiding( \@seen_window, progress() ),
+        hiding( \@seen_window, 'Ok' )
+    );
+    is last_title(), 'Update Not Safe', 'a wrong signature';
+    is_deeply \@seen_window, [ 1, 1, 1 ], 'the window is back for the warning';
+    $gui::mw->deiconify;
+    $gui::mw->update;
+};
+
+subtest 'REQ-081, REQ-109: no offer right after a key press' => sub {
+    forget();
+    publish('1.3');
+    clear_shown();
+    @seen = ();
+    answer( note_and('Later') );
+
+    type('q');
+    isnt $gui::current_entries{'last name'}, '', 'typing still fills the field';
+    $gui::current_entries{'last name'} = '';
+    type('Tab');
+    isnt $gui::mw->focusCurrent, $gui::last_name_entry,
+      'and Tab still moves on';
+
+    type('Shift_L');
+    my $pressed = time;
+    updates::check();
+    pump( sub { @seen }, $pressed + 2 - time );
+    is scalar( shown() ), 0,
+      'no offer yet, which Enter could accept by accident';
+    ok pump( sub { @seen }, 10 ), 'but soon after';
+    rest(0.5);
+    is_deeply [ shown() ], ['Update Available'], 'once';
 };
 
 ################################################################################
@@ -1093,6 +1244,79 @@ subtest 'REQ-105, REQ-106, REQ-107: a setup that fails' => sub {
     functions::clear_all_fields();
     check( note_and('Later') );
     is_deeply [ shown() ], ['Update Available'], 'and offers it again';
+};
+
+subtest 'REQ-080, REQ-084: an offer that waited an hour is not followed' =>
+  sub {
+    forget();
+    publish('1.3');
+    $gui::current_entries{city} = 'New';
+    check();
+    my ( $planned, $asked ) = ( scalar @hourly, scalar curl_calls() );
+    unserve();    # the release is withdrawn
+    $ahead += 3600;
+    $gui::current_entries{city} = '';
+    ok pump( sub { curl_calls() > $asked }, 5 ), 'a new check starts at once';
+    rest(1.5);
+    my @calls = curl_calls();
+    is scalar(@calls), $asked + 1, 'one check, and no download';
+    like $calls[-1][-1], qr{/releases/latest\z}, 'of the latest release';
+    is scalar( shown() ), 0,        'the old release is not offered';
+    is scalar(@hourly),   $planned, 'the hourly checks go on as before';
+
+    publish('1.3');
+    $gui::current_entries{city} = 'New';
+    check();
+    publish('1.4');    # takes its place
+    $ahead += 3600;
+    answer( note_and('Later') );
+    $gui::current_entries{city} = '';
+    pump( sub { @seen }, 10 );
+    rest(0.5);
+    is_deeply [ shown() ], ['Update Available'], 'one offer';
+    like $seen[0] && $seen[0]{text}, qr/\AVersion 1\.4 /,
+      'of what the new check found';
+
+    forget();
+    publish('1.3');
+    $gui::current_entries{city} = 'New';
+    check();
+    $ahead += 3500;
+    answer( note_and('Later') );
+    $gui::current_entries{city} = '';
+    pump( sub { @seen }, 5 );
+    rest(0.5);
+    is_deeply [ shown() ], ['Update Available'], 'not yet an hour: offered';
+    is scalar( curl_calls() ), 1, 'without another check';
+  };
+
+subtest 'REQ-080, REQ-084: an offer answered after an hour' => sub {
+    forget();
+    publish('1.3');
+    my $planned;
+    check(
+        note_and(
+            sub {
+                unserve();    # the release is withdrawn
+                $ahead += 3600;
+                $planned = @hourly;
+                return 'Update Now';
+            }
+        )
+    );
+    my @calls = curl_calls();
+    is_deeply [ shown() ], ['Update Available'], 'nothing more is shown';
+    is scalar(@calls), 2, 'a new check, and no download';
+    like $calls[-1][-1], qr{/releases/latest\z}, 'of the latest release';
+    is scalar( setup_calls() ), 0,        'nothing is installed';
+    is scalar(@hourly),         $planned, 'the hourly checks go on as before';
+
+    forget();
+    publish('1.3');
+    check( note_and( sub { $ahead += 3500; return 'Update Now' } ),
+        progress( sub { 1 }, 'Cancel' ) );
+    is_deeply [ shown() ], [ 'Update Available', 'Updating' ],
+      'not yet an hour: downloaded';
 };
 
 subtest 'REQ-106: closing the program ends curl' => sub {
