@@ -2,7 +2,7 @@
 ; SEE THE DOCUMENTATION FOR DETAILS ON CREATING INNO SETUP SCRIPT FILES!
 
 #define MyAppName "Brian's Kennels"
-#define MyAppVersion "1.0"
+#define MyAppVersion "1.1"
 #define MyAppPublisher "Nathan Morse"
 #define MyAppExeName "Brian's Kennels.bat"
 
@@ -17,12 +17,17 @@ AppPublisher={#MyAppPublisher}
 DefaultDirName={autopf}\{#MyAppName}
 DefaultGroupName={#MyAppName}
 AllowNoIcons=yes
-LicenseFile=D:\Users\natha\Google Drive\Computer Science\brians_kennels_program\license.txt
+; Start a new uninstall list. 1.0's list names the customer database, so adding
+; to it would delete the database on uninstall.
+UninstallLogMode=overwrite
+LicenseFile={#SourcePath}\..\license.txt
 ; Uncomment the following line to run in non administrative install mode (install for current user only.)
 ;PrivilegesRequired=lowest
-OutputDir=D:\Users\natha\Google Drive\Computer Science\brians_kennels_program\tools\
+OutputDir={#SourcePath}
 OutputBaseFilename=Setup Brian's Kennels
-SetupIconFile=D:\Users\natha\Google Drive\Computer Science\brians_kennels_program\media\brianskennels.ico
+SetupIconFile={#SourcePath}\..\media\brianskennels.ico
+; For Windows' list of installed programs.
+UninstallDisplayIcon={app}\media\brianskennels.ico
 Compression=lzma
 SolidCompression=yes
 WizardStyle=modern
@@ -33,9 +38,42 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
+[InstallDelete]
+; An earlier version's program files, which would otherwise stay or mix with the
+; new ones. The uninstaller only removes folders that this setup creates.
+Type: filesandordirs; Name: "{app}\strawberry-perl*"
+Type: filesandordirs; Name: "{app}\src"
+Type: filesandordirs; Name: "{app}\media"
+; 1.0 had these.
+Type: filesandordirs; Name: "{app}\functions.pm"
+Type: filesandordirs; Name: "{app}\gui.pm"
+Type: filesandordirs; Name: "{app}\main.pl"
+Type: filesandordirs; Name: "{app}\license.txt"
+Type: filesandordirs; Name: "{app}\tools"
+
+[UninstallDelete]
+; The program creates it.
+Type: files; Name: "{app}\running.lock"
+
 [Files]
-Source: "D:\Users\natha\Google Drive\Computer Science\brians_kennels_program\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
-Source: "D:\Users\natha\Google Drive\Computer Science\brians_kennels_program\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; Only the files actually needed to run the app are listed explicitly here
+; (rather than a "\*" wildcard) so the installer doesn't pull in repo
+; plumbing like .git, README.md, docs\, t\ or tools\ itself.
+; gdrive\ files are listed individually rather than as a wildcard
+; so a local gdrive\customer_database.csv or *.instance file never
+; accidentally ends up bundled into the installer.
+Source: "{#SourcePath}\..\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#SourcePath}\..\src\*"; DestDir: "{app}\src"; Flags: ignoreversion recursesubdirs createallsubdirs
+; Perl without its C compiler, which only the build needs. Perl modules use the
+; DLLs next to the compiler.
+Source: "{#SourcePath}\..\strawberry-perl\*"; DestDir: "{app}\strawberry-perl"; Excludes: "\c\*"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#SourcePath}\..\strawberry-perl\c\bin\*.dll"; DestDir: "{app}\strawberry-perl\c\bin"; Flags: ignoreversion
+Source: "{#SourcePath}\..\media\*"; DestDir: "{app}\media"; Flags: ignoreversion recursesubdirs createallsubdirs
+; The customer database and the admin password live in these two files, so
+; they're only created when missing and stay in place on uninstall.
+Source: "{#SourcePath}\..\gdrive\config"; DestDir: "{app}\gdrive"; Flags: onlyifdoesntexist uninsneveruninstall
+Source: "{#SourcePath}\..\gdrive\database.csv"; DestDir: "{app}\gdrive"; Flags: onlyifdoesntexist uninsneveruninstall
+Source: "{#SourcePath}\..\gdrive\template.htm"; DestDir: "{app}\gdrive"; Flags: ignoreversion
 ; NOTE: Don't use "Flags: ignoreversion" on any shared system files
 
 [Icons]
@@ -46,4 +84,82 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilen
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: shellexec postinstall skipifsilent
 
 [Dirs]
-Name: "{app}"; Permissions: users-full
+; After an upgrade, too, the uninstaller deletes it if nothing is left in it.
+Name: "{app}"; Permissions: users-full; Flags: uninsalwaysuninstall
+
+[Code]
+var
+  // What Setup does to an installed version, or empty when there is none.
+  Action, ReadyText, FinishedText: String;
+
+// An older version must not replace a newer one, whose records it may not be
+// able to read. Installing the same version again repairs it.
+function InitializeSetup: Boolean;
+var
+  Installed: String;
+  InstalledVersion, NewVersion: Int64;
+begin
+  Result := True;
+  if RegQueryStringValue(HKA, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{601009C6-A7C7-4537-A35A-56C1BF44600D}_is1', 'DisplayVersion', Installed)
+    and StrToVersion(Installed, InstalledVersion)
+    and StrToVersion('{#MyAppVersion}', NewVersion) then
+  begin
+    if ComparePackedVersion(NewVersion, InstalledVersion) > 0 then
+    begin
+      Action := 'Upgrade';
+      ReadyText := 'Click Upgrade to go from version ' + Installed + ' to {#MyAppVersion}.';
+      FinishedText := 'Setup has upgraded the program from version ' + Installed + ' to {#MyAppVersion}.';
+    end;
+    if SamePackedVersion(NewVersion, InstalledVersion) then
+    begin
+      Action := 'Reinstall';
+      ReadyText := 'Version ' + Installed + ' is already installed. Click Reinstall to repair it.';
+      FinishedText := 'Setup has reinstalled version ' + Installed + '.';
+    end;
+    if ComparePackedVersion(NewVersion, InstalledVersion) < 0 then
+    begin
+      SuppressibleMsgBox('Version ' + Installed + ' is already installed. It is newer than this one, {#MyAppVersion}, so nothing was changed.', mbError, MB_OK, IDOK);
+      Result := False;
+    end;
+  end;
+end;
+
+// Inno Setup's own texts only speak of installing, so these replace them when
+// a version is already installed.
+procedure CurPageChanged(CurPageID: Integer);
+begin
+  if Action = '' then
+    Exit;
+  case CurPageID of
+    wpReady:
+      begin
+        WizardForm.PageNameLabel.Caption := 'Ready to ' + Action;
+        WizardForm.PageDescriptionLabel.Caption := 'Setup is now ready to ' + Lowercase(Action) + ' the program on your computer.';
+        WizardForm.ReadyLabel.Caption := ReadyText + ' Your records and admin password are kept.';
+        WizardForm.ReadyLabel.AdjustHeight;
+        WizardForm.NextButton.Caption := '&' + Action;
+      end;
+    wpInstalling:
+      begin
+        WizardForm.PageNameLabel.Caption := Action + ' in Progress';
+        WizardForm.PageDescriptionLabel.Caption := 'Please wait while Setup ' + Lowercase(Action) + 's the program on your computer.';
+      end;
+    wpFinished:
+      WizardForm.FinishedLabel.Caption := FinishedText;
+  end;
+end;
+
+// The uninstaller keeps the customer's data unless the user says twice that it
+// can go. Only the program's own folders are deleted, in case it was installed
+// into a folder with other files.
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+begin
+  if (CurUninstallStep = usUninstall)
+    and (SuppressibleMsgBox('Do you also want to delete all customer records, their backups, the logs and the admin password?' + #13#10#13#10 + 'Other computers that share these records lose them too.', mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES)
+    and (SuppressibleMsgBox('Are you sure? All customer data will be deleted, and this cannot be undone.', mbError, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES) then
+  begin
+    DelTree(ExpandConstant('{app}\gdrive'), True, True, True);
+    DelTree(ExpandConstant('{app}\backup'), True, True, True);
+    DelTree(ExpandConstant('{app}\log'), True, True, True);
+  end;
+end;

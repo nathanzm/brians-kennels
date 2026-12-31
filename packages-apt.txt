@@ -1,0 +1,12 @@
+# Ubuntu 24.04 packages the app needs to run and be tested on Linux.
+libbit-vector-perl
+libcrypt-pbkdf2-perl
+libdata-compare-perl
+libdate-calc-perl
+libfile-modified-perl
+liblist-moreutils-perl
+libtext-csv-perl
+libtext-csv-xs-perl
+libtry-tiny-perl
+perl-tk
+xvfb

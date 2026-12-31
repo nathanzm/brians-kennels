@@ -1,0 +1,188 @@
+# installer.t: checks the Windows installer script and the launcher.
+use strict;
+use warnings;
+
+use FindBin;       # finds the repo's folders
+use Test::More;    # test functions
+
+my $repo = "$FindBin::Bin/..";
+
+##
+# lines
+#
+# Args:
+#   $path (string): a file, relative to the repo
+#
+# Returns:
+#   (list) its lines, without comments and Windows line ends
+##
+sub lines {
+    my ($path) = @_;
+    open my $fh, '<', "$repo/$path" or die "$path: $!";
+    my @lines = map { s/\r\n/\n/r } grep { !/^;/ } <$fh>;
+    close $fh or die "$path: $!";
+    return @lines;
+}
+
+my @script = lines('tools/brians_kennels_installation_script.iss');
+my %flags =
+  map {
+    /^Source: "\{#SourcePath\}\\\.\.\\([^"]+)".*Flags: (.*?)\s*$/
+      ? ( $1 => $2 )
+      : ()
+  } @script;
+
+subtest 'REQ-069, REQ-070: customer data survives upgrades and uninstalls' =>
+  sub {
+    for my $file ( 'gdrive\config', 'gdrive\database.csv' ) {
+        is $flags{$file}, 'onlyifdoesntexist uninsneveruninstall',
+          "$file is only created when missing, and stays";
+    }
+    ok(
+        ( grep { /^UninstallLogMode=overwrite$/ } @script ),
+        'an older uninstall list that names them is dropped'
+    );
+  };
+
+subtest 'REQ-070: the user can have the data deleted too' => sub {
+    my $script = join '', @script;
+    my ($ask)  = $script =~ /^procedure CurUninstallStepChanged(.*?^end;)/ms;
+    my @no =
+      $ask =~
+      /SuppressibleMsgBox\([^\n]*, MB_YESNO or MB_DEFBUTTON2, IDNO\) = IDYES/g;
+    is scalar(@no), 2, 'after two questions, whose default is No';
+    like $ask, qr/customer records.*backups.*logs.*admin password/,
+      'which say what is deleted';
+    my @deleted = $ask =~ /DelTree\(ExpandConstant\('\{app\}\\(\w+)'\)/g;
+    is_deeply [ sort @deleted ], [qw(backup gdrive log)],
+      'and only the folders with data are';
+};
+
+subtest 'REQ-068: everything the app needs is installed, and nothing else' =>
+  sub {
+    my ($perl) = map { /set PATH=%~dp0([^\\]+)/ } lines(q{Brian's Kennels.bat});
+    is_deeply [ sort keys %flags ],
+      [
+        sort '{#MyAppExeName}', 'gdrive\config',
+        'gdrive\database.csv',  'gdrive\template.htm',
+        'media\*',              'src\*',
+        "$perl\\*",             "$perl\\c\\bin\\*.dll"
+      ],
+      'the app, its data files and the Perl the launcher uses';
+    ok(
+        (
+            grep { /start wperl "%~dp0src\\main\.pl"/ }
+              lines(q{Brian's Kennels.bat})
+        ),
+        'the launcher starts the installed program'
+    );
+  };
+
+subtest 'REQ-071: the previous version leaves no program files' => sub {
+    my %deleted =
+      map { /^Type: filesandordirs; Name: "\{app\}\\(.*)"$/ ? ( $1 => 1 ) : () }
+      @script;
+    ok $deleted{$_}, "$_ of 1.0 is deleted"
+      for qw(functions.pm gui.pm main.pl license.txt tools);
+    my ($perl) = map { /set PATH=%~dp0([^\\]+)/ } lines(q{Brian's Kennels.bat});
+    ok $deleted{$_}, "$_ is deleted before the new one is copied"
+      for 'src', 'media', "$perl*";
+    ok !( grep { /gdrive|backup|log|\\[*]/ } keys %deleted ),
+      'the records, their backups and the logs are not';
+};
+
+subtest 'batch files have Windows line ends' => sub {
+    for my $path ( glob "'$repo/*.bat' $repo/tools/*.bat" ) {
+        open my $fh, '<:raw', $path or die "$path: $!";
+        my @bad = grep { !/\r\n\z/ } <$fh>;
+        close $fh or die "$path: $!";
+        is scalar(@bad), 0, "$path, so that Windows finds its labels";
+    }
+};
+
+subtest 'REQ-072: a newer version is not replaced' => sub {
+    my $script  = join '', @script;
+    my ($id)    = $script =~ /^AppId=\{(\{.*\})$/m;
+    my ($check) = $script =~ /^function InitializeSetup: Boolean;(.*?^end;)/ms;
+    like $check, qr/Uninstall\\\Q$id\E_is1', 'DisplayVersion'/,
+      'the installed version is looked up';
+    like $check,
+qr/ComparePackedVersion\(NewVersion, InstalledVersion\) < 0.*Result := False/s,
+      'and stops an older installer';
+};
+
+subtest 'REQ-077: an upgrade and a reinstallation are called that' => sub {
+    my $script  = join '', @script;
+    my ($check) = $script =~ /^function InitializeSetup: Boolean;(.*?^end;)/ms;
+    like $check,
+qr/ComparePackedVersion\(NewVersion, InstalledVersion\) > 0 then.*?Action := 'Upgrade';.*?from version ' \+ Installed \+ ' to /s,
+      'an older version is upgraded, and both versions are named';
+    like $check,
+qr/SamePackedVersion\(NewVersion, InstalledVersion\) then.*?Action := 'Reinstall';.*?Version ' \+ Installed \+ ' is already installed/s,
+      'the same version is reinstalled, and named';
+    my ($pages) =
+      $script =~ /^procedure CurPageChanged\(CurPageID: Integer\);(.*?^end;)/ms;
+    like $pages, qr/Action = '' then\s+Exit;/,
+      'a new installation keeps the usual texts';
+    like $pages, qr/wpReady:.*Action.*wpInstalling:.*Action.*wpFinished:/s,
+      'the page before anything changes says it, and so do those after it';
+};
+
+subtest 'the list of installed programs shows the icon' => sub {
+    my ($icon) =
+      map { /^UninstallDisplayIcon=\{app\}\\media\\(\S+)$/ } @script;
+    ok $icon && -e "$repo/media/$icon", 'which is one of the installed files';
+};
+
+subtest 'REQ-068: the build puts everything the app needs in that Perl' => sub {
+    my $build  = join '', lines('tools/build_installer.bat');
+    my ($perl) = $build =~ /^set PERL_FOLDER=(.*)$/m;
+    ok $flags{"$perl\\*"}, 'it fills the folder that is installed';
+    like $build,
+qr/ PERL_SHA% .*? rmdir [ ]\/s[ ]\/q[ ]%PERL_FOLDER% .*? mkdir[ ]%PERL_FOLDER% /sx,
+      'which it empties first, once the new Perl is downloaded and checked';
+    my @lists = qw(packages-cpan-windows.txt packages-cpan.txt);
+    like $build, qr/in \(@lists\) do/, 'from both lists';
+    my @bad =
+      grep { !/^(?:#|[0-9a-f]{64}  \S+\.tar\.gz$)/ } map { lines($_) } @lists;
+    is_deeply \@bad, [], 'which give a SHA-256 for every module';
+};
+
+subtest 'REQ-073: every change has to build a working installer' => sub {
+    my $ci = join '', lines('.github/workflows/ci.yml');
+    like $ci, qr/^  pull_request:$/m, 'on every pull request';
+    like $ci,
+      qr/installer:.*build[.]yml.*windows.*run: tools\\ci_installer[.]bat/s,
+      'the installer is built on Windows';
+    my $check = join '', lines('tools/ci_installer.bat');
+    my $at    = -1;
+    for my $step (
+        'call tools\build_installer.bat || exit /b 1',
+        q{start "" /wait "tools\Setup Brian's Kennels.exe"},
+        q{call "Brian's Kennels.bat"},
+        'taskkill',
+        'start "" /wait "%APP%\unins000.exe"',
+        'The installer works'
+      )
+    {
+        my $next = index $check, $step;
+        cmp_ok $next, '>', $at, $step;
+        $at = $next;
+    }
+};
+
+subtest 'REQ-074, REQ-075, REQ-076: a version tag makes a draft release' =>
+  sub {
+    my $release = join '', lines('.github/workflows/release.yml');
+    like $release, qr/push:\s+tags: \["v[*]"\]/, 'on a version tag';
+    like $release, qr/run: tools\\ci_installer[.]bat/,
+      'with an installer that is built and checked like any change';
+    like $release,
+qr/needs: installer.*release[.]yml.*version: \$\{\{ needs[.]installer[.]outputs[.]version/s,
+      'only if that works, and only for its version';
+    like join( '', lines('tools/ci_installer.bat') ),
+      qr/MyAppVersion.*GITHUB_OUTPUT%" echo version=/,
+      'which comes from the installer script';
+  };
+
+done_testing;

@@ -1,0 +1,8 @@
+# The v1.0 commit holds a full copy of Strawberry Perl, whose documentation and
+# tests contain sample keys. Everything else is scanned with the default rules.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Sample keys in the third-party Perl distribution"
+paths = ['''^strawberry-perl-5\.32\.0\.1-64bit-portable/''']

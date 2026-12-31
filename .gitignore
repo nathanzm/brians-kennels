@@ -1,0 +1,26 @@
+# AI-vendor-specific files: AGENTS.md is the only AI guidance file.
+CLAUDE.md
+.claude/
+GEMINI.md
+.gemini/
+.cursor/
+.cursorrules
+.aider*
+.windsurfrules
+.clinerules
+
+# Customer data and files the app makes while running.
+gdrive/customer_database.csv
+gdrive/*.instance
+backup/
+database.new
+running.lock
+log/
+temp.htm
+
+# Installer build: the downloaded Windows Perl, and the result.
+strawberry-perl*/
+tools/*.exe
+
+# Coverage results.
+cover_db/

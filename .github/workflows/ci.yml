@@ -1,0 +1,25 @@
+# CI: the required checks for main, `standards / result` and `installer / build`.
+# standards.yml in nathanzm/.github detects the languages here and runs each
+# one's gates. build.yml there runs this repo's own script on Windows, which
+# builds the installer and checks that it works. Both run at @main; that repo
+# holds the pins.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  standards:
+    uses: nathanzm/.github/.github/workflows/standards.yml@main
+  installer:
+    uses: nathanzm/.github/.github/workflows/build.yml@main
+    with:
+      runs-on: windows-2025
+      run: tools\ci_installer.bat
+      files: tools/Setup*.exe
