@@ -14,7 +14,7 @@ Use made-up entries, never real customer data.
 - [ ] **Manual 1, start:** install on a computer without Perl and start the program from the Start menu.
 - [ ] **Manual 2, print:** add an entry and print it. The slip opens in the browser with the entry's values.
 - [ ] **Manual 3, upgrade:** install the previous release, add an entry and change the password. Install the new release over it. The setup says that it upgrades, and from which version to which. The entry and the password still work, and `strawberry-perl` is the only Perl folder left.
-- [ ] **Manual 4, uninstall:** uninstall and press Enter when asked about deleting the customer data. `gdrive\database.csv` and `gdrive\config` are still there. Install again: the entry is back. Uninstall again and answer Yes to both questions about the data: the `Brian's Kennels` folder is gone.
+- [ ] **Manual 4, uninstall:** uninstall and answer No when asked about deleting the customer data. `gdrive\database.csv` and `gdrive\config` are still there. Install again: the entry is back. Uninstall again and answer Yes to both questions about the data: the `Brian's Kennels` folder is gone.
 
 ## Test cases
 Sections match [requirements.md](requirements.md). Tests are named by file and title.
