@@ -233,7 +233,7 @@ subtest 'REQ-042: a message nobody answers does not hold up a request' => sub {
     $message->destroy;
 };
 
-subtest 'an unknown request is ignored' => sub {
+subtest 'REQ-050: an unknown request is ignored' => sub {
     my @log;
     local $SIG{__WARN__} = sub { push @log, @_ };
     spew( $mine, 'HELLO' );

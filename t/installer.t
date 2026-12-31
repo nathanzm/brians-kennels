@@ -107,7 +107,7 @@ subtest 'REQ-071: the previous version leaves no program files' => sub {
       'the records, their backups and the logs are not';
 };
 
-subtest 'batch files have Windows line ends' => sub {
+subtest 'REQ-065: batch files have Windows line ends' => sub {
     for my $path ( glob "'$repo/*.bat' $repo/tools/*.bat" ) {
         open my $fh, '<:raw', $path or die "$path: $!";
         my @bad = grep { !/\r\n\z/ } <$fh>;
@@ -206,7 +206,7 @@ qr/ PERL_SHA% .*? rmdir [ ]\/s[ ]\/q[ ]%PERL_FOLDER% .*? mkdir[ ]%PERL_FOLDER% /
     is_deeply \@bad, [], 'which give a SHA-256 for every module';
 };
 
-subtest 'the setup has a file name that GitHub keeps' => sub {
+subtest 'REQ-074: the setup has a file name that GitHub keeps' => sub {
     my ($name) = map { /^OutputBaseFilename=(.*)$/ } @script;
     like $name, qr/-\{#MyAppVersion\}$/, 'with the version';
     ( my $prefix = $name ) =~ s/\{.*//;
@@ -226,100 +226,15 @@ subtest 'REQ-073: every change has to build a working installer' => sub {
     like $ci,
       qr/installer:.*build[.]yml.*windows.*run: tools\\ci_installer[.]bat/s,
       'the installer is built on Windows';
-    my $check = join '', lines('tools/ci_installer.bat');
-    my $at    = -1;
-    for my $step (
+    my @steps = join( '', lines('tools/ci_installer.bat') ) =~
+      /^(\S.*(?:build_installer[.]bat|crypto[.]t|windows[.]t)\b.*)$/mg;
+    is_deeply [ grep { !/^(?:rem|if)\b/ } @steps ],
+      [
         'call tools\build_installer.bat || exit /b 1',
-        't\crypto.t',
-        'start "" /wait "%SETUP%"',
-        'taskkill',
-        'start "" /wait "%APP%\unins000.exe"',
-        'The installer works'
-      )
-    {
-        my $next = index $check, $step;
-        cmp_ok $next, '>', $at, $step;
-        $at = $next;
-    }
-};
-
-subtest 'REQ-086, REQ-087, REQ-110: CI updates the running program' => sub {
-    my $check = join '', lines('tools/ci_installer.bat');
-
-    # Once, CI starts it itself, so that the program installs an update.
-    my $own = 'start "" "%APP%\strawberry-perl\perl\bin\wperl.exe" '
-      . '-I"%REPO%\t\lib" -MInstallUpdate "%APP%\src\main.pl"';
-    my @starts = $check =~
-      /^(\s*(?:call|start)\b[^\n]*(?:Kennels[.]bat|wperl|main[.]pl).*)$/mg;
-    is_deeply \@starts, [$own], 'otherwise only the setup starts the program';
-    like $check, qr/^set UPDATE_SETUP=%SETUP%\n\Q$own\E$/m,
-      'and that run is told which setup to install';
-    my $start =
-      quotemeta 'start "" /wait "%SETUP%" /SILENT /NOCANCEL /NORESTART';
-    my $update = qr{^$start(?: "?/LOG=[^"|&\n]*"?)?[ \t]*(?=\|\||&|$)}m;
-    like $check, $update, 'the update has the switches the program uses';
-
-    # The script as it runs: up to its first label, with every call of a
-    # subroutine replaced by what's in it.
-    my ( $main, %subs ) = split /^:(\w+)[ \t]*\n/m, $check;
-    my $flow = $main =~ s/\bcall :(\w+)/$subs{$1} \/\/ ''/ger;
-    $flow =~ s/^rem\b.*\n//mg;
-    my ( $before, $after ) = split $update, $flow, 2;
-    $before //= '';
-    $after  //= '';
-    like $before, qr/start "" \/wait "%SETUP%".*Monitoring database[.]/s,
-      'the first installation, whose program starts up before the update';
-    like $after, qr/Removing instance file.*taskkill/s,
-      'the first program has ended';
-    like $after, qr/(?:[*][.]instance|Monitoring database[.]).*taskkill/s,
-      'the new one is waited for, then closed';
-    like $after, qr/taskkill.*unins000[.]exe"/s, 'and uninstalled';
-    like $after, qr/\Q$own\E.*unins000[.]exe"/s,
-      'the program installs its own update after the direct one';
-};
-
-##
-# installed
-#
-# Returns:
-#   (string) what ci_installer.bat does from the first installation on, without
-#            comments
-##
-sub installed {
-    my ( $main, %subs ) = split /^:(\w+)[ \t]*\n/m,
-      join '', lines('tools/ci_installer.bat');
-    my $flow = $main =~ s/\bcall :(\w+)/$subs{$1} \/\/ ''/ger;
-    $flow =~ s/^rem\b.*\n//mg;
-    my ( undef, $after ) =
-      split /^start "" \/wait "%SETUP%" %SILENT%/m, $flow, 2;
-    return $after // '';
-}
-
-subtest 'REQ-078, REQ-073: CI sees that the installed one can check' => sub {
-    my ($first) = split /^start "" \/wait "%SETUP%" \/SILENT/m, installed();
-    like $first, qr/set FIRST=%LOG%/, 'after the first start';
-    like $first, qr/set FIRST=%LOG%.*curl ended with code.*goto fail/s,
-      "the check's curl has to end, with any code";
-    like $first, qr/set FIRST=%LOG%.*for \/l %%i in \(1,1,60\)/s,
-      'which is waited for up to a minute';
-    like $first, qr/findstr[^\n]*can't be started[^\n]*&&[^\n]*goto fail/,
-      'and curl has to start';
-};
-
-subtest 'REQ-093, REQ-098, REQ-073: CI tests what is installed' => sub {
-    my $after = installed();
-    my ($before_test) = $after =~ /\A(.*?t\\crypto[.]t)/s;
-    ok defined $before_test, 'the signature and encryption test runs again';
-    $before_test //= '';
-    like $after,
-      qr/^set "?TEST_OPENSSL=%APP%\\strawberry-perl\\c\\bin\\openssl[.]exe"?$/m,
-      'with the installed openssl';
-    like $before_test, qr/TEST_OPENSSL=/, 'which is set before it runs';
-    like $before_test, qr/%APP%\\strawberry-perl\\perl\\bin\b/,
-      'with the installed Perl';
-    my $run = qr/^[^\n]*-I"%APP%\\src"[^\n]*t\\crypto[.]t[^\n]*/m;
-    like $after, qr/$run\|\|[^\n]*goto fail/,
-      "and the installed program's modules, and a failure counts";
+        'perl -Isrc t\crypto.t || exit /b 1',
+        'perl t\windows.t || exit /b 1',
+      ],
+      'and tested there, and any failure counts';
 };
 
 subtest 'REQ-074, REQ-075, REQ-076: a version tag makes a draft release' =>

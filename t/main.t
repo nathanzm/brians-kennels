@@ -90,7 +90,7 @@ PERL
 ##
 sub marker { my ($home) = @_; return glob "$home/gdrive/*.instance" }
 
-subtest 'REQ-049, REQ-067: a normal run' => sub {
+subtest 'REQ-049, REQ-066, REQ-067: a normal run' => sub {
     my ( $code, $home, $log ) = run_app(
         sub { },
 q{$gui::mw->after(1500, sub { open my $f, '>', functions::TEMP_PRINTOUT; close $f; $gui::mw->destroy });}

@@ -170,7 +170,7 @@ subtest 'REQ-062: the records on disk are complete throughout a save' => sub {
     ok !-e "$ROOT/database.new", 'nothing is left behind';
 };
 
-subtest 'a save during a save is refused' => sub {
+subtest 'REQ-064: a save during a save is refused' => sub {
     clear_shown();
     local $functions::currently_saving = 1;
     functions::save_database();
