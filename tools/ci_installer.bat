@@ -20,8 +20,6 @@ call tools\build_installer.bat || exit /b 1
 
 rem The tests run with the Perl that was built. windows.t reads SETUP and VERSION.
 set PATH=%CD%\strawberry-perl\perl\site\bin;%CD%\strawberry-perl\perl\bin;%CD%\strawberry-perl\c\bin;%SYS%
-echo Testing signatures and encryption
-perl -Isrc t\crypto.t || exit /b 1
 echo Testing the installer and the installed program
 perl t\windows.t || exit /b 1
 

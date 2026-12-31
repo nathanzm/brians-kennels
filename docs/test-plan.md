@@ -4,13 +4,13 @@
 Nothing is tested twice: what's the same on every system is tested on Linux, where tests are fast, and what depends on Windows is tested on Windows, which is what the kennel uses. Every pull request runs both, and both have to pass.
 
 | Runs on | Tests | What they check |
-|---|---|---|---|
+|---|---|---|
 | Linux (Ubuntu) | All files in `t/` except `windows.t` | What the program does: records, lists, searches, saving, sharing, messages, the log, each step of an update and of a support file, with every error path. Also the rules in the installer's script, and this plan |
 | Windows | `windows.t` | What only a real installation shows: installing, upgrading from the published 1.0 and 1.1, starting, printing to the browser, updating the running program, support files and uninstalling. It uses the setup that the same run built |
-| Both | `crypto.t` | Signatures and encryption. This is the only code that depends on which `openssl` it runs, so it's tested with Ubuntu's, with the one that was built, and with the installed one |
+| Both | `crypto.t` | Signatures and encryption. This is the only code that depends on which `openssl` it runs, so it's tested with Ubuntu's and with the installed one |
 
 - **Unit**: each requirement's behavior, including error paths, at 100% statement and branch coverage, enforced by CI. Coverage is measured on Linux.
-- **Integration**: the real program with real windows and files. On Linux, `main.t` starts it as its own process on a virtual display, and GitHub, `curl` and the setup are stand-ins. On Windows, `windows.t` uses the installed program, and only GitHub's answer about a newer version is a stand-in.
+- **Integration**: the real program with real windows and files. On Linux, `main.t` starts it as its own process on a virtual display, and GitHub, `curl` and the setup are stand-ins. On Windows, `windows.t` uses the installed program and the real setups. It checks GitHub and downloads a release for real. For an update, a folder with test keys stands in for GitHub, because the new version isn't published yet, and a script stands in for the mail program.
 - **Fuzz**: `fuzz.t` does random user actions on made-up entries, with clicks in the middle of them, and checks the records on disk after each one. It runs with the other tests, in a few short sessions with new random seeds. A failure shows the seed that repeats it. Long runs are done locally.
 - **Manual**: the steps below, on 64-bit Windows, for every release. They're only for what a person has to see.
 - Tests are written against the requirements, not the implementation. Every `REQ-` ID has at least one automated test: `plan.t` fails if one is missing, or if the table below doesn't match the tests.
@@ -19,7 +19,7 @@ Nothing is tested twice: what's the same on every system is tested on Linux, whe
 Only what no test in CI can do. Use made-up entries, never real customer data.
 
 - [ ] **Manual 1, slip:** install the setup, add an entry and print it on paper. The slip is complete and easy to read. *By hand, because only a person can judge that.*
-- [ ] **Manual 2, support file:** Help > Contact Support, then Email Support. A new email opens with the address, the subject and the text. This opens the file with the maintainer's private key, and the zip has the records and the logs. *By hand, because the private key must never be on GitHub, whose computers have no mail program either.*
+- [ ] **Manual 2, support file:** Help > Contact Support, then Email Support. This opens the file with the maintainer's private key. *By hand, because that key must never be on GitHub. Everything else about the file is tested with a test key.*
 
       openssl cms -decrypt -binary -inform DER -in <file> -inkey brians_kennels_support.key -out support.zip
 
@@ -136,7 +136,6 @@ Sections match [requirements.md](requirements.md). Tests are named by file and t
 | [REQ-082](requirements.md#req-082) | `updates.t`: the offer | Unit | Linux |
 | [REQ-083](requirements.md#req-083) | `main.t`: closing the program while an update is offered | Integration | Linux |
 | [REQ-083](requirements.md#req-083) | `updates.t`: the offer | Unit | Linux |
-| [REQ-083](requirements.md#req-083) | `windows.t`: Later installs nothing | Integration | Windows |
 | [REQ-084](requirements.md#req-084) | `updates.t`: the offer | Unit | Linux |
 | [REQ-084](requirements.md#req-084) | `updates.t`: an offer that waited an hour is not followed | Unit | Linux |
 | [REQ-084](requirements.md#req-084) | `updates.t`: an offer answered after an hour | Unit | Linux |

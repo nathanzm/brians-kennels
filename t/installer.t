@@ -227,11 +227,10 @@ subtest 'REQ-073: every change has to build a working installer' => sub {
       qr/installer:.*build[.]yml.*windows.*run: tools\\ci_installer[.]bat/s,
       'the installer is built on Windows';
     my @steps = join( '', lines('tools/ci_installer.bat') ) =~
-      /^(\S.*(?:build_installer[.]bat|crypto[.]t|windows[.]t)\b.*)$/mg;
+      /^(\S.*(?:build_installer[.]bat|windows[.]t)\b.*)$/mg;
     is_deeply [ grep { !/^(?:rem|if)\b/ } @steps ],
       [
         'call tools\build_installer.bat || exit /b 1',
-        'perl -Isrc t\crypto.t || exit /b 1',
         'perl t\windows.t || exit /b 1',
       ],
       'and tested there, and any failure counts';

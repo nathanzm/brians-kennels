@@ -54,13 +54,14 @@ sub cited_tests {
 }
 
 my @requirements =
-  content("$repo/docs/requirements.md") =~ m{</a>(REQ-\d+) \|}g;
+  content("$repo/docs/requirements.md") =~ m{</a>(REQ-\d+) \| (?!Removed)}g;
 
 # The plan's rows. Those of a test file name the file and the title.
+my $plan = content("$repo/docs/test-plan.md");
 my @rows;
-for ( split /\n/, content("$repo/docs/test-plan.md") ) {
-    my ( $id, $test, $kind, $runs_on ) =
-/^\| \[(REQ-\d+)\]\(requirements[.]md#req-\d+\) \| (.*) \| (\w+) \| ([\w, ]+) \|$/
+for ( split /\n/, $plan ) {
+    my ( $id, undef, $test, $kind, $runs_on ) =
+/^\| \[(REQ-(\d+))\]\(requirements[.]md#req-\2\) \| (.*) \| (\w+) \| ([\w, ]+) \|$/
       or next;
     my ( $file, $title ) = $test =~ /^`(\w+[.]t)`: (.*)$/;
     push @rows,
@@ -77,7 +78,11 @@ my @cited = cited_tests();
 
 subtest 'every requirement has an automated test' => sub {
     cmp_ok scalar @requirements, '>', 100, 'the requirements are found';
-    my %automated = map { $_->{id} => 1 } grep { $_->{kind} ne 'Manual' } @rows;
+
+    # The only check that isn't in t/ is the search for secrets.
+    my %automated =
+      map { $_->{id} => 1 }
+      grep { $_->{file} || $_->{test} =~ m{^`standards / secrets`} } @rows;
     is_deeply [ grep { !$automated{$_} } @requirements ], [],
       'none is only checked by hand, or not at all';
     my %known = map { $_ => 1 } @requirements;
@@ -86,6 +91,13 @@ subtest 'every requirement has an automated test' => sub {
 };
 
 subtest 'the plan and the tests agree' => sub {
+    is scalar @rows, ( () = $plan =~ /^\| .*REQ-/mg ), 'every row can be read';
+    my %step = map { $_ => 1 } $plan =~ /^- \[ \] \*\*(Manual \d+),/mg;
+    is_deeply [
+        grep { !$step{$_} }
+        map { $_->{test} } grep { $_->{kind} eq 'Manual' } @rows
+      ],
+      [], 'every manual check in the table is described';
     my @missing = grep {
         my $row = $_;
         !grep {

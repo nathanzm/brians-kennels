@@ -25,7 +25,7 @@ One Perl/Tk process per computer, which starts other programs only for updates, 
 | `Brian's Kennels.bat` | Starts the program with the installed Perl |
 | `tools/brians_kennels_installation_script.iss` | Inno Setup script for the Windows installer |
 | `tools/build_installer.bat` | Downloads and checks Perl and its modules, then builds the installer |
-| `tools/ci_installer.bat` | On GitHub's Windows runners: installs Inno Setup, builds the installer, and tests it with `crypto.t` and `windows.t` |
+| `tools/ci_installer.bat` | On GitHub's Windows runners: installs Inno Setup, builds the installer, and tests it with `windows.t` |
 | `.github/workflows/` | `ci.yml` checks every pull request and `release.yml` turns a version tag into a draft release, both through the shared workflows in `nathanzm/.github` |
 | `t/` | Tests; `t/lib/TestApp.pm` runs the program in a temporary folder and answers its dialogs. `windows.t` tests the installed program on Windows |
 

@@ -46,15 +46,6 @@ BEGIN {
 
     # Builds the window, so it needs a display.
     require functions;
-
-    # Opening the slip would start a browser. Only slips are files.
-    no warnings 'redefine';
-    my $open = \&support::open_address;
-    *support::open_address = sub {
-        goto &{$open} if $_[0] !~ /[.]htm\z/;
-        push @SYSTEM, @_;
-        return;
-    };
 }
 
 ################################################################################
@@ -209,6 +200,15 @@ sub load_app {
         push @shown, { title => $dialog->cget('-title') };
         my $reply = shift @answers;
         return ref $reply ? $reply->($dialog) : $reply;
+    };
+
+    # Opening the slip would start a browser. Only slips are files.
+    no warnings 'redefine';
+    my $open = \&support::open_address;
+    *support::open_address = sub {
+        goto &{$open} if $_[0] !~ /[.]htm\z/;
+        push @SYSTEM, @_;
+        return;
     };
     functions::initialize_database();
     $gui::splash_screen->Destroy;

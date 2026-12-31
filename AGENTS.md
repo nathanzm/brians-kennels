@@ -42,7 +42,7 @@ cover -report text
 ```
 
 - **Fuzzing:** `t/fuzz.t` runs a few random sessions with the other tests. After a change to saving, lists or selections, run a longer round with `FUZZ_SESSIONS=300 prove t/fuzz.t`. When it fails, it shows a seed; `FUZZ_SEED=<seed>` repeats it. Fix the bug and add a test for it. When the user can do something new, add it to the actions there.
-- **Where a test belongs:** on Linux, unless it depends on Windows or the installation; then in `t/windows.t`, which only runs in CI. Never test the same thing on both. Add each test to the table in the [test plan](docs/test-plan.md); `t/plan.t` checks it.
+- **Where a test belongs:** on Linux, unless it depends on Windows or the installation; then in `t/windows.t`, which only runs in CI. Never test the same thing on both. A test that checks a requirement cites its ID in its title and is in the table in the [test plan](docs/test-plan.md); `t/plan.t` compares both. Other tests need neither.
 - Layout: the program is in `src/`, its tests in `t/`, the installer script in `tools/`. Tests drive the real program and real widgets on a virtual display, in a temporary copy of the app (`t/lib/TestApp.pm`); only dialogs are answered by the test.
 - Run the program with `perl src/main.pl`.
 - **Coverage is 100% statement and branch.** Exclude a line only with Devel::Cover's inline `# uncoverable` comment and a reason. Never lower the floor. Put code that branches in named subs: the coverage tool can't see branches in anonymous subs at a module's top level.

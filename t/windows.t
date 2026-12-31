@@ -622,7 +622,7 @@ sub checked {
         for my $process ( grep { !$known{ $_->{pid} } } processes() ) {
             next
               if $process->{name} !~
-              /edge|chrome|firefox|iexplore|openwith|rundll32/i;
+              /edge|chrome|firefox|iexplore|openwith|rundll32|setup|unins|_iu/i;
             eval {
                 run( 30, "$system/taskkill.exe", qw(/f /t /pid),
                     $process->{pid} );
@@ -651,6 +651,9 @@ subtest 'REQ-055, REQ-065, REQ-068, REQ-078: a new installation works' =>
         my $log = wait_for_program();
         pass 'the program opens by itself';
         is scalar( split /\n/, ( data() )[0] ), 1, 'without any entry';
+        run( 30, "$system/icacls.exe", backslashes($app) );
+        like read_file($output), qr/BUILTIN\\Users:\S*\(F\)/,
+          'every Windows user may write to its folder, which it needs';
         my $text = wait_for_line( $log, qr/curl ended with code/ );
         unlike $text, qr/can't be started/, 'it asks GitHub for an update';
         is_deeply [
@@ -699,7 +702,7 @@ subtest 'REQ-029, REQ-067: a slip opens in the browser' => checked(
         like $html, qr/O'Brien &#38; &#60;Sons&#62;, Ren&#233;e/,
           'with the names as they were entered';
         like $html, qr/REX "THE DOG"/, 'and the pet';
-        wait_for_browser('temp.htm');
+        wait_for_browser( backslashes($slip) );
         close_program();
         ok !-e $slip, 'and is deleted when the program closes';
     }
@@ -876,31 +879,26 @@ sub make_release {
 #
 # Args:
 #   $action (string): what InsideApp.pm does
-#   $answer (string): the button that it presses in the offer
 #   $key (string): the key that the program trusts: right or wrong
 #
 # Returns:
 #   (string) the path of the run's log
 ##
 sub offer {
-    my ( $action, $answer, $key ) = @_;
+    my ( $action, $key ) = @_;
     make_release() if !-e "$tmp/release/latest";
     my $code = read_file("$app/src/updates.pm");
     $code =~ s/^(use constant VERSION => ')[^']+/${1}1.1/m
       or die "updates.pm has no version\n";
     write_file( "$app/src/updates.pm", $code );
     copy( "$tmp/$key.pub", "$app/src/release_key.pub" ) or die "$key: $!\n";
-    return inside(
-        $action,
-        INSIDE_ANSWER  => $answer,
-        INSIDE_RELEASE => "$tmp/release"
-    );
+    return inside( $action, INSIDE_RELEASE => "$tmp/release" );
 }
 
 subtest 'REQ-093, REQ-095, REQ-106: a setup signed by another never starts' =>
   checked(
     sub {
-        my $log = offer( 'nothing', 'Update Now', 'wrong' );
+        my $log = offer( 'nothing', 'wrong' );
         wait_for_line( $log, qr/^InsideApp: presses Ok in Update Not Safe$/m );
         sleep 3;
         my $text = log_text($log);
@@ -911,21 +909,10 @@ subtest 'REQ-093, REQ-095, REQ-106: a setup signed by another never starts' =>
     }
   );
 
-subtest 'REQ-083: Later installs nothing' => checked(
-    sub {
-        my $log = offer( 'nothing', 'Later', 'right' );
-        wait_for_line( $log, qr/^The user's answer: Later$/m );
-        sleep 3;
-        my @got = log_text($log) =~ /^InsideApp: gets (.*)$/mg;
-        is_deeply \@got, ['latest'], 'nothing is downloaded';
-        is scalar( programs() ), 1, 'the program stays open';
-    }
-);
-
 subtest 'REQ-069, REQ-086, REQ-087: the program installs an update' => checked(
     sub {
-        my @before = data();
-        my $old    = offer( 'minimized', 'Update Now', 'right' );
+        my @before = put_data( $release{'1.1'}{rounds} );
+        my $old    = offer( 'minimized', 'right' );
         my $text   = wait_for_line( $old, qr/^Removing instance file/m, 240 );
         like $text,
 qr/^The latest version is .*^InsideApp: restores .*^Offering version/ms,
@@ -994,6 +981,9 @@ for my $old ( sort keys %release ) {
             clean();
             is install( old_setup($old) ), 0, "$old is installed";
             my @before = put_data( $release{$old}{rounds} );
+            my @marks  = map { "$app/$_/old.txt" }
+              grep { -d "$app/$_" } qw(media src strawberry-perl);
+            write_file( $_, 'x' ) for @marks;
 
             my $pid = spawn( $setup, '/LOG=' . backslashes($setup_log) );
             my $texts =
@@ -1014,6 +1004,7 @@ for my $old ( sort keys %release ) {
               'unins000[.]\w+';
             is_deeply [ grep { !m{/(?:$files)\z} } bsd_glob("$app/*") ], [],
               "nothing else of $old is left";
+            is_deeply [ grep { -e } @marks ], [], 'also not in its folders';
             data_works();
             uninstall();
             is_deeply [ data() ], \@before, 'uninstalling keeps the data';

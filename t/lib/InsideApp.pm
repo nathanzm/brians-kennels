@@ -21,7 +21,7 @@ my %press = (
     'Admin Login'      => 'Login',
     'Login Successful' => 'Ok',
     'Contact Support'  => 'Email Support',
-    'Update Available' => $ENV{INSIDE_ANSWER},
+    'Update Available' => 'Update Now',
     'Update Not Safe'  => 'Ok',
 );
 
