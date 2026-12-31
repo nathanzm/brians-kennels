@@ -69,7 +69,7 @@ cover -report text
 ## CI (required to merge)
 `.github/workflows/ci.yml` calls two workflows in `nathanzm/.github` at `@main`, so this repo pins no actions. Its required checks:
 - **`standards / result`** detects the languages here and runs a gitleaks secret scan, the vendor-file ban, actionlint, and the Perl checks above. Code in a language with no gate fails CI until `nathanzm/.github` gets one. `.gitleaks.toml` skips only the third-party Perl in the first commit.
-- **`installer / build`** runs `tools/ci_installer.bat` on Windows: it installs Inno Setup, runs `build_installer.bat`, tests `src/crypto.pm` with the Windows Perl, and checks that the installer installs, updates the program while it runs, and uninstalls. The job stops after 25 minutes. The installer can be downloaded from the run.
+- **`installer / build`** runs `tools/ci_installer.bat` on Windows: it installs Inno Setup, runs `build_installer.bat`, tests `src/crypto.pm` with the Windows Perl, and checks that the installer installs, updates the program while it runs, and uninstalls. The job stops after 15 minutes. The installer can be downloaded from the run.
 
 ## Contributing
 - Branch from `main` and open a PR. PRs are squash-merged, and the branch is deleted on merge. Releases are tags on `main`.
