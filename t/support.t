@@ -587,12 +587,11 @@ subtest 'REQ-091, REQ-103: what the window says' => sub {
     );
     is $seen->{title}, 'Contact Support', 'the title';
     for my $paragraph (
-          'Email Support creates a support file, shows it in its folder and '
-        . 'opens a new email. Drag the file into the email, describe the '
-        . 'problem and send it.',
-        "The file holds all customer records and the program's logs, with "
-        . "names, addresses and phone numbers. It's encrypted, so only the "
-        . 'developer can open it. The program deletes it after a day.'
+          'Email Support creates a support file and opens a new email. Drag '
+        . 'the file into the email, describe the problem and send it. If no '
+        . 'email opens, write to the address below.',
+        "The file holds all customer records and logs. It's encrypted, so "
+        . "only the developer can open it, and it's deleted after a day."
       )
     {
         like $seen->{text}, qr/\Q$paragraph\E/, substr $paragraph, 0, 30;

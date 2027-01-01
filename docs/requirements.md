@@ -109,7 +109,7 @@ Each row holds one requirement with one keyword, so it can be tested on its own.
 | <a name="req-079"></a>REQ-079 | The system SHALL check for an update once an hour while it stays open. | A front-desk computer may run for weeks |
 | <a name="req-080"></a>REQ-080 | The system SHALL offer only the release that's marked as the latest on GitHub, and only when it's an update. | The maintainer chooses which release is marked. A pre-release can't be. 1.10 is newer than 1.9 |
 | <a name="req-081"></a>REQ-081 | The system SHALL offer an update only when there are no unsaved changes and no other question is open. | |
-| <a name="req-082"></a>REQ-082 | The update message SHOULD urge the user to install the update now instead of later. | The message names the new version. It says that the records and settings are kept, and that Windows may ask for permission and an administrator's password. "Update Now" is the default; the other choice is "Later" |
+| <a name="req-082"></a>REQ-082 | The update message SHOULD urge the user to install the update now instead of later. | The message names the new version and says what to choose when Windows asks for permission. "Update Now" is the default; the other choice is "Later" |
 | <a name="req-083"></a>REQ-083 | The system SHALL install an update only after the user agrees. | |
 | <a name="req-084"></a>REQ-084 | The system SHALL offer an update again at the next check when it wasn't installed. | After "Later", a cancelled download or a failure |
 | <a name="req-085"></a>REQ-085 | The system SHALL let the user cancel the download of an update. | A progress bar shows how far it is |

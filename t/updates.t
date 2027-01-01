@@ -72,18 +72,13 @@ my $SITE  = 'https://github.com/nathanzm/brians-kennels/releases/download';
 my @CURL  = qw(-q --silent --fail --location --proto =https
   --proto-redir =https);
 my %TEXT = (
-    offer => "Version 1.3 of Brian's Kennels is ready. Updates fix problems "
-      . "that can affect your records, so please update now. It takes a few "
-      . "minutes, and your records and settings are kept.\n\nWhen Windows asks "
-      . "whether to allow an app from an unknown publisher, choose Yes. It may "
-      . "also ask for an administrator's password.",
-    download => "Downloading version 1.3. The program closes and opens again "
-      . "by itself.",
-    install => "Installing version 1.3. The program closes and opens again by "
-      . "itself.",
-    failed => "The update wasn't installed, and you can keep working. The "
-      . "program offers it again later. If this keeps happening, write to "
-      . "support\@nathanzmorse.com.",
+    offer => "Version 1.3 of Brian's Kennels is ready. Please update at your "
+      . "earliest convenience.\n\nWhen Windows asks whether to allow an app "
+      . "from an unknown publisher, choose Yes.",
+    download => "Downloading version 1.3. The program will restart by itself.",
+    install  => "Installing version 1.3. The program will restart by itself.",
+    failed   => "The update wasn't installed. You'll be asked again later. If "
+      . "this keeps happening, contact support\@nathanzmorse.com.",
     unsafe => "Version 1.3 couldn't be verified, so nothing was installed. "
       . "Please report this to support\@nathanzmorse.com.",
 );

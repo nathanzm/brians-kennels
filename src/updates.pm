@@ -281,12 +281,9 @@ sub offer {
         print "Offering version $version.\n";
         my $answer = ask(
             'Update Available',
-            "Version $version of Brian's Kennels is ready. Updates fix "
-              . 'problems that can affect your records, so please update now. '
-              . 'It takes a few minutes, and your records and settings are '
-              . "kept.\n\nWhen Windows asks whether to allow an app from an "
-              . 'unknown publisher, choose Yes. It may also ask for an '
-              . "administrator's password.",
+            "Version $version of Brian's Kennels is ready. Please update at "
+              . "your earliest convenience.\n\nWhen Windows asks whether to "
+              . 'allow an app from an unknown publisher, choose Yes.',
             'info',
             'Update Now',
             'Later'
@@ -334,13 +331,10 @@ sub download {
     print "Downloading version $version.\n";
 
     my $percent = 0;
-    my $dialog  = message(
-        'Updating',
-        "Downloading version $version. "
-          . 'The program closes and opens again by itself.',
-        'info',
-        'Cancel'
-    );
+    my $dialog =
+      message( 'Updating',
+        "Downloading version $version. The program will restart by itself.",
+        'info', 'Cancel' );
     $dialog->add(
         'ProgressBar',
         -colors   => [ 0, 'green' ],
@@ -423,13 +417,10 @@ sub install {
     print "The signature of $name is valid. Starting it.\n";
     my $code;    # set once the setup ended
     run( 1, sub { ($code) = @_ }, $setup, qw(/SILENT /NOCANCEL /NORESTART) );
-    my $dialog = message(
-        'Updating',
-        "Installing version $version. "
-          . 'The program closes and opens again by itself.',
-        'info',
-        'Ok'
-    );
+    my $dialog =
+      message( 'Updating',
+        "Installing version $version. The program will restart by itself.",
+        'info', 'Ok' );
 
     # Exit needs a button, but the user must not have one. Closing the message
     # presses the button, which does nothing while it's disabled.
@@ -618,8 +609,8 @@ sub report_failure {
     empty_folder();
     ask(
         'Update Failed',
-        "The update wasn't installed, and you can keep working. The program "
-          . 'offers it again later. If this keeps happening, write to '
+        "The update wasn't installed. You'll be asked again later. If this "
+          . 'keeps happening, contact '
           . support::ADDRESS() . '.',
         'warning',
         'Ok'

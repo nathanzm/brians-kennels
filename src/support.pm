@@ -95,13 +95,12 @@ sub show_about {
 sub show_contact {
     my $dialog = window( 'Contact Support', 'Email Support', 'Close' );
     add_text( $dialog,
-            'Email Support creates a support file, shows it in its folder and '
-          . 'opens a new email. Drag the file into the email, describe the '
-          . 'problem and send it.' );
+            'Email Support creates a support file and opens a new email. Drag '
+          . 'the file into the email, describe the problem and send it. If no '
+          . 'email opens, write to the address below.' );
     add_text( $dialog,
-            "The file holds all customer records and the program's logs, with "
-          . "names, addresses and phone numbers. It's encrypted, so only the "
-          . 'developer can open it. The program deletes it after a day.' );
+            "The file holds all customer records and logs. It's encrypted, so "
+          . "only the developer can open it, and it's deleted after a day." );
 
     my $address = ADDRESS;
     $dialog->add(
