@@ -21,6 +21,7 @@ use lib $FindBin::Bin;
 
 use functions;    # what the program does
 use gui;          # the window
+use updates;      # looks for a newer version
 
 use Try::Tiny;    # exception handling
 use Tk;           # checking if splashscreen exists
@@ -59,6 +60,9 @@ try                         # catch any errors
     $gui::mw->deiconify();
     $gui::mw->raise();
     $gui::mw->update();
+
+    # start looking for updates
+    updates::check();
 
     gui::MainLoop();
 }
@@ -100,6 +104,8 @@ catch    # display any unhandled error to user and quit
 finally    # cleanup no matter what
 {
     return if $already_running;
+
+    updates::stop();
 
     # remove instance file now that program is closed
     print "Removing instance file: " . functions::INSTANCE_FILE . "\n";

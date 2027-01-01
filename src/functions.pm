@@ -5,9 +5,11 @@ package functions;
 use strict;
 use warnings;
 
-use gui;    # the window whose widgets are used here
+use gui;        # the window whose widgets are used here
+use support;    # opens the slip
 
 use Crypt::PBKDF2;                # hashes the admin password
+use Cwd 'abs_path';               # gives the browser a plain path
 use Data::Compare;                # finds unsaved changes in the form
 use experimental 'switch';        # given/when
 use Fcntl ':flock';               # lock for one running program per computer
@@ -534,6 +536,9 @@ sub start_logging {
         open my $log_fh, '>>', $logfile
           or die "Unable to open $logfile for writing: $!\n"
           . "Please check if this file is being used by another program.\n";
+
+        # a support file needs the latest lines
+        $log_fh->autoflush(1);
         *STDOUT = $log_fh;
         *STDERR = $log_fh;
         print "Logging started.\n";
@@ -1008,7 +1013,16 @@ sub monitor_instance {
             my $admin_command = <$fh>;
             close($fh);
 
-            if ( $admin_command eq 'SAVE_REQUEST' ) {
+           # An open message or list has the grab. Asking the user to save would
+           # take it away from an open list, and clicks would stop working. So
+           # that waits until it's closed.
+            if (    $admin_command eq 'SAVE_REQUEST'
+                and $gui::mw->grabCurrent
+                and unsaved_entries() )
+            {
+                print "SAVE_REQUEST waits for an open message or list.\n";
+            }
+            elsif ( $admin_command eq 'SAVE_REQUEST' ) {
                 print "SAVE_REQUEST found.\n";
                 if ( unsaved_entries() == 1 ) {
 
@@ -1120,6 +1134,13 @@ sub monitor_instance {
         my $error = $_;
 
         print "Error occurred in monitor_instance: $error\n";
+
+        # Quitting from here while another message is open would leave the
+        # program running without a window. Look again once it's closed.
+        if ( $gui::mw->grabCurrent ) {
+            $gui::mw->after( REPEAT_MILLISECONDS, \&monitor_instance );
+            return;
+        }
         my $failed_monitoring_dialog = $gui::mw->Dialog(
             -font  => 'entries_font',
             -title => 'Program Instance Monitoring Error!',
@@ -3538,8 +3559,10 @@ sub print_entry {
                 print $write_file $html;
                 close $write_file;
 
-                # open the html for printout in default system program
-                system(TEMP_PRINTOUT);
+                # open the html for printout in the browser, without waiting
+                # until that is closed
+                ( my $printout = abs_path(TEMP_PRINTOUT) ) =~ tr{/}{\\};
+                support::open_address($printout);
             }
 
             # now reselect the last populated entry because it should be

@@ -66,9 +66,18 @@ subtest 'REQ-068: everything the app needs is installed, and nothing else' =>
         sort '{#MyAppExeName}', 'gdrive\config',
         'gdrive\database.csv',  'gdrive\template.htm',
         'media\*',              'src\*',
-        "$perl\\*",             "$perl\\c\\bin\\*.dll"
+        "$perl\\*",             "$perl\\c\\bin\\*.dll",
+        "$perl\\c\\bin\\openssl.exe"
       ],
-      'the app, its data files and the Perl the launcher uses';
+      'the app, its data files, the Perl the launcher uses and openssl';
+    ok(
+        (
+            grep {
+/\\c\\bin\\openssl[.]exe"; DestDir: "\{app\}\\\Q$perl\E\\c\\bin";/
+            } @script
+        ),
+        'openssl is next to the DLLs it uses'
+    );
     ok(
         (
             grep { /start wperl "%~dp0src\\main\.pl"/ }
@@ -77,6 +86,13 @@ subtest 'REQ-068: everything the app needs is installed, and nothing else' =>
         'the launcher starts the installed program'
     );
   };
+
+subtest 'REQ-104: uninstalling deletes support files' => sub {
+    ok(
+        ( grep { /^Type: filesandordirs; Name: "\{app\}\\support"$/ } @script ),
+        'with their folder'
+    );
+};
 
 subtest 'REQ-071: the previous version leaves no program files' => sub {
     my %deleted =
@@ -91,7 +107,7 @@ subtest 'REQ-071: the previous version leaves no program files' => sub {
       'the records, their backups and the logs are not';
 };
 
-subtest 'batch files have Windows line ends' => sub {
+subtest 'REQ-065: batch files have Windows line ends' => sub {
     for my $path ( glob "'$repo/*.bat' $repo/tools/*.bat" ) {
         open my $fh, '<:raw', $path or die "$path: $!";
         my @bad = grep { !/\r\n\z/ } <$fh>;
@@ -128,6 +144,48 @@ qr/SamePackedVersion\(NewVersion, InstalledVersion\) then.*?Action := 'Reinstall
       'the page before anything changes says it, and so do those after it';
 };
 
+subtest 'REQ-077, REQ-086: an update is installed without a question' => sub {
+    my $script  = join '', @script;
+    my ($check) = $script =~ /^function InitializeSetup: Boolean;(.*?^end;)/ms;
+    my @boxes   = $check =~ /(\w*MsgBox\w*)\(/g;
+    is_deeply \@boxes, ['SuppressibleMsgBox'], 'the setup has one message';
+    like $check,
+      qr/NewVersion, InstalledVersion\) < 0 then\s+begin\s+SuppressibleMsgBox/,
+      'which only an older setup shows';
+    unlike $script, qr/(?<!Suppressible)MsgBox\(|Create\w+Page\(/,
+      'and nothing else asks';
+};
+
+subtest 'REQ-086: the setup can replace the running program' => sub {
+    my @off =
+      grep { /^\s*CloseApplications\s*=\s*(?!(?:yes|force)\s*$)/i } @script;
+    is_deeply \@off, [], 'it closes the program first';
+    ok !( grep { /^\s*CloseApplicationsFilter/i } @script ),
+      'whatever files of it are open';
+    for my $path (
+        'tools/brians_kennels_installation_script.iss',
+        'tools/build_installer.bat',
+        'tools/ci_installer.bat',
+        'src/updates.pm'
+      )
+    {
+        ok !( grep { /NOCLOSEAPPLICATIONS/i } lines($path) ),
+          "$path doesn't turn that off";
+    }
+};
+
+subtest 'REQ-087: the program opens again after an update' => sub {
+    my @run =
+      map { /^Filename: "\{app\}\\\{#MyAppExeName\}";.*Flags: (.*?)\s*$/ }
+      @script;
+    my @silent = grep { /\bskipifnotsilent\b/ } @run;
+    is scalar(@silent), 1, 'a silent installation starts it';
+    like "@silent", qr/\brunasoriginaluser\b/,
+      'as the user, not as the administrator';
+    is scalar( grep { /\bskipifsilent\b/ } @run ), 1,
+      'and a normal installation still offers to';
+};
+
 subtest 'the list of installed programs shows the icon' => sub {
     my ($icon) =
       map { /^UninstallDisplayIcon=\{app\}\\media\\(\S+)$/ } @script;
@@ -148,7 +206,7 @@ qr/ PERL_SHA% .*? rmdir [ ]\/s[ ]\/q[ ]%PERL_FOLDER% .*? mkdir[ ]%PERL_FOLDER% /
     is_deeply \@bad, [], 'which give a SHA-256 for every module';
 };
 
-subtest 'the setup has a file name that GitHub keeps' => sub {
+subtest 'REQ-074: the setup has a file name that GitHub keeps' => sub {
     my ($name) = map { /^OutputBaseFilename=(.*)$/ } @script;
     like $name, qr/-\{#MyAppVersion\}$/, 'with the version';
     ( my $prefix = $name ) =~ s/\{.*//;
@@ -168,21 +226,14 @@ subtest 'REQ-073: every change has to build a working installer' => sub {
     like $ci,
       qr/installer:.*build[.]yml.*windows.*run: tools\\ci_installer[.]bat/s,
       'the installer is built on Windows';
-    my $check = join '', lines('tools/ci_installer.bat');
-    my $at    = -1;
-    for my $step (
+    my @steps = join( '', lines('tools/ci_installer.bat') ) =~
+      /^(\S.*(?:build_installer[.]bat|windows[.]t)\b.*)$/mg;
+    is_deeply [ grep { !/^(?:rem|if)\b/ } @steps ],
+      [
         'call tools\build_installer.bat || exit /b 1',
-        'start "" /wait "%SETUP%"',
-        q{call "Brian's Kennels.bat"},
-        'taskkill',
-        'start "" /wait "%APP%\unins000.exe"',
-        'The installer works'
-      )
-    {
-        my $next = index $check, $step;
-        cmp_ok $next, '>', $at, $step;
-        $at = $next;
-    }
+        'perl t\windows.t || exit /b 1',
+      ],
+      'and tested there, and any failure counts';
 };
 
 subtest 'REQ-074, REQ-075, REQ-076: a version tag makes a draft release' =>
@@ -198,5 +249,13 @@ qr/needs: installer.*release[.]yml.*version: \$\{\{ needs[.]installer[.]outputs[
       qr/MyAppVersion.*set VERSION=.*GITHUB_OUTPUT%" echo version=%VERSION%/s,
       'which comes from the installer script';
   };
+
+subtest 'REQ-080: the program and its setup have the same version' => sub {
+    my ($setup) = map { /^#define MyAppVersion "(.*)"$/ } @script;
+    my ($program) =
+      map { /^use constant VERSION\s*=>\s*'(.*)';/ } lines('src/updates.pm');
+    ok defined $setup, 'the setup has a version';
+    is $program, $setup, 'and the program knows it';
+};
 
 done_testing;

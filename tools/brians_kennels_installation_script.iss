@@ -2,7 +2,7 @@
 ; SEE THE DOCUMENTATION FOR DETAILS ON CREATING INNO SETUP SCRIPT FILES!
 
 #define MyAppName "Brian's Kennels"
-#define MyAppVersion "1.1"
+#define MyAppVersion "1.2"
 #define MyAppPublisher "Nathan Morse"
 #define MyAppExeName "Brian's Kennels.bat"
 
@@ -53,8 +53,9 @@ Type: filesandordirs; Name: "{app}\license.txt"
 Type: filesandordirs; Name: "{app}\tools"
 
 [UninstallDelete]
-; The program creates it.
+; The program creates them. Support files are encrypted copies.
 Type: files; Name: "{app}\running.lock"
+Type: filesandordirs; Name: "{app}\support"
 
 [Files]
 ; Only the files actually needed to run the app are listed explicitly here
@@ -69,6 +70,8 @@ Source: "{#SourcePath}\..\src\*"; DestDir: "{app}\src"; Flags: ignoreversion rec
 ; DLLs next to the compiler.
 Source: "{#SourcePath}\..\strawberry-perl\*"; DestDir: "{app}\strawberry-perl"; Excludes: "\c\*"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#SourcePath}\..\strawberry-perl\c\bin\*.dll"; DestDir: "{app}\strawberry-perl\c\bin"; Flags: ignoreversion
+; The program checks updates and encrypts support files with it.
+Source: "{#SourcePath}\..\strawberry-perl\c\bin\openssl.exe"; DestDir: "{app}\strawberry-perl\c\bin"; Flags: ignoreversion
 Source: "{#SourcePath}\..\media\*"; DestDir: "{app}\media"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; The customer database and the admin password live in these two files, so
 ; they're only created when missing and stay in place on uninstall.
@@ -83,6 +86,9 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilen
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: shellexec postinstall skipifsilent
+; The program installs an update silently, so it opens again by itself, as the
+; user and not as the administrator who installs it.
+Filename: "{app}\{#MyAppExeName}"; Flags: shellexec runasoriginaluser nowait skipifnotsilent runminimized
 
 [Dirs]
 ; After an upgrade, too, the uninstaller deletes it if nothing is left in it.

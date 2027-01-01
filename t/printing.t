@@ -55,7 +55,8 @@ subtest 'REQ-021: printing checks the pet in' => sub {
     my $slip = slurp("$ROOT/temp.htm");
     like $slip, qr/\Q$_\E/, "the slip has $_"
       for 'Adams, Ann', 'REX', 'PUG', 'SHY', '1 Elm St', '603-1', $today;
-    is_deeply \@SYSTEM, [functions::TEMP_PRINTOUT], 'and opens for printing';
+    is_deeply \@SYSTEM, [ "$ROOT/temp.htm" =~ tr{/}{\\}r ],
+      'and opens for printing';
 
     clear_shown();
     functions::print_entry();

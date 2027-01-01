@@ -42,7 +42,6 @@ BEGIN {
     no warnings 'once';
     $FindBin::Bin = "$ROOT/src";
 
-    # Opening the slip would start a browser.
     *CORE::GLOBAL::system = sub { push @SYSTEM, @_; return 0 };
 
     # Builds the window, so it needs a display.
@@ -202,6 +201,15 @@ sub load_app {
         my $reply = shift @answers;
         return ref $reply ? $reply->($dialog) : $reply;
     };
+
+    # Opening the slip would start a browser. Only slips are files.
+    no warnings 'redefine';
+    my $open = \&support::open_address;
+    *support::open_address = sub {
+        goto &{$open} if $_[0] !~ /[.]htm\z/;
+        push @SYSTEM, @_;
+        return;
+    };
     functions::initialize_database();
     $gui::splash_screen->Destroy;
     return;
@@ -308,9 +316,12 @@ sub no_file {
 END {
     # Tk aborts if its windows outlive the interpreter. Closing the tabs calls
     # the app on lists that are already gone, so turn that off first.
-    $gui::listbox_tabs->pageconfigure( $_, -raisecmd => sub { } )
-      for qw(page1 page2);
-    $gui::mw->destroy;
+    # A test may have closed the program already.
+    if ( Tk::Exists($gui::mw) ) {
+        $gui::listbox_tabs->pageconfigure( $_, -raisecmd => sub { } )
+          for qw(page1 page2);
+        $gui::mw->destroy;
+    }
 }
 
 1;

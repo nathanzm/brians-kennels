@@ -17,6 +17,7 @@ jobs:
       runs-on: windows-2025
       run: tools\ci_installer.bat
       files: tools/Brians-Kennels-Setup-*.exe
+      timeout-minutes: 25 # stops a setup that waits for an answer
   release:
     needs: installer
     permissions:

@@ -459,7 +459,7 @@ subtest 'REQ-008: the user is told only after the entry is saved' => sub {
     clear_shown();
 };
 
-subtest 'a failed save is reported' => sub {
+subtest 'REQ-056, REQ-057: a failed save is reported' => sub {
     fill( 'last name' => 'Doe', 'first name' => 'Dee', 'pet name' => 'Max' );
     no warnings 'redefine';
     local *functions::store_shots = sub { die "broken\n" };
@@ -468,7 +468,7 @@ subtest 'a failed save is reported' => sub {
     functions::reload_database();
 };
 
-subtest 'shots that cannot be read are reported' => sub {
+subtest 'REQ-056: shots that cannot be read are reported' => sub {
     lock_hash(%gui::current_entries);
     like caught( \&functions::store_shots ), qr/store_shots/,
       'the error reaches the user';

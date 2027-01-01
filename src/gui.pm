@@ -6,6 +6,7 @@ use strict;
 use warnings;
 
 use functions;    # what the buttons and menus do
+use support;      # the Help menu's windows
 
 use FindBin;      # finds the program's own folder
 
@@ -208,8 +209,23 @@ $mw = MainWindow->new(
 $mw->protocol( 'WM_DELETE_WINDOW' => \&close_window );
 
 sub close_window {
+
+    # Exiting while a message is open would leave the program running without a
+    # window, because Tk goes on waiting for the answer. Show the message. Open
+    # lists and calendars, and updates.pm between its messages, also hold the
+    # input, but inside the main window.
+    my $message = $mw->grabCurrent;
+    if ( $message and $message->toplevel != $mw ) {
+        $mw->deiconify;
+        $message->toplevel->raise;
+        return;
+    }
+
     if ( not $functions::currently_saving ) {
         if ( functions::unsaved_entries() ) {
+
+            # Windows can't show a message while the window is minimized.
+            $mw->deiconify;
             my $unsaved_dialog = $gui::mw->Dialog(
                 -title          => 'Unsaved Data',
                 -font           => 'entries_font',
@@ -292,6 +308,22 @@ $menu_admin_request_save = $menu_admin->command(
     -label   => 'Request Save',
     -state   => 'disabled',                       # by default until login
     -command => \&functions::admin_request_save
+);
+
+# Help:
+my $menu_help = $menubar->cascade(
+    -label   => '~Help',
+    -tearoff => 0
+);
+
+$menu_help->command(
+    -label   => 'About',
+    -command => \&support::show_about
+);
+
+$menu_help->command(
+    -label   => 'Contact Support',
+    -command => \&support::show_contact
 );
 
 my $time_refresh_rate = 100;    # for refreshing date/time on GUI
