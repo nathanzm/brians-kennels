@@ -20,7 +20,7 @@ Start **Brian's Kennels** from the Start menu.
 
 The admin password starts as `admin`. Change it right after installing: **Admin > Change Password**.
 
-**Help > About** shows the version, a link to what's new, and when the program last looked for updates. **Help > Contact Support** creates an encrypted support file and opens an email to send it with.
+**Help > About** shows the version, a link to what's new, and when the program last looked for updates. **Help > Contact Support** creates an encrypted support file and opens a new email in Gmail to send it with.
 
 To use the same records on two or more computers, keep the `gdrive` folder of all installations in sync with a file-syncing program. The program tells you when another computer changed something.
 

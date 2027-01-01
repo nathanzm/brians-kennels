@@ -713,21 +713,25 @@ subtest 'REQ-092, REQ-048: Email Support' => sub {
     is_deeply $runs[0]{files}, \@made, 'once it is there';
 
     my @command = @{ $runs[1]{command} };
-    my $mailto  = pop @command;
+    my $address = pop @command;
     is_deeply \@command,
       [ 'C:/Windows/System32/rundll32.exe', 'url.dll,FileProtocolHandler' ],
-      'then the email is opened';
+      'then the browser is opened';
     ok $runs[0]{show} && $runs[1]{show}, 'both with their windows visible';
     my $safe = qr/(?:[A-Za-z0-9._~-]|%[0-9A-F]{2})*/i;
+    my ($link) =
+      $address =~
+      m{\Ahttps://mail[.]google[.]com/mail/[?]extsrc=mailto&url=($safe)\z};
+    my $mailto = decode( $link // '' );
     my ( $subject, $body ) =
       $mailto =~ /\Amailto:\Q$ADDRESS\E[?]subject=($safe)&body=($safe)\z/;
     ok defined $body, 'to the address, with a subject and text, encoded'
-      or diag $mailto;
+      or diag $address;
     is decode( $subject // '' ), "Brian's Kennels 1.2: help", 'the subject';
     is decode( $body // '' ),
 'Please drag the support file from the folder that opened into this email, and '
       . 'describe the problem here:', 'the text';
-    unlike decode("@{ $runs[1]{command} }"), qr/Zyxwv|Quux/,
+    unlike decode( decode($address) ), qr/Zyxwv|Quux/,
       'REQ-102: no customer data in it';
 };
 

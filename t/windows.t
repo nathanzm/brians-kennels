@@ -622,7 +622,7 @@ sub checked {
         for my $process ( grep { !$known{ $_->{pid} } } processes() ) {
             next
               if $process->{name} !~
-              /edge|chrome|firefox|iexplore|openwith|rundll32|setup|unins|_iu/i;
+              /edge|chrome|firefox|iexplore|rundll32|setup|unins|_iu/i;
             eval {
                 run( 30, "$system/taskkill.exe", qw(/f /t /pid),
                     $process->{pid} );
@@ -757,15 +757,9 @@ subtest 'REQ-092, REQ-098, REQ-100, REQ-104: a support file is made' =>
         pass 'Explorer shows it selected in its folder';
         $_->{window}->Quit for folders();
 
-        # This computer has no mail program, so Windows asks for one.
-        wait_until(
-            'Windows opens an email',
-            60,
-            sub {
-                grep { $_->{name} eq 'OpenWith.exe' } processes();
-            }
-        );
-        pass 'and Windows is asked to open an email';
+        # The link of the email is encoded twice.
+        wait_for_browser( 'https://mail.google.com/mail/?extsrc=mailto&url='
+              . 'mailto%3Asupport%40nathanzmorse.com%3Fsubject%3DBrian%2527s' );
 
         my ($file) = bsd_glob("$app/support/*.cms");
         is run(

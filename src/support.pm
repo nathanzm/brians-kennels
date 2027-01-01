@@ -22,6 +22,9 @@ use Tk::DialogBox;        # the About and Contact Support windows
 # the address for help, also used by the update messages
 use constant ADDRESS => 'support@nathanzmorse.com';
 
+# Gmail's page for the link of an email, which follows encoded
+use constant NEW_EMAIL => 'https://mail.google.com/mail/?extsrc=mailto&url=';
+
 # the installed version's page on GitHub, with its release notes
 use constant RELEASE_NOTES =>
   'https://github.com/nathanzm/brians-kennels/releases/tag/v';
@@ -162,7 +165,8 @@ sub last_check {
 # email_support
 #
 # Description:
-#	Saves a support file, shows it in its folder and opens a new email.
+#	Saves a support file, shows it in its folder and opens a new email in
+#	Gmail.
 #
 # Precondition:
 #	The main window exists.
@@ -201,17 +205,19 @@ sub email_support {
     my $subject = "Brian's Kennels " . updates::VERSION() . ': help';
     my $body = 'Please drag the support file from the folder that opened into '
       . 'this email, and describe the problem here:';
-    open_address( 'mailto:'
-          . ADDRESS
-          . '?subject='
-          . encode($subject)
-          . '&body='
-          . encode($body) );
+    my $link =
+        'mailto:'
+      . ADDRESS
+      . '?subject='
+      . encode($subject)
+      . '&body='
+      . encode($body);
+    open_address( NEW_EMAIL . encode($link) );
     return;
 }    # end email_support
 
 # Helper function used for links, emails and slips. Opens an address or a file
-# in the user's browser or mail program.
+# in the user's browser.
 sub open_address {
     my ($address) = @_;
     updates::run( 1, sub { },

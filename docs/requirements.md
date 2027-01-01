@@ -124,8 +124,8 @@ Each row holds one requirement with one keyword, so it can be tested on its own.
 | <a name="req-088"></a>REQ-088 | The system SHALL show the installed version under Help > About. | |
 | <a name="req-089"></a>REQ-089 | The system SHOULD link to the installed version's release notes under Help > About. | On GitHub, in the user's browser |
 | <a name="req-090"></a>REQ-090 | The system SHOULD show under Help > About when an update check last succeeded. | Otherwise nobody would notice when checks keep failing |
-| <a name="req-091"></a>REQ-091 | The system SHALL show the support email address under Help > Contact Support. | support@nathanzmorse.com. It can be copied, for computers without a mail program |
-| <a name="req-092"></a>REQ-092 | The system SHALL let the user send a support file to the maintainer. | With as few steps as possible. It holds the records and all logs, but not the backups |
+| <a name="req-091"></a>REQ-091 | The system SHALL show the support email address under Help > Contact Support. | support@nathanzmorse.com. It can be copied, for users without Gmail |
+| <a name="req-092"></a>REQ-092 | The system SHALL let the user send a support file to the maintainer. | With as few steps as possible: it opens a new email in Gmail. The file holds the records and all logs, but not the backups |
 
 ## 3. Non-functional requirements
 
@@ -150,7 +150,7 @@ The records and logs hold customers' names, addresses and phone numbers. They're
 
 | ID | Requirement | Notes |
 |---|---|---|
-| <a name="req-048"></a>REQ-048 | The system SHALL NOT send anything over a network, except requests to GitHub to look for and download updates. | The user sends support files with their own mail program, and opens the release notes in their browser |
+| <a name="req-048"></a>REQ-048 | The system SHALL NOT send anything over a network, except requests to GitHub to look for and download updates. | The user sends support files with Gmail and opens the release notes, both in their browser |
 | <a name="req-102"></a>REQ-102 | An update request SHALL NOT contain anything about the records, the user or the computer. | As with any website, GitHub still sees the internet address and the time, and that the request is about this program |
 | <a name="req-103"></a>REQ-103 | The system SHALL say what a support file contains before it creates one. | The details of all customers. It's in the Contact Support window, so it isn't an extra step |
 | <a name="req-104"></a>REQ-104 | The system SHALL delete a support file from the user's computer once it's a day old. | While the program is open, or when it starts next. A day leaves time to send it. Uninstalling deletes it too |

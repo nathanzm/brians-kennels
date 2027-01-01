@@ -35,7 +35,7 @@ One Perl/Tk process per computer, which starts other programs only for updates, 
 3. **Print:** the entry gets a new in date and is saved. Its values replace the template's placeholders in `temp.htm`, which Windows opens in the default browser.
 4. **Share:** every two seconds the program checks whether the CSV or its marker file changed. A changed CSV is reloaded. The admin's program writes a save request into the marker file of every other computer. Each of those programs loads newer records if there are any, saves only entries that aren't on disk yet, and answers in its marker file.
 5. **Update:** `curl` asks GitHub for the release that's marked as latest. If its version is newer, the program offers it at a moment without unsaved changes or open messages. It then downloads the signature and the setup to the user's temp folder, checks the signature, and starts the setup silently. The setup closes the program, replaces it and opens it again. If the setup ends without closing the program, the update failed, and the user goes on working.
-6. **Support file:** the records and the logs go into a zip in memory, through a pipe to `openssl`, and encrypted into the `support` folder. The user attaches the file to an email.
+6. **Support file:** the records and the logs go into a zip in memory, through a pipe to `openssl`, and encrypted into the `support` folder. The browser opens a new email in Gmail, and the user attaches the file.
 
 ## Trust boundaries and threat model
 | Boundary | Untrusted input | Threats | Mitigation |

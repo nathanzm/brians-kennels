@@ -234,23 +234,22 @@ subtest 'REQ-048, REQ-102: only curl uses the network, to reach GitHub' => sub {
 
     # TestApp's src/ is empty: these are the repo's files.
     my $src = dirname( abs_path(__FILE__) ) . '/../src';
-    my ( %address, @curl, @mail );
+    my ( %address, @curl );
     for my $path ( glob "'$src/*.p[lm]'" ) {
         my $code = slurp($path) =~ s/^\s*#.*\n//mgr;      # without comments
         my ($file) = $path =~ m{([^/]+)$};
         $address{$_} = 1 for $code =~ m{\b(?:https?|ftp)://[^\s'"]+}g;
-        push @mail, map { $file } $code =~ /\bmailto:/g;
-        push @curl, $file if $code      =~ /curl[.]exe/;
+        push @curl, $file if $code =~ /curl[.]exe/;
     }
     my $ours  = qr{^https://(?:api[.]github[.]com/repos|github[.]com)/}x;
     my @other = grep { !m{${ours}nathanzm/brians-kennels(?:/|$)} }
       sort keys %address;
     ok scalar( keys %address ), 'the program has addresses';
-    is_deeply \@other, [], 'and all of them are those of the releases';
-    is_deeply \@curl,  ['updates.pm'], 'which only the updater reaches';
 
-    # It opens the user's mail program; the program sends nothing itself.
-    is_deeply \@mail, ['support.pm'], 'one address for the mail program';
+    # The user's browser opens that one; the program sends nothing itself.
+    is_deeply \@other, ['https://mail.google.com/mail/?extsrc=mailto&url='],
+      'all of them are those of the releases, except one for an email';
+    is_deeply \@curl, ['updates.pm'], 'which only the updater reaches';
 };
 
 ################################################################################
